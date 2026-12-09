@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Cria labels, milestones e issues iniciais. Uso: scripts/create-backlog.sh OWNER/REPO
+# Cria labels, milestones e issues iniciais via REST. Uso: scripts/create-backlog.sh OWNER/REPO
 set -euo pipefail
 R="${1:?uso: $0 OWNER/REPO}"
-for l in "funcionalidade:0E8A16" "bug:D73A4A" "design:A94242" "infra:5319E7"; do gh label create "${l%%:*}" -R "$R" -c "${l##*:}" --force; done
-for m in "M0 Fundação" "M1 Receitas" "M2 Cálculos e bancada" "M3 Mão na massa" "M4 Conta, perfil e lixeira"; do gh api "repos/$R/milestones" -f title="$m" >/dev/null || true; done
-i(){ gh issue create -R "$R" -t "$1" -b "$2" -l "$3" -m "$4"; }
+for l in "funcionalidade:0E8A16" "bug:D73A4A" "design:A94242" "infra:5319E7"; do
+  gh api -X POST "repos/$R/labels" -f name="${l%%:*}" -f color="${l##*:}" >/dev/null 2>&1 || true
+done
+declare -A M
+for m in "M0 Fundação" "M1 Receitas" "M2 Cálculos e bancada" "M3 Mão na massa" "M4 Conta, perfil e lixeira"; do
+  n=$(gh api "repos/$R/milestones?state=all" --jq ".[]|select(.title==\"$m\").number")
+  [ -n "$n" ] || n=$(gh api -X POST "repos/$R/milestones" -f title="$m" --jq .number)
+  M["$m"]=$n
+done
+i(){ gh api -X POST "repos/$R/issues" -f title="$1" -f body="$2" -f "labels[]=$3" -F milestone="${M[$4]}" --jq .html_url; }
 i "Configurar tema, fontes e navegação base" "Cores e fontes do design system, Expo Router com abas Estante e Trocas. (PRD 5, 6, 7)" "infra" "M0 Fundação"
 i "Banco local (SQLite) e modelo de receita" "Receitas, ingredientes, passos, ícone e lixeira (deleted_at). Offline-first. (RNF01)" "infra" "M0 Fundação"
 i "Estante: abas Catálogo/Minhas Receitas, busca e filtros" "RF01, RF01.1, RF01.2, RF02" "funcionalidade" "M1 Receitas"
