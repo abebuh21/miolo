@@ -1,14 +1,15 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/app-header';
 import { colors, layout, spacing, typography } from '@/theme';
 
 type ScreenProps = {
+  /** Rótulo curto acima do título. */
+  overline: string;
   title: string;
 };
 
-export function Screen({ title }: ScreenProps) {
+export function Screen({ overline, title }: ScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -17,13 +18,13 @@ export function Screen({ title }: ScreenProps) {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: insets.top + spacing.md,
+          paddingTop: insets.top + spacing.xxl,
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
         },
       ]}>
       <View style={styles.column}>
-        <AppHeader />
+        <Text style={styles.overline}>{overline}</Text>
         <Text role="heading" style={styles.title}>
           {title}
         </Text>
@@ -45,10 +46,17 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
-    gap: spacing.xxl,
+  },
+  overline: {
+    ...typography.overline,
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.folhaEscura,
   },
   title: {
     ...typography.title,
-    color: colors.chocolate,
+    fontSize: 28,
+    lineHeight: 33,
+    color: colors.morangoDoce,
   },
 });

@@ -1,0 +1,5 @@
+# Saída de `npm run icones`: sempre LF, para regenerar não gerar diferenças no Windows.
+src/features/recipes/icons/** text eol=lf
+
+# Saída de `npm run logos`, pelo mesmo motivo.
+src/components/brand/generated/** text eol=lf

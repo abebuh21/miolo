@@ -170,20 +170,21 @@ async function inserirItens(
 export async function inserirReceita(
   db: SQLiteDatabase,
   entrada: NovaReceita,
-  dados: { origem: Origem; icone: string; salvaEm: string | null; agora: Date },
+  dados: { origem: Origem; icone: string; slug?: string; salvaEm: string | null; agora: Date },
 ): Promise<number> {
   exigirValida(entrada);
   const agora = dados.agora.toISOString();
 
   const { lastInsertRowId } = await db.runAsync(
-    `INSERT INTO recipes (titulo, categoria, icone, origem, nivel, tempo_total_min,
+    `INSERT INTO recipes (titulo, categoria, icone, origem, slug, nivel, tempo_total_min,
        rendimento_qtd, rendimento_unidade, video_url, salva_em, criada_em, atualizada_em)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       entrada.titulo.trim(),
       entrada.categoria,
       dados.icone,
       dados.origem,
+      dados.slug ?? null,
       entrada.nivel ?? null,
       entrada.tempoTotalMin ?? null,
       entrada.rendimentoQtd,
@@ -197,6 +198,43 @@ export async function inserirReceita(
 
   await inserirItens(db, lastInsertRowId, entrada);
   return lastInsertRowId;
+}
+
+/**
+ * Troca o conteúdo de uma receita do catálogo por uma versão nova, sem mexer em `salva_em`.
+ * Só o carregamento do catálogo usa; como `inserirReceita`, não abre transação.
+ */
+export async function substituirNativa(
+  db: SQLiteDatabase,
+  id: number,
+  entrada: NovaReceita,
+  dados: { icone: string; slug: string; agora: Date },
+): Promise<void> {
+  exigirValida(entrada);
+
+  await db.runAsync(
+    `UPDATE recipes SET titulo = ?, categoria = ?, icone = ?, slug = ?, nivel = ?,
+       tempo_total_min = ?, rendimento_qtd = ?, rendimento_unidade = ?, video_url = ?,
+       atualizada_em = ?
+     WHERE id = ? AND origem = 'nativa'`,
+    [
+      entrada.titulo.trim(),
+      entrada.categoria,
+      dados.icone,
+      dados.slug,
+      entrada.nivel ?? null,
+      entrada.tempoTotalMin ?? null,
+      entrada.rendimentoQtd,
+      entrada.rendimentoUnidade.trim(),
+      textoOuNulo(entrada.videoUrl),
+      dados.agora.toISOString(),
+      id,
+    ],
+  );
+
+  await db.runAsync('DELETE FROM ingredients WHERE receita_id = ?', [id]);
+  await db.runAsync('DELETE FROM steps WHERE receita_id = ?', [id]);
+  await inserirItens(db, id, entrada);
 }
 
 export async function obterReceita(db: SQLiteDatabase, id: number): Promise<Receita | null> {
