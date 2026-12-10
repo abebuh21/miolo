@@ -22,6 +22,7 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (Jest) |
 | `npm run icones` | Regenera os componentes das ilustrações de receita |
+| `npm run logos` | Regenera os componentes da logo a partir de `assets/brand` |
 
 ## Catálogo e ilustrações
 
