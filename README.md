@@ -24,9 +24,12 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 ## Estrutura
 
 - `src/app`: rotas (Expo Router)
+  - `(tabs)`: abas Estante (`index`) e Trocas
+  - `receita/nova`: tela aberta pelo botão "+"
+- `src/components`: componentes compartilhados (barra de navegação, estrutura de tela)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash)
 - `src/db`: banco local (expo-sqlite)
-- `src/theme`: cores e fontes do design system
+- `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
 - `docs/PRD.md`: requisitos (v1.2)
 - `docs/design`: links e notas do design
 
