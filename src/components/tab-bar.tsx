@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Fragment } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useEffect, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { colors, layout, radius, shadows, spacing, typography } from '@/theme';
@@ -16,6 +16,10 @@ const ADD_ICON_SIZE = 36;
 
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const middle = Math.floor(state.routes.length / 2);
+  const keyboardVisible = useKeyboardVisible();
+
+  // No Android a barra subiria junto com o teclado e cobriria o conteúdo.
+  if (keyboardVisible) return null;
 
   return (
     // A margem negativa faz a área do "+" ficar dentro deste contêiner: no Android,
@@ -81,6 +85,21 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
       </Pressable>
     </View>
   );
+}
+
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  return visible;
 }
 
 function BarBackground() {
