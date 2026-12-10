@@ -1,0 +1,3406 @@
+[
+  {
+    "id_catalogo": 1,
+    "slug": "pao-de-leite-macio",
+    "titulo": "Pão de leite macio",
+    "categoria": "paes",
+    "icone": "pao-de-leite-macio",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 120,
+    "rendimento_qtd": 8,
+    "rendimento_unidade": "pães",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 600.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Metade farinha integral"
+      },
+      {
+        "posicao": 2,
+        "nome": "Leite morno",
+        "quantidade": 300.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": "Bebida vegetal sem açúcar"
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 40.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Manteiga em temperatura ambiente",
+        "quantidade": 60.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Margarina sem sal"
+      },
+      {
+        "posicao": 5,
+        "nome": "Ovos",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento biológico seco",
+        "quantidade": 7.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal",
+        "quantidade": 7.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Leite em pó",
+        "quantidade": 30.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Leite (para pincelar)",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar os secos",
+        "instrucao": "Em uma tigela grande, misture a farinha, o açúcar, o leite em pó, o sal e o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Juntar os líquidos",
+        "instrucao": "Adicione o leite morno e os ovos e misture até formar uma massa grudenta.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Sovar",
+        "instrucao": "Acrescente a manteiga aos poucos e sove até a massa ficar lisa e soltar das mãos.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Primeira fermentação",
+        "instrucao": "Cubra a tigela com um pano e deixe a massa dobrar de volume em lugar morno.",
+        "duracao_seg": 3000
+      },
+      {
+        "posicao": 5,
+        "titulo": "Modelar",
+        "instrucao": "Divida a massa em 8 porções, faça bolinhas e disponha na assadeira com espaço entre elas.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 6,
+        "titulo": "Segunda fermentação",
+        "instrucao": "Cubra e deixe os pães crescerem até quase encostarem uns nos outros.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 7,
+        "titulo": "Assar",
+        "instrucao": "Pincele com leite e asse em forno preaquecido a 180 °C até dourar.",
+        "duracao_seg": 1500
+      }
+    ]
+  },
+  {
+    "id_catalogo": 2,
+    "slug": "pao-frances",
+    "titulo": "Pão francês",
+    "categoria": "paes",
+    "icone": "pao-frances",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 240,
+    "rendimento_qtd": 8,
+    "rendimento_unidade": "pães",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Água morna",
+        "quantidade": 300.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Fermento biológico seco",
+        "quantidade": 5.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Açúcar",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Gordura vegetal ou banha",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": "Manteiga"
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Dissolva o fermento e o açúcar na água. Junte a farinha e o sal e misture até não restar farinha seca.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Sovar",
+        "instrucao": "Sove a massa até ficar lisa e elástica, juntando a gordura no final.",
+        "duracao_seg": 720
+      },
+      {
+        "posicao": 3,
+        "titulo": "Descanso",
+        "instrucao": "Cubra a massa e deixe descansar.",
+        "duracao_seg": 1200
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Divida em 8 partes, abra cada uma em oval, dobre e enrole formando pãezinhos com pontas finas.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Fermentar",
+        "instrucao": "Disponha na assadeira, cubra e deixe crescer até dobrar de tamanho.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 6,
+        "titulo": "Cortar e assar",
+        "instrucao": "Faça um corte no meio de cada pão com uma lâmina, coloque uma forma com água quente no forno e asse a 220 °C.",
+        "duracao_seg": 1500
+      }
+    ]
+  },
+  {
+    "id_catalogo": 3,
+    "slug": "pao-de-queijo",
+    "titulo": "Pão de queijo",
+    "categoria": "paes",
+    "icone": "pao-de-queijo",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 25,
+    "rendimento_unidade": "bolinhas",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Polvilho azedo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Metade polvilho doce"
+      },
+      {
+        "posicao": 2,
+        "nome": "Leite",
+        "quantidade": 240.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Óleo",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Sal",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Ovos",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Queijo minas meia cura ralado",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Parmesão ralado"
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Escaldar o polvilho",
+        "instrucao": "Ferva o leite com o óleo e o sal e despeje sobre o polvilho, misturando com uma colher.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Esfriar",
+        "instrucao": "Deixe a massa amornar até conseguir mexer com as mãos.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Incorporar",
+        "instrucao": "Junte os ovos, um de cada vez, e o queijo, sovando até a massa ficar lisa.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Faça bolinhas do tamanho de uma noz e disponha na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Assar",
+        "instrucao": "Asse em forno preaquecido a 200 °C até dourar e crescer.",
+        "duracao_seg": 1500
+      }
+    ]
+  },
+  {
+    "id_catalogo": 4,
+    "slug": "pao-integral",
+    "titulo": "Pão integral",
+    "categoria": "paes",
+    "icone": "pao-integral",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 180,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "pão (forma média)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo integral",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Farinha de trigo",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Água morna",
+        "quantidade": 350.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Mel",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": "Açúcar mascavo"
+      },
+      {
+        "posicao": 5,
+        "nome": "Azeite",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento biológico seco",
+        "quantidade": 7.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Dissolva o fermento e o mel na água. Junte as farinhas, o sal e o azeite e misture bem.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Sovar",
+        "instrucao": "Sove até a massa ficar macia. Ela será mais úmida que a de pão branco.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Primeira fermentação",
+        "instrucao": "Cubra e deixe dobrar de volume.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Desgase a massa, modele um pão e coloque na forma untada.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Segunda fermentação",
+        "instrucao": "Deixe crescer até passar 2 cm da borda da forma.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Asse em forno preaquecido a 190 °C até dourar e soar oco ao bater embaixo.",
+        "duracao_seg": 2100
+      }
+    ]
+  },
+  {
+    "id_catalogo": 5,
+    "slug": "pao-de-fermentacao-natural",
+    "titulo": "Pão de fermentação natural",
+    "categoria": "paes",
+    "icone": "pao-de-fermentacao-natural",
+    "origem": "nativa",
+    "nivel": "dificil",
+    "tempo_total_min": 1140,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "pão",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Água",
+        "quantidade": 350.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Fermento natural ativo (levain)",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Autólise",
+        "instrucao": "Misture a farinha e a água, sem o sal e sem o levain, e deixe descansar.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 2,
+        "titulo": "Incorporar",
+        "instrucao": "Junte o levain e o sal e misture com as mãos úmidas até ficar homogêneo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Dobras",
+        "instrucao": "Faça uma dobra a cada 30 minutos, quatro vezes no total, puxando e dobrando a massa sobre si mesma.",
+        "duracao_seg": 7200
+      },
+      {
+        "posicao": 4,
+        "titulo": "Fermentação em bloco",
+        "instrucao": "Deixe a massa descansar coberta até crescer cerca de 50%.",
+        "duracao_seg": 10800
+      },
+      {
+        "posicao": 5,
+        "titulo": "Modelar",
+        "instrucao": "Modele um pão redondo, apertando a superfície, e coloque no cesto enfarinhado.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 6,
+        "titulo": "Geladeira",
+        "instrucao": "Cubra e leve à geladeira para fermentar durante a noite.",
+        "duracao_seg": 43200
+      },
+      {
+        "posicao": 7,
+        "titulo": "Assar tampado",
+        "instrucao": "Asse em panela de ferro pré-aquecida e tampada a 250 °C.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 8,
+        "titulo": "Assar destampado",
+        "instrucao": "Retire a tampa, baixe para 220 °C e asse até a crosta ficar bem dourada.",
+        "duracao_seg": 900
+      }
+    ]
+  },
+  {
+    "id_catalogo": 6,
+    "slug": "focaccia",
+    "titulo": "Focaccia",
+    "categoria": "paes",
+    "icone": "focaccia",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 180,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma retangular (12 pedaços)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Água morna",
+        "quantidade": 400.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Azeite",
+        "quantidade": 80.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Fermento biológico seco",
+        "quantidade": 5.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Alecrim fresco",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": "Orégano seco"
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal grosso",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Misture a farinha, o fermento, o sal, a água e metade do azeite até formar uma massa bem úmida.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Descanso e dobras",
+        "instrucao": "Deixe a massa descansar coberta, dobrando-a duas vezes nesse tempo.",
+        "duracao_seg": 5400
+      },
+      {
+        "posicao": 3,
+        "titulo": "Untar a forma",
+        "instrucao": "Cubra a forma com azeite e espalhe a massa com as pontas dos dedos até as bordas.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Fermentar",
+        "instrucao": "Deixe a massa crescer na forma até ficar fofa e cheia de bolhas.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 5,
+        "titulo": "Decorar",
+        "instrucao": "Faça covinhas com os dedos, regue com o azeite restante e espalhe o alecrim e o sal grosso.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Asse em forno preaquecido a 220 °C até a borda ficar dourada.",
+        "duracao_seg": 1500
+      }
+    ]
+  },
+  {
+    "id_catalogo": 7,
+    "slug": "pao-de-batata",
+    "titulo": "Pão de batata",
+    "categoria": "paes",
+    "icone": "pao-de-batata",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 150,
+    "rendimento_qtd": 10,
+    "rendimento_unidade": "pães",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Batata cozida e amassada",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Leite morno",
+        "quantidade": 150.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Manteiga",
+        "quantidade": 50.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Açúcar",
+        "quantidade": 40.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Ovo",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Fermento biológico seco",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Gema (para pincelar)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Misture a batata amassada, o leite, o ovo, o açúcar e o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Formar a massa",
+        "instrucao": "Junte a farinha e o sal, depois a manteiga, e sove até a massa ficar lisa.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Primeira fermentação",
+        "instrucao": "Cubra e deixe a massa dobrar de volume.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Divida em 10 porções, faça bolinhas e coloque na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Segunda fermentação",
+        "instrucao": "Cubra e deixe crescer novamente.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Pincele com gema e asse a 180 °C até dourar.",
+        "duracao_seg": 1500
+      }
+    ]
+  },
+  {
+    "id_catalogo": 8,
+    "slug": "broa-de-milho",
+    "titulo": "Broa de milho",
+    "categoria": "paes",
+    "icone": "broa-de-milho",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 12,
+    "rendimento_unidade": "broas",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Fubá",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Farinha de trigo",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Manteiga derretida",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Óleo"
+      },
+      {
+        "posicao": 5,
+        "nome": "Leite",
+        "quantidade": 250.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Ovos",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Erva-doce",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar os secos",
+        "instrucao": "Misture o fubá, a farinha, o açúcar, a erva-doce e o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Juntar os líquidos",
+        "instrucao": "Adicione o leite, os ovos e a manteiga e mexa até ficar homogêneo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Modelar",
+        "instrucao": "Com as mãos untadas, faça bolinhas achatadas e disponha na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Assar",
+        "instrucao": "Asse em forno preaquecido a 180 °C até dourar.",
+        "duracao_seg": 1800
+      }
+    ]
+  },
+  {
+    "id_catalogo": 9,
+    "slug": "rosca-doce",
+    "titulo": "Rosca doce",
+    "categoria": "paes",
+    "icone": "rosca-doce",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 180,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "rosca grande",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Leite morno",
+        "quantidade": 200.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Manteiga",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Ovos",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento biológico seco",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Açúcar de confeiteiro (glacê)",
+        "quantidade": 120.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Leite (glacê)",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Ovo (para pincelar)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Misture a farinha, o açúcar, o fermento e o sal. Junte o leite e os ovos.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Sovar",
+        "instrucao": "Acrescente a manteiga aos poucos e sove até a massa ficar lisa e macia.",
+        "duracao_seg": 720
+      },
+      {
+        "posicao": 3,
+        "titulo": "Primeira fermentação",
+        "instrucao": "Cubra e deixe a massa dobrar de volume.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Abra a massa em um retângulo, enrole como um rocambole, una as pontas formando um anel e coloque na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Segunda fermentação",
+        "instrucao": "Cubra e deixe crescer até ficar fofa.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Pincele com ovo e asse a 180 °C até dourar.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 7,
+        "titulo": "Glacê",
+        "instrucao": "Misture o açúcar de confeiteiro com o leite e espalhe sobre a rosca morna.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 10,
+    "slug": "pao-de-hamburguer",
+    "titulo": "Pão de hambúrguer",
+    "categoria": "paes",
+    "icone": "pao-de-hamburguer",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 160,
+    "rendimento_qtd": 8,
+    "rendimento_unidade": "pães",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Leite morno",
+        "quantidade": 250.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 40.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Manteiga",
+        "quantidade": 50.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Ovo",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento biológico seco",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal",
+        "quantidade": 8.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Gergelim",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Ovo (para pincelar)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Misture a farinha, o açúcar, o sal e o fermento. Junte o leite e o ovo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Sovar",
+        "instrucao": "Adicione a manteiga e sove até a massa ficar lisa e elástica.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Primeira fermentação",
+        "instrucao": "Cubra e deixe dobrar de volume.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Divida em 8 bolinhas, achate levemente e coloque na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Segunda fermentação",
+        "instrucao": "Cubra e deixe crescer.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Pincele com ovo batido, polvilhe o gergelim e asse a 180 °C até dourar.",
+        "duracao_seg": 1080
+      }
+    ]
+  },
+  {
+    "id_catalogo": 11,
+    "slug": "bolo-de-cenoura",
+    "titulo": "Bolo de cenoura",
+    "categoria": "bolos",
+    "icone": "bolo-de-cenoura",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Cenoura média em rodelas",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Óleo",
+        "quantidade": 200.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Açúcar",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Farinha de trigo",
+        "quantidade": 280.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Açúcar (cobertura)",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Chocolate em pó (cobertura)",
+        "quantidade": 3.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Leite (cobertura)",
+        "quantidade": 100.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Manteiga (cobertura)",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater a base",
+        "instrucao": "No liquidificador, bata a cenoura, os ovos e o óleo até ficar liso.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Despeje em uma tigela, junte o açúcar e a farinha e mexa até incorporar. Por último, o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e enfarinhada e asse a 180 °C. O palito deve sair limpo.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 4,
+        "titulo": "Cobertura",
+        "instrucao": "Leve ao fogo baixo o açúcar, o chocolate, o leite e a manteiga, mexendo até engrossar.",
+        "duracao_seg": 480
+      },
+      {
+        "posicao": 5,
+        "titulo": "Finalizar",
+        "instrucao": "Despeje a cobertura sobre o bolo ainda morno.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 12,
+    "slug": "bolo-de-fuba",
+    "titulo": "Bolo de fubá",
+    "categoria": "bolos",
+    "icone": "bolo-de-fuba",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Fubá",
+        "quantidade": 140.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Farinha de trigo",
+        "quantidade": 130.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Leite",
+        "quantidade": 240.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Óleo",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Erva-doce",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater",
+        "instrucao": "No liquidificador, bata o leite, o óleo, os ovos e o açúcar.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Despeje sobre o fubá e a farinha, junte a erva-doce e mexa. Por último, o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C até dourar.",
+        "duracao_seg": 2400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 13,
+    "slug": "bolo-de-chocolate",
+    "titulo": "Bolo de chocolate",
+    "categoria": "bolos",
+    "icone": "bolo-de-chocolate",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 70,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 280.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Chocolate em pó",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Óleo",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Leite morno",
+        "quantidade": 240.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Chocolate meio amargo (cobertura)",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Creme de leite (cobertura)",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar os secos",
+        "instrucao": "Misture a farinha, o açúcar e o chocolate em pó.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Juntar os líquidos",
+        "instrucao": "Adicione os ovos, o óleo e o leite e mexa até ficar homogêneo. Junte o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C. O palito deve sair limpo.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 4,
+        "titulo": "Ganache",
+        "instrucao": "Derreta o chocolate com o creme de leite em banho-maria, mexendo até ficar liso.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 5,
+        "titulo": "Finalizar",
+        "instrucao": "Cubra o bolo morno com a ganache.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 14,
+    "slug": "bolo-de-laranja",
+    "titulo": "Bolo de laranja",
+    "categoria": "bolos",
+    "icone": "bolo-de-laranja",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Laranja com casca, sem sementes",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Óleo",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Açúcar",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Farinha de trigo",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater",
+        "instrucao": "No liquidificador, bata a laranja cortada em pedaços, os ovos, o óleo e o açúcar.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Despeje sobre a farinha, mexa até incorporar e junte o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C até dourar.",
+        "duracao_seg": 2400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 15,
+    "slug": "bolo-de-banana",
+    "titulo": "Bolo de banana",
+    "categoria": "bolos",
+    "icone": "bolo-de-banana",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Bananas maduras",
+        "quantidade": 4.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar mascavo",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Açúcar refinado"
+      },
+      {
+        "posicao": 4,
+        "nome": "Óleo",
+        "quantidade": 100.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Farinha de trigo",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Canela em pó",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater",
+        "instrucao": "Bata as bananas, os ovos, o açúcar e o óleo até ficar liso.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Junte a farinha e a canela e mexa. Por último, o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C até dourar.",
+        "duracao_seg": 2400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 16,
+    "slug": "bolo-de-limao",
+    "titulo": "Bolo de limão",
+    "categoria": "bolos",
+    "icone": "bolo-de-limao",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 65,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Manteiga em temperatura ambiente",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Suco de limão",
+        "quantidade": 80.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Raspas de limão",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Leite",
+        "quantidade": 200.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Farinha de trigo",
+        "quantidade": 280.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Açúcar de confeiteiro (glacê)",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Suco de limão (glacê)",
+        "quantidade": 3.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater a manteiga",
+        "instrucao": "Bata a manteiga com o açúcar até ficar cremosa. Junte os ovos, um a um.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Alterne a farinha com o leite, junte o suco e as raspas de limão. Por último, o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C. O palito deve sair limpo.",
+        "duracao_seg": 2400
+      },
+      {
+        "posicao": 4,
+        "titulo": "Glacê",
+        "instrucao": "Misture o açúcar de confeiteiro com o suco de limão e cubra o bolo frio.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 17,
+    "slug": "bolo-formigueiro",
+    "titulo": "Bolo formigueiro",
+    "categoria": "bolos",
+    "icone": "bolo-formigueiro",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 60,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (12 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Óleo",
+        "quantidade": 100.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Leite",
+        "quantidade": 240.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Farinha de trigo",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Granulado de chocolate",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater",
+        "instrucao": "No liquidificador, bata os ovos, o açúcar, o óleo e o leite.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Despeje sobre a farinha, mexa e junte o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Incorporar o granulado",
+        "instrucao": "Misture o granulado de chocolate delicadamente, para não derreter.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Assar",
+        "instrucao": "Coloque em forma untada e asse a 180 °C até dourar.",
+        "duracao_seg": 2400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 18,
+    "slug": "cupcake",
+    "titulo": "Cupcake",
+    "categoria": "bolos",
+    "icone": "cupcake",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 55,
+    "rendimento_qtd": 12,
+    "rendimento_unidade": "cupcakes",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Manteiga",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Ovos",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Leite",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Essência de baunilha",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Manteiga (cobertura)",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Açúcar de confeiteiro (cobertura)",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Leite (cobertura)",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater a manteiga",
+        "instrucao": "Bata a manteiga com o açúcar até ficar clara. Junte os ovos e a baunilha.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Alterne a farinha com o leite e finalize com o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Distribua nas forminhas até dois terços e asse a 180 °C.",
+        "duracao_seg": 1320
+      },
+      {
+        "posicao": 4,
+        "titulo": "Esfriar",
+        "instrucao": "Deixe os cupcakes esfriarem completamente antes de cobrir.",
+        "duracao_seg": 1200
+      },
+      {
+        "posicao": 5,
+        "titulo": "Cobertura",
+        "instrucao": "Bata a manteiga com o açúcar de confeiteiro e o leite até ficar leve, e decore com um bico de confeitar.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 19,
+    "slug": "torta-de-limao",
+    "titulo": "Torta de limão",
+    "categoria": "tortas",
+    "icone": "torta-de-limao",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 240,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma de torta (8 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Biscoito maisena triturado",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Manteiga derretida",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Creme de leite",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Suco de limão",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Raspas de limão",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Base",
+        "instrucao": "Misture o biscoito com a manteiga e pressione no fundo e nas laterais da forma.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Assar a base",
+        "instrucao": "Asse a 180 °C só até firmar e deixe esfriar.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Recheio",
+        "instrucao": "Misture o leite condensado e o creme de leite, depois o suco de limão, até engrossar.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Montar",
+        "instrucao": "Despeje o recheio sobre a base e alise.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Gelar",
+        "instrucao": "Leve à geladeira até firmar e finalize com as raspas de limão.",
+        "duracao_seg": 10800
+      }
+    ]
+  },
+  {
+    "id_catalogo": 20,
+    "slug": "torta-de-maca",
+    "titulo": "Torta de maçã",
+    "categoria": "tortas",
+    "icone": "torta-de-maca",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 90,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (8 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Manteiga gelada",
+        "quantidade": 125.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar (massa)",
+        "quantidade": 50.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Gema",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Água gelada",
+        "quantidade": 3.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Maçãs em fatias",
+        "quantidade": 4.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Açúcar (recheio)",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Canela em pó",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Suco de limão",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Manteiga (recheio)",
+        "quantidade": 20.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 11,
+        "nome": "Gema (para pincelar)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Massa",
+        "instrucao": "Misture a farinha, o açúcar e a manteiga com as pontas dos dedos até formar uma farofa. Junte a gema e a água.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Descansar",
+        "instrucao": "Faça um disco, embrulhe e leve à geladeira.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 3,
+        "titulo": "Recheio",
+        "instrucao": "Cozinhe as maçãs com o açúcar, a canela, o limão e a manteiga até ficarem macias.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Montar",
+        "instrucao": "Forre a forma com a massa, coloque o recheio frio e cubra com tiras de massa.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Assar",
+        "instrucao": "Pincele com gema e asse a 180 °C até dourar.",
+        "duracao_seg": 2100
+      }
+    ]
+  },
+  {
+    "id_catalogo": 21,
+    "slug": "quiche-de-queijo",
+    "titulo": "Quiche de queijo",
+    "categoria": "tortas",
+    "icone": "quiche-de-queijo",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 75,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma de 24 cm (8 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Manteiga gelada",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Ovo (massa)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Sal (massa)",
+        "quantidade": 0.5,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Ovos (recheio)",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Creme de leite",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Leite",
+        "quantidade": 100.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Queijo gruyère ou muçarela ralado",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": "Queijo prato"
+      },
+      {
+        "posicao": 9,
+        "nome": "Noz-moscada",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Sal (recheio)",
+        "quantidade": 0.5,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Massa",
+        "instrucao": "Misture a farinha, a manteiga e o sal até formar uma farofa. Junte o ovo e una a massa.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Descansar",
+        "instrucao": "Embrulhe a massa e leve à geladeira.",
+        "duracao_seg": 1200
+      },
+      {
+        "posicao": 3,
+        "titulo": "Forrar e pré-assar",
+        "instrucao": "Forre a forma com a massa, fure com um garfo e asse a 180 °C.",
+        "duracao_seg": 900
+      },
+      {
+        "posicao": 4,
+        "titulo": "Recheio",
+        "instrucao": "Misture os ovos, o creme de leite, o leite, a noz-moscada e o sal.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Montar",
+        "instrucao": "Espalhe o queijo sobre a massa e cubra com o recheio.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Asse a 180 °C até firmar e dourar.",
+        "duracao_seg": 1800
+      }
+    ]
+  },
+  {
+    "id_catalogo": 22,
+    "slug": "torta-de-frango",
+    "titulo": "Torta de frango",
+    "categoria": "tortas",
+    "icone": "torta-de-frango",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 100,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma média (8 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite",
+        "quantidade": 240.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Óleo",
+        "quantidade": 120.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Farinha de trigo",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Sal (massa)",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Frango cozido e desfiado",
+        "quantidade": 400.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Cebola picada",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Requeijão cremoso",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 10,
+        "nome": "Milho verde",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 11,
+        "nome": "Sal (recheio)",
+        "quantidade": 0.5,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 12,
+        "nome": "Pimenta-do-reino",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      },
+      {
+        "posicao": 13,
+        "nome": "Salsinha picada",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Massa",
+        "instrucao": "No liquidificador, bata o leite, o óleo, os ovos e o sal. Junte a farinha e, por último, o fermento.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Refogar",
+        "instrucao": "Refogue a cebola, junte o frango e o milho e tempere com o sal, a pimenta-do-reino e a salsinha. Misture o requeijão e deixe esfriar.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 3,
+        "titulo": "Montar",
+        "instrucao": "Coloque metade da massa em forma untada, espalhe o recheio e cubra com o restante.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Assar",
+        "instrucao": "Asse a 180 °C até dourar.",
+        "duracao_seg": 2700
+      }
+    ]
+  },
+  {
+    "id_catalogo": 23,
+    "slug": "brigadeiro",
+    "titulo": "Brigadeiro",
+    "categoria": "doces",
+    "icone": "brigadeiro",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 45,
+    "rendimento_qtd": 30,
+    "rendimento_unidade": "brigadeiros",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Chocolate em pó",
+        "quantidade": 30.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Manteiga",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Granulado de chocolate",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Cozinhar",
+        "instrucao": "Em panela de fundo grosso, misture o leite condensado, o chocolate e a manteiga. Mexa sem parar em fogo baixo até a massa soltar do fundo.",
+        "duracao_seg": 720
+      },
+      {
+        "posicao": 2,
+        "titulo": "Esfriar",
+        "instrucao": "Passe para um prato untado e deixe esfriar.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 3,
+        "titulo": "Enrolar",
+        "instrucao": "Com as mãos untadas, enrole bolinhas e passe no granulado.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 24,
+    "slug": "beijinho",
+    "titulo": "Beijinho",
+    "categoria": "doces",
+    "icone": "beijinho",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 45,
+    "rendimento_qtd": 30,
+    "rendimento_unidade": "beijinhos",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Coco ralado",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Manteiga",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Coco ralado (para enrolar)",
+        "quantidade": 60.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Cravo-da-índia",
+        "quantidade": 30.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Cozinhar",
+        "instrucao": "Misture o leite condensado, o coco e a manteiga e mexa em fogo baixo até soltar do fundo da panela.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 2,
+        "titulo": "Esfriar",
+        "instrucao": "Passe para um prato untado e deixe esfriar.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 3,
+        "titulo": "Enrolar",
+        "instrucao": "Faça bolinhas, passe no coco ralado e finalize com um cravo.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 25,
+    "slug": "pudim-de-leite",
+    "titulo": "Pudim de leite",
+    "categoria": "doces",
+    "icone": "pudim-de-leite",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 360,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "forma de 20 cm (10 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Leite",
+        "quantidade": 395.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Açúcar (calda)",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Água (calda)",
+        "quantidade": 50.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Calda",
+        "instrucao": "Derreta o açúcar com a água em fogo médio, sem mexer, até virar um caramelo dourado. Espalhe na forma.",
+        "duracao_seg": 480
+      },
+      {
+        "posicao": 2,
+        "titulo": "Bater",
+        "instrucao": "No liquidificador, bata o leite condensado, o leite e os ovos por pouco tempo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Banho-maria",
+        "instrucao": "Coloque a mistura na forma, cubra com papel-alumínio e asse em banho-maria a 180 °C.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Gelar",
+        "instrucao": "Deixe esfriar e leve à geladeira antes de desenformar.",
+        "duracao_seg": 14400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 26,
+    "slug": "cookie",
+    "titulo": "Cookie",
+    "categoria": "doces",
+    "icone": "cookie",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 35,
+    "rendimento_qtd": 16,
+    "rendimento_unidade": "cookies",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Manteiga em temperatura ambiente",
+        "quantidade": 120.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar mascavo",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 50.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Ovo",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Essência de baunilha",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Farinha de trigo",
+        "quantidade": 250.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Bicarbonato de sódio",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Sal",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Gotas de chocolate",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Cremar",
+        "instrucao": "Bata a manteiga com os dois açúcares até ficar clara. Junte o ovo e a baunilha.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Junte a farinha, o bicarbonato e o sal e, por último, as gotas de chocolate.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Modelar",
+        "instrucao": "Faça bolas de massa e disponha na assadeira com espaço entre elas.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Assar",
+        "instrucao": "Asse a 180 °C até as bordas dourarem e o centro ficar macio.",
+        "duracao_seg": 720
+      }
+    ]
+  },
+  {
+    "id_catalogo": 27,
+    "slug": "brownie",
+    "titulo": "Brownie",
+    "categoria": "doces",
+    "icone": "brownie",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 50,
+    "rendimento_qtd": 12,
+    "rendimento_unidade": "pedaços",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Chocolate meio amargo",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Manteiga",
+        "quantidade": 150.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Açúcar",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Ovos",
+        "quantidade": 3.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Farinha de trigo",
+        "quantidade": 80.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Cacau em pó",
+        "quantidade": 30.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Sal",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Derreter",
+        "instrucao": "Derreta o chocolate com a manteiga em banho-maria e deixe amornar.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Misture o açúcar e os ovos, junte o chocolate derretido e depois a farinha, o cacau e o sal.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Despeje em forma quadrada forrada e asse a 180 °C. O centro deve ficar úmido.",
+        "duracao_seg": 1500
+      },
+      {
+        "posicao": 4,
+        "titulo": "Esfriar",
+        "instrucao": "Deixe esfriar antes de cortar.",
+        "duracao_seg": 1200
+      }
+    ]
+  },
+  {
+    "id_catalogo": 28,
+    "slug": "mousse-de-maracuja",
+    "titulo": "Mousse de maracujá",
+    "categoria": "doces",
+    "icone": "mousse-de-maracuja",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 250,
+    "rendimento_qtd": 6,
+    "rendimento_unidade": "taças",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Creme de leite",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Polpa de maracujá",
+        "quantidade": 200.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": "Suco concentrado de maracujá"
+      },
+      {
+        "posicao": 4,
+        "nome": "Maracujá (para decorar)",
+        "quantidade": 1.0,
+        "unidade": "un",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater",
+        "instrucao": "No liquidificador, bata o leite condensado, o creme de leite e a polpa de maracujá até ficar cremoso.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Servir em taças",
+        "instrucao": "Distribua em 6 taças.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Gelar",
+        "instrucao": "Leve à geladeira até firmar. Decore com as sementes do maracujá.",
+        "duracao_seg": 14400
+      }
+    ]
+  },
+  {
+    "id_catalogo": 29,
+    "slug": "palha-italiana",
+    "titulo": "Palha italiana",
+    "categoria": "doces",
+    "icone": "palha-italiana",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 150,
+    "rendimento_qtd": 25,
+    "rendimento_unidade": "quadradinhos",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Leite condensado",
+        "quantidade": 395.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Chocolate em pó",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Manteiga",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Biscoito maisena triturado",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Açúcar de confeiteiro",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Cozinhar",
+        "instrucao": "Cozinhe o leite condensado, o chocolate e a manteiga, mexendo até soltar do fundo da panela.",
+        "duracao_seg": 600
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Junte o biscoito triturado e misture bem.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Moldar",
+        "instrucao": "Espalhe em uma forma untada ou forrada e alise com as costas de uma colher.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 4,
+        "titulo": "Gelar",
+        "instrucao": "Leve à geladeira até firmar, corte em quadradinhos e polvilhe o açúcar de confeiteiro.",
+        "duracao_seg": 7200
+      }
+    ]
+  },
+  {
+    "id_catalogo": 30,
+    "slug": "rocambole",
+    "titulo": "Rocambole",
+    "categoria": "doces",
+    "icone": "rocambole",
+    "origem": "nativa",
+    "nivel": "medio",
+    "tempo_total_min": 90,
+    "rendimento_qtd": 1,
+    "rendimento_unidade": "rocambole (10 fatias)",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Ovos",
+        "quantidade": 4.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Farinha de trigo",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Fermento químico",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Doce de leite",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Açúcar para polvilhar",
+        "quantidade": 3.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Bater os ovos",
+        "instrucao": "Bata as claras em neve, junte as gemas e o açúcar e bata até ficar fofo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Misturar",
+        "instrucao": "Incorpore a farinha e o fermento delicadamente, sem bater.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Assar",
+        "instrucao": "Espalhe em assadeira forrada e asse a 200 °C até dourar levemente.",
+        "duracao_seg": 720
+      },
+      {
+        "posicao": 4,
+        "titulo": "Enrolar",
+        "instrucao": "Desenforme sobre um pano polvilhado com açúcar, enrole ainda quente e deixe esfriar.",
+        "duracao_seg": 1200
+      },
+      {
+        "posicao": 5,
+        "titulo": "Rechear",
+        "instrucao": "Desenrole, espalhe o doce de leite e enrole novamente.",
+        "duracao_seg": null
+      }
+    ]
+  },
+  {
+    "id_catalogo": 31,
+    "slug": "pizza-caseira",
+    "titulo": "Pizza caseira",
+    "categoria": "outros",
+    "icone": "pizza-caseira",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 120,
+    "rendimento_qtd": 2,
+    "rendimento_unidade": "pizzas médias",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Farinha de trigo",
+        "quantidade": 500.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Água morna",
+        "quantidade": 300.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Fermento biológico seco",
+        "quantidade": 7.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Azeite",
+        "quantidade": 2.0,
+        "unidade": "colher de sopa",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Sal",
+        "quantidade": 10.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Açúcar",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 7,
+        "nome": "Molho de tomate",
+        "quantidade": 200.0,
+        "unidade": "ml",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 8,
+        "nome": "Muçarela fatiada",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 9,
+        "nome": "Orégano",
+        "quantidade": 1.0,
+        "unidade": "colher de sopa",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Dissolva o fermento e o açúcar na água. Junte a farinha, o sal e o azeite e misture.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Sovar",
+        "instrucao": "Sove até a massa ficar lisa e macia.",
+        "duracao_seg": 480
+      },
+      {
+        "posicao": 3,
+        "titulo": "Fermentar",
+        "instrucao": "Cubra e deixe a massa dobrar de volume.",
+        "duracao_seg": 3600
+      },
+      {
+        "posicao": 4,
+        "titulo": "Abrir",
+        "instrucao": "Divida em 2 partes e abra cada uma em um disco fino.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Montar",
+        "instrucao": "Espalhe o molho, cubra com a muçarela e polvilhe o orégano.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 6,
+        "titulo": "Assar",
+        "instrucao": "Asse em forno bem quente, a 240 °C, até as bordas dourarem.",
+        "duracao_seg": 900
+      }
+    ]
+  },
+  {
+    "id_catalogo": 32,
+    "slug": "biscoito-amanteigado",
+    "titulo": "Biscoito amanteigado",
+    "categoria": "doces",
+    "icone": "biscoito-amanteigado",
+    "origem": "nativa",
+    "nivel": "facil",
+    "tempo_total_min": 50,
+    "rendimento_qtd": 30,
+    "rendimento_unidade": "biscoitos",
+    "video_url": null,
+    "ingredientes": [
+      {
+        "posicao": 1,
+        "nome": "Manteiga gelada",
+        "quantidade": 200.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 2,
+        "nome": "Açúcar de confeiteiro",
+        "quantidade": 100.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 3,
+        "nome": "Gemas",
+        "quantidade": 2.0,
+        "unidade": "un",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 4,
+        "nome": "Farinha de trigo",
+        "quantidade": 300.0,
+        "unidade": "g",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 5,
+        "nome": "Essência de baunilha",
+        "quantidade": 1.0,
+        "unidade": "colher de chá",
+        "escala": true,
+        "substituto": null
+      },
+      {
+        "posicao": 6,
+        "nome": "Sal",
+        "quantidade": 1.0,
+        "unidade": "pitada",
+        "escala": false,
+        "substituto": null
+      }
+    ],
+    "passos": [
+      {
+        "posicao": 1,
+        "titulo": "Misturar",
+        "instrucao": "Misture a manteiga com o açúcar, as gemas e a baunilha até ficar homogêneo.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 2,
+        "titulo": "Formar a massa",
+        "instrucao": "Junte a farinha e o sal e una sem sovar demais.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 3,
+        "titulo": "Descansar",
+        "instrucao": "Embrulhe a massa e leve à geladeira.",
+        "duracao_seg": 1800
+      },
+      {
+        "posicao": 4,
+        "titulo": "Modelar",
+        "instrucao": "Abra a massa, corte os biscoitos e disponha na assadeira.",
+        "duracao_seg": null
+      },
+      {
+        "posicao": 5,
+        "titulo": "Assar",
+        "instrucao": "Asse a 180 °C até as bordas ficarem douradas.",
+        "duracao_seg": 720
+      }
+    ]
+  }
+]
