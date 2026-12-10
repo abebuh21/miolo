@@ -6,9 +6,12 @@ import { Caprasimo_400Regular } from '@expo-google-fonts/caprasimo/400Regular';
 import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 
+import { DatabaseLoading } from '@/components/database-loading';
+import { NOME_DO_BANCO, prepararBanco } from '@/db/init';
 import { colors, fonts, navigationTheme, typography } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -46,19 +49,23 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="dark" />
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
-        <Stack.Screen
-          name="receita/nova"
-          options={{
-            title: 'Nova receita',
-            headerBackButtonDisplayMode: 'minimal',
-            headerShadowVisible: false,
-            headerTintColor: colors.chocolate,
-            headerTitleStyle: typography.headerTitle,
-          }}
-        />
-      </Stack>
+      <Suspense fallback={<DatabaseLoading />}>
+        <SQLiteProvider databaseName={NOME_DO_BANCO} onInit={prepararBanco} useSuspense>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
+            <Stack.Screen
+              name="receita/nova"
+              options={{
+                title: 'Nova receita',
+                headerBackButtonDisplayMode: 'minimal',
+                headerShadowVisible: false,
+                headerTintColor: colors.chocolate,
+                headerTitleStyle: typography.headerTitle,
+              }}
+            />
+          </Stack>
+        </SQLiteProvider>
+      </Suspense>
     </ThemeProvider>
   );
 }
