@@ -1,18 +1,64 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Baloo2_500Medium } from '@expo-google-fonts/baloo-2/500Medium';
+import { Baloo2_600SemiBold } from '@expo-google-fonts/baloo-2/600SemiBold';
+import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
+import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
+import { Caprasimo_400Regular } from '@expo-google-fonts/caprasimo/400Regular';
+import { useFonts } from 'expo-font';
+import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { colors, fonts, navigationTheme, typography } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Caprasimo_400Regular,
+    Baloo2_500Medium,
+    Baloo2_600SemiBold,
+    Baloo2_700Bold,
+    Baloo2_800ExtraBold,
+    [fonts.wordmark]: require('@/assets/fonts/SuperWater.ttf'),
+  });
+  // Se o carregamento falhar, o app abre mesmo assim, com a fonte do sistema.
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (fontError) {
+      console.warn('Não foi possível carregar as fontes do Miolo.', fontError);
+    }
+  }, [fontError]);
+
+  useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync();
+    }
+  }, [ready]);
+
+  if (!ready) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="dark" />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
+        <Stack.Screen
+          name="receita/nova"
+          options={{
+            title: 'Nova receita',
+            headerBackButtonDisplayMode: 'minimal',
+            headerShadowVisible: false,
+            headerTintColor: colors.chocolate,
+            headerTitleStyle: typography.headerTitle,
+          }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
