@@ -1,7 +1,7 @@
-// Paleta do Miolo (fonte de verdade: Figma, seção 7.1 do PRD)
 export const colors = {
   morango: '#D96868',
   morangoDoce: '#A94242',
+  morangoEscuro: '#8F3434',
   morangoClaro: '#F7D6CE',
   farinha: '#F2F2F2',
   salvia: '#91AE6E',
@@ -23,6 +23,6 @@ export const fonts = {
   title: 'Caprasimo_400Regular',
   body: 'Baloo2_500Medium',
   bodyBold: 'Baloo2_800ExtraBold',
-  // Super Water: só no nome "Miolo". Conferir licença antes de empacotar (PRD seção 5).
+  // Super Water: só no nome "Miolo". Licença de uso em apps ainda a confirmar (PRD seção 5).
   wordmark: 'SuperWater',
 } as const;
