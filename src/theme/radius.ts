@@ -1,7 +1,9 @@
 export const radius = {
-  chip: 22,
+  chip: 20,
   button: 28,
-  card: 20,
+  card: 24,
+  tabs: 28,
+  tile: 18,
   sheet: 32,
   navbar: 50,
   full: 999,
