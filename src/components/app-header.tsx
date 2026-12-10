@@ -1,25 +1,35 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvatarPlaceholder } from '@/components/avatar-placeholder';
+import { LogoHorizontal } from '@/components/brand';
 import { colors, spacing, typography } from '@/theme';
 
+// Posições do Figma, contadas do topo e das bordas da área de conteúdo. O avatar fica 6 px
+// abaixo do que está lá.
+const LOGO_WIDTH = 158;
+const LOGO_TOP = 9;
+const LOGO_LEFT = 18;
+const TAGLINE_LEFT = 33;
+const AVATAR_TOP = 24;
+
+/** Já respeita a safe area superior: a tela não deve somar outro espaço em cima. */
 export function AppHeader() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View style={styles.header}>
-      <View style={styles.brand}>
-        {/* TODO(logo): o ícone do pão entra à esquerda do nome. */}
-        <Text
-          style={styles.wordmark}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1.2}>
-          Miolo
-        </Text>
+    <View style={[styles.header, { paddingTop: insets.top + LOGO_TOP }]}>
+      <View>
+        <View style={styles.logo} pointerEvents="none">
+          <LogoHorizontal width={LOGO_WIDTH} />
+        </View>
         <Text role="heading" style={styles.tagline}>
           Receitas para assar hoje
         </Text>
       </View>
-      <AvatarPlaceholder />
+      <View style={styles.avatar}>
+        <AvatarPlaceholder />
+      </View>
     </View>
   );
 }
@@ -27,18 +37,22 @@ export function AppHeader() {
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: spacing.md,
   },
-  brand: {
-    flex: 1,
-  },
-  wordmark: {
-    ...typography.wordmark,
-    color: colors.morangoDoce,
+  logo: {
+    marginLeft: LOGO_LEFT - spacing.xl,
   },
   tagline: {
     ...typography.tagline,
     color: colors.textoSuave,
+    marginLeft: TAGLINE_LEFT - spacing.xl,
+    // O subtítulo sobe para o respiro que sobra embaixo do desenho da logo.
+    marginTop: -10,
+    marginBottom: -2,
+  },
+  avatar: {
+    marginTop: AVATAR_TOP - LOGO_TOP,
   },
 });

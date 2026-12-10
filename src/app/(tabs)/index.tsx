@@ -113,7 +113,6 @@ export default function EstanteScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: insets.top + spacing.md,
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
         },
