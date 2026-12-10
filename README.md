@@ -24,6 +24,10 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 | `npm run icones` | Regenera os componentes das ilustrações de receita |
 | `npm run logos` | Regenera os componentes da logo a partir de `assets/brand` |
 
+## Criar e editar receitas
+
+O botão "+" abre o formulário de uma receita nova. O lápis, em Minhas Receitas, abre a edição, que existe só para as receitas criadas por você; é de lá que se move uma receita para a lixeira. Os detalhes do fluxo estão em `docs/rotas.md`.
+
 ## Catálogo e ilustrações
 
 O app vem com 32 receitas, em `src/data/catalogo.json` (versão legível em `docs/catalogo.md`). Para alterar uma delas, ver "Como alterar uma receita" em `docs/banco-de-dados.md`.
@@ -34,10 +38,10 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 
 - `src/app`: rotas (Expo Router). Ver `docs/rotas.md`
   - `(tabs)`: abas Estante (`index`) e Trocas
-  - `receita/nova`: tela aberta pelo botão "+"
-  - `receita/[id]`: receita e edição (provisórias)
-- `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela)
-- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante
+  - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
+  - `receita/[id]`: a receita (provisória, até a Bancada existir)
+- `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, modal de confirmação, aviso breve)
+- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
 - `scripts`: utilitários, como o gerador das ilustrações

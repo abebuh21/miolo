@@ -6,18 +6,42 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | :-- | :-- | :-- |
 | `/` | `(tabs)/index.tsx` | Estante: catálogo e Minhas Receitas |
 | `/trocas` | `(tabs)/trocas.tsx` | Provisória (Guia de Trocas) |
-| `/receita/nova` | `receita/nova.tsx` | Provisória (formulário de cadastro) |
+| `/receita/nova` | `receita/nova.tsx` | Formulário de cadastro |
 | `/receita/[id]` | `receita/[id]/index.tsx` | Provisória (Bancada) |
-| `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Provisória (formulário de edição) |
+| `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
 
-## Rotas provisórias
+`/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
 
-Existem para a navegação já funcionar. Cada issue que construir a tela definitiva troca o conteúdo do arquivo e mantém o caminho.
+## Criar uma receita
 
-- `/receita/[id]`: mostra só o título da receita. Abre ao tocar em um card da Estante. Marcada com `TODO(bancada)`.
-- `/receita/[id]/editar`: mostra só o título. Abre pelo lápis, que existe apenas nas receitas criadas pelo usuário (RN04). Marcada com `TODO(formulario)`.
-- `/receita/nova`: tela de aviso. Abre pelo botão "+" e pelos botões "Criar minha receita".
+Abre pelo botão "+" e pelos botões "Criar minha receita". Salvar grava com origem `usuario` e leva para Minhas Receitas.
 
-As duas rotas com `[id]` usam o componente `ProvisionalRecipe`, em `src/features/recipes/components`. Ele pode ser apagado quando nenhuma das duas precisar mais dele.
+## Editar uma receita
 
-A tela de edição definitiva precisa continuar recusando receitas do catálogo: a rota pode ser aberta por um link direto, sem passar pelo card.
+Abre pelo lápis, que existe apenas nas receitas criadas pelo usuário (RN04). Como a rota também pode ser aberta por um link direto, a tela confere a receita antes de mostrar o formulário e recusa, com uma mensagem e um botão de voltar:
+
+- receita do catálogo;
+- id que não existe;
+- receita que está na lixeira.
+
+Na edição há ainda "Mover para a lixeira", que pede confirmação (RN05).
+
+## O formulário
+
+As duas rotas usam o mesmo componente, em `src/features/recipes/components/RecipeForm`. É uma rolagem só, com as três etapas do RF03 num seletor fixo no topo: tocar rola até a seção, e rolar destaca a seção visível.
+
+O estado e as regras ficam em funções puras, em `src/features/recipes/form-state.ts`:
+
+- os campos são guardados como texto e só viram número na hora de salvar. "1,5" e "1.5" valem o mesmo; "1.500" vale mil e quinhentos;
+- quantidade de ingrediente em branco significa "a gosto"; minutos e segundos em branco significam "sem timer";
+- o ícone escolhido define a categoria (RN06);
+- o último ingrediente e o último passo não podem ser removidos (RN07);
+- a validação é a mesma do banco (`validation.ts`), com cada mensagem ligada ao seu campo.
+
+Os passos se reordenam arrastando a alça. Para leitor de tela e teclado, tocar na alça mostra os botões "Mover para cima" e "Mover para baixo", que também existem como ações de acessibilidade.
+
+Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo botão voltar do sistema, pede confirmação.
+
+## Rota provisória
+
+`/receita/[id]` mostra só o título da receita, pelo componente `ProvisionalRecipe`. Abre ao tocar em um card da Estante e está marcada com `TODO(bancada)`. A issue da Bancada troca o conteúdo, mantém o caminho e pode apagar o componente.
