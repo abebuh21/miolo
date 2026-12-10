@@ -20,6 +20,7 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 | `npm start` | Servidor de desenvolvimento |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run lint` | ESLint |
+| `npm test` | Testes unitários (Jest) |
 
 ## Estrutura
 
@@ -28,7 +29,7 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
   - `receita/nova`: tela aberta pelo botão "+"
 - `src/components`: componentes compartilhados (barra de navegação, estrutura de tela)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash)
-- `src/db`: banco local (expo-sqlite)
+- `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
 - `docs/PRD.md`: requisitos (v1.2)
 - `docs/design`: links e notas do design
