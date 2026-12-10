@@ -1,5 +1,197 @@
-import { Screen } from '@/components/screen';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppHeader } from '@/components/app-header';
+import { CatalogNotice } from '@/features/recipes/components/catalog-notice';
+import { CategoryChips } from '@/features/recipes/components/category-chips';
+import { RecipeCard } from '@/features/recipes/components/recipe-card';
+import { SearchField } from '@/features/recipes/components/search-field';
+import {
+  EmptyCatalog,
+  EmptyNotebook,
+  LoadingState,
+  NoResults,
+  ReadError,
+} from '@/features/recipes/components/shelf-states';
+import { ShelfTabs, type Aba } from '@/features/recipes/components/shelf-tabs';
+import { agruparEmLinhas, colunasDoCatalogo } from '@/features/recipes/grid';
+import type { Categoria, ResumoReceita } from '@/features/recipes/types';
+import { useDebouncedValue } from '@/features/recipes/use-debounced-value';
+import { useRecipes } from '@/features/recipes/use-recipes';
+import { colors, layout, spacing } from '@/theme';
+
+const ATRASO_DA_BUSCA_MS = 250;
+
+const PLACEHOLDERS: Record<Aba, string> = {
+  catalogo: 'Buscar receitas',
+  minhas: 'Buscar nas minhas receitas',
+};
+
+type Filtro = { categoria?: Categoria; busca: string };
+
+const SEM_FILTRO: Filtro = { categoria: undefined, busca: '' };
+
+const abrirReceita = (id: number) =>
+  router.push({ pathname: '/receita/[id]', params: { id: String(id) } });
+
+const editarReceita = (id: number) =>
+  router.push({ pathname: '/receita/[id]/editar', params: { id: String(id) } });
+
+const criarReceita = () => router.push('/receita/nova');
+
+function avisarFalha(erro: unknown) {
+  console.warn('Não foi possível atualizar Minhas Receitas.', erro);
+  Alert.alert('Não deu certo', 'Não foi possível atualizar Minhas Receitas. Tente de novo.');
+}
 
 export default function EstanteScreen() {
-  return <Screen title="Estante" />;
+  const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const [aba, setAba] = useState<Aba>('catalogo');
+  const [filtros, setFiltros] = useState<Record<Aba, Filtro>>({
+    catalogo: SEM_FILTRO,
+    minhas: SEM_FILTRO,
+  });
+  // Um atraso por aba, para a busca de uma nunca ser aplicada na outra.
+  const buscaNoCatalogo = useDebouncedValue(filtros.catalogo.busca, ATRASO_DA_BUSCA_MS);
+  const buscaNasMinhas = useDebouncedValue(filtros.minhas.busca, ATRASO_DA_BUSCA_MS);
+
+  const filtro = filtros[aba];
+  const { receitas, filtroLido, totalMinhas, carregando, falhou, recarregar, salvar, remover } =
+    useRecipes({
+      aba,
+      categoria: filtro.categoria,
+      busca: aba === 'catalogo' ? buscaNoCatalogo : buscaNasMinhas,
+    });
+
+  const mudarFiltro = (mudanca: Partial<Filtro>) =>
+    setFiltros((atual) => ({ ...atual, [aba]: { ...atual[aba], ...mudanca } }));
+
+  const cadernoVazio = aba === 'minhas' && totalMinhas === 0;
+  const colunas = aba === 'catalogo' ? colunasDoCatalogo(width, fontScale) : 1;
+
+  const renderCard = (receita: ResumoReceita) =>
+    aba === 'catalogo' ? (
+      <RecipeCard
+        key={receita.id}
+        variante="catalogo"
+        receita={receita}
+        onAbrir={abrirReceita}
+        onSalvar={(id) => salvar(id).catch(avisarFalha)}
+        onRemover={(id) => remover(id).catch(avisarFalha)}
+      />
+    ) : (
+      <RecipeCard
+        key={receita.id}
+        variante="minhas"
+        receita={receita}
+        onAbrir={abrirReceita}
+        onEditar={editarReceita}
+        onRemover={(id) => remover(id).catch(avisarFalha)}
+      />
+    );
+
+  const estadoSemLista = () => {
+    if (falhou) return <ReadError onTentar={recarregar} />;
+    if (carregando) return <LoadingState />;
+    if (cadernoVazio) {
+      return <EmptyNotebook onExplorar={() => setAba('catalogo')} onCriar={criarReceita} />;
+    }
+    if (filtroLido?.categoria || filtroLido?.busca?.trim()) {
+      return <NoResults onLimpar={() => mudarFiltro(SEM_FILTRO)} />;
+    }
+    return <EmptyCatalog onCriar={criarReceita} />;
+  };
+
+  // A grade é montada em linhas porque trocar `numColumns` recriaria a lista inteira,
+  // e com ela o campo de busca e as abas, a cada troca de aba.
+  return (
+    <FlatList
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: insets.top + spacing.md,
+          paddingLeft: insets.left + spacing.xl,
+          paddingRight: insets.right + spacing.xl,
+        },
+      ]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      data={falhou ? [] : agruparEmLinhas(receitas, colunas)}
+      keyExtractor={(linha) => String(linha[0].id)}
+      renderItem={({ item: linha }) => (
+        <View style={styles.row}>
+          {linha.map(renderCard)}
+          {/* Mantém a largura dos cards quando a última linha não se completa. */}
+          {Array.from({ length: colunas - linha.length }, (_, i) => (
+            <View key={i} style={styles.emptyCell} />
+          ))}
+        </View>
+      )}
+      ItemSeparatorComponent={Separator}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <AppHeader />
+          <SearchField
+            value={filtro.busca}
+            placeholder={PLACEHOLDERS[aba]}
+            onChangeText={(busca) => mudarFiltro({ busca })}
+          />
+          <ShelfTabs ativa={aba} totalMinhas={totalMinhas} onMudar={setAba} />
+          {!cadernoVazio && (
+            <CategoryChips
+              selecionada={filtro.categoria}
+              onSelecionar={(categoria) => mudarFiltro({ categoria })}
+            />
+          )}
+        </View>
+      }
+      ListEmptyComponent={estadoSemLista()}
+      ListFooterComponent={
+        aba === 'minhas' && !cadernoVazio && !carregando && !falhou ? (
+          <View style={styles.footer}>
+            <CatalogNotice />
+          </View>
+        ) : undefined
+      }
+    />
+  );
 }
+
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.creme,
+  },
+  content: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth + spacing.xl * 2,
+    alignSelf: 'center',
+    // A barra de abas cobre o fim da tela (o botão "+" sobe acima dela).
+    paddingBottom: spacing.xxxl + spacing.lg,
+  },
+  header: {
+    gap: spacing.md,
+    paddingBottom: spacing.lg,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  emptyCell: {
+    flex: 1,
+  },
+  separator: {
+    height: spacing.md,
+  },
+  footer: {
+    paddingTop: spacing.md,
+  },
+});
