@@ -50,3 +50,15 @@ CREATE TABLE steps (
 
 CREATE INDEX idx_steps_receita ON steps (receita_id, posicao);
 `;
+
+/** Catálogo nativo: `slug` identifica cada receita entre versões; `meta` guarda a versão carregada. */
+export const SCHEMA_V2 = `
+ALTER TABLE recipes ADD COLUMN slug TEXT;
+
+CREATE UNIQUE INDEX idx_recipes_slug ON recipes (slug);
+
+CREATE TABLE meta (
+  chave TEXT PRIMARY KEY,
+  valor TEXT
+);
+`;

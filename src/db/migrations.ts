@@ -1,9 +1,9 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { SCHEMA_V1 } from './schema';
+import { SCHEMA_V1, SCHEMA_V2 } from './schema';
 
 /** A posição na lista é a versão: o primeiro item leva o banco à versão 1. */
-const MIGRACOES: string[] = [SCHEMA_V1];
+const MIGRACOES: string[] = [SCHEMA_V1, SCHEMA_V2];
 
 export async function migrarBanco(db: SQLiteDatabase): Promise<void> {
   // Os PRAGMAs ficam fora da transação; `foreign_keys` vale só para a conexão atual.
