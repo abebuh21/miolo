@@ -11,7 +11,7 @@ import {
   rotuloOrigem,
 } from '../formatters';
 import type { Nivel, ResumoReceita } from '../types';
-import { corDoAzulejo, RecipeIcon } from './recipe-icon';
+import { corDoFundo, RecipeIcon, temIlustracao } from './recipe-icon';
 
 const CORES_DO_NIVEL: Record<Nivel, string> = {
   facil: colors.nivelFacil,
@@ -20,6 +20,7 @@ const CORES_DO_NIVEL: Record<Nivel, string> = {
 };
 
 const COVER_HEIGHT = 113;
+const COVER_ILLUSTRATION_SIZE = 128;
 const COVER_ICON_SIZE = 96;
 const LIST_ICON_SIZE = 70;
 const SAVE_CIRCLE = 30;
@@ -49,6 +50,7 @@ function CatalogCard({
 }: Extract<RecipeCardProps, { variante: 'catalogo' }>) {
   const salva = receita.salvaEm !== null;
   const nivel = rotuloNivel(receita.nivel);
+  const ilustrada = temIlustracao(receita.icone);
 
   return (
     <View style={styles.gridCard}>
@@ -57,11 +59,16 @@ function CatalogCard({
         accessibilityLabel={descreverReceita(receita)}
         onPress={() => onAbrir(receita.id)}
         style={({ pressed }) => [styles.gridMain, pressed && styles.pressed]}>
-        <View style={[styles.cover, { backgroundColor: corDoAzulejo(receita.categoria) }]}>
+        <View
+          style={[
+            styles.cover,
+            !ilustrada && styles.coverIcon,
+            { backgroundColor: corDoFundo(receita.icone, receita.categoria) },
+          ]}>
           <RecipeIcon
             icone={receita.icone}
             categoria={receita.categoria}
-            tamanho={COVER_ICON_SIZE}
+            tamanho={ilustrada ? COVER_ILLUSTRATION_SIZE : COVER_ICON_SIZE}
           />
           {receita.nivel && (
             <View style={[styles.level, { backgroundColor: CORES_DO_NIVEL[receita.nivel] }]}>
@@ -174,7 +181,10 @@ const styles = StyleSheet.create({
   },
   cover: {
     height: COVER_HEIGHT,
+    overflow: 'hidden',
     alignItems: 'center',
+  },
+  coverIcon: {
     justifyContent: 'flex-end',
     paddingBottom: spacing.xs,
   },
