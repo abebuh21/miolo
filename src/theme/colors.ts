@@ -15,8 +15,12 @@ export const colors = {
   crosta: '#8A5A3C',
   chocolate: '#4A2C1F',
   cacau: '#3A2318',
+  textoMedio: '#6B4330',
   textoSuave: '#7A5646',
   borda: '#E9D9C0',
+  nivelFacil: '#DAEDB5',
+  nivelMedio: '#EBAC79',
+  nivelDificil: '#FF9595',
 } as const;
 
 export const fonts = {

@@ -51,18 +51,17 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Suspense fallback={<DatabaseLoading />}>
         <SQLiteProvider databaseName={NOME_DO_BANCO} onInit={prepararBanco} useSuspense>
-          <Stack>
+          <Stack
+            screenOptions={{
+              headerBackButtonDisplayMode: 'minimal',
+              headerShadowVisible: false,
+              headerTintColor: colors.chocolate,
+              headerTitleStyle: typography.headerTitle,
+            }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
-            <Stack.Screen
-              name="receita/nova"
-              options={{
-                title: 'Nova receita',
-                headerBackButtonDisplayMode: 'minimal',
-                headerShadowVisible: false,
-                headerTintColor: colors.chocolate,
-                headerTitleStyle: typography.headerTitle,
-              }}
-            />
+            <Stack.Screen name="receita/nova" options={{ title: 'Nova receita' }} />
+            <Stack.Screen name="receita/[id]/index" options={{ title: 'Receita' }} />
+            <Stack.Screen name="receita/[id]/editar" options={{ title: 'Editar receita' }} />
           </Stack>
         </SQLiteProvider>
       </Suspense>
