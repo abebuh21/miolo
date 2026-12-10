@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AvatarPlaceholder } from '@/components/avatar-placeholder';
+import { AppHeader } from '@/components/app-header';
 import { colors, layout, spacing, typography } from '@/theme';
 
 type ScreenProps = {
@@ -23,20 +23,7 @@ export function Screen({ title }: ScreenProps) {
         },
       ]}>
       <View style={styles.column}>
-        <View style={styles.header}>
-          <View style={styles.brand}>
-            {/* TODO(logo): o ícone do pão entra à esquerda do nome. */}
-            <Text
-              style={styles.wordmark}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.2}>
-              Miolo
-            </Text>
-            <Text style={styles.tagline}>Receitas para assar hoje</Text>
-          </View>
-          <AvatarPlaceholder />
-        </View>
+        <AppHeader />
         <Text role="heading" style={styles.title}>
           {title}
         </Text>
@@ -59,22 +46,6 @@ const styles = StyleSheet.create({
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
     gap: spacing.xxl,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  brand: {
-    flex: 1,
-  },
-  wordmark: {
-    ...typography.wordmark,
-    color: colors.morangoDoce,
-  },
-  tagline: {
-    ...typography.tagline,
-    color: colors.textoSuave,
   },
   title: {
     ...typography.title,
