@@ -1,0 +1,126 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontFamily, radius, spacing, typography } from '@/theme';
+
+import type { FormReceita } from '../../form-state';
+import { rotuloCategoria } from '../../formatters';
+import { CATEGORIAS } from '../../types';
+import { RecipeIcon } from '../recipe-icon';
+import { FieldError, FieldLabel, TextField } from './field';
+import { useFormContext } from './form-context';
+
+const ICON_SIZE = 50;
+
+type GeneralSectionProps = {
+  form: FormReceita;
+  onMudar: (mudanca: Partial<FormReceita>) => void;
+};
+
+export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
+  const { erros, registrarBloco, registrarFoco } = useFormContext();
+
+  return (
+    <View style={styles.card}>
+      <Text role="heading" style={styles.title}>
+        Dados gerais
+      </Text>
+
+      <View ref={(bloco) => registrarBloco('categoria', bloco)} style={styles.group}>
+        <FieldLabel texto="Ícone e categoria (obrigatório)" />
+        <View style={styles.icons} role="radiogroup" aria-label="Ícone e categoria, obrigatório">
+          {CATEGORIAS.map((categoria, i) => {
+            const checked = form.icone === categoria;
+            return (
+              <Pressable
+                key={categoria}
+                ref={i === 0 ? (alvo) => registrarFoco('categoria', alvo) : undefined}
+                role="radio"
+                accessibilityLabel={rotuloCategoria(categoria)}
+                accessibilityHint={erros.categoria}
+                accessibilityState={{ checked }}
+                aria-checked={checked}
+                onPress={() => onMudar({ icone: categoria })}
+                style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
+                <View style={[styles.ring, checked && styles.checkedRing]} aria-hidden>
+                  <RecipeIcon icone={categoria} categoria={categoria} tamanho={ICON_SIZE} />
+                </View>
+                <Text style={[styles.optionText, checked && styles.checkedText]}>
+                  {rotuloCategoria(categoria)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <FieldError mensagem={erros.categoria} />
+      </View>
+
+      <TextField
+        campo="titulo"
+        rotulo="Título da receita (obrigatório)"
+        placeholder="Ex.: Pão de leite macio"
+        value={form.titulo}
+        onChangeText={(titulo) => onMudar({ titulo })}
+      />
+      <TextField
+        campo="videoUrl"
+        rotulo="Link do vídeo de referência"
+        opcional
+        placeholder="Cole o link do vídeo"
+        keyboardType="url"
+        inputMode="url"
+        autoCapitalize="none"
+        autoCorrect={false}
+        value={form.videoUrl}
+        onChangeText={(videoUrl) => onMudar({ videoUrl })}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: spacing.md,
+    padding: spacing.lg,
+    backgroundColor: colors.papel,
+    borderWidth: 1,
+    borderColor: colors.borda,
+    borderRadius: radius.card,
+  },
+  title: {
+    ...typography.sectionTitle,
+    color: colors.chocolate,
+  },
+  group: {
+    gap: spacing.xs,
+  },
+  icons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  option: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  ring: {
+    padding: 2,
+    borderWidth: 3,
+    borderColor: 'transparent',
+    borderRadius: radius.tile,
+  },
+  checkedRing: {
+    borderColor: colors.morangoDoce,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  optionText: {
+    ...typography.label,
+    textAlign: 'center',
+    color: colors.chocolate,
+  },
+  checkedText: {
+    fontFamily: fontFamily.bodyExtraBold,
+    color: colors.morangoDoce,
+  },
+});

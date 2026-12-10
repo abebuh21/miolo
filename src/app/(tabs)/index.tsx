@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -54,6 +54,18 @@ export default function EstanteScreen() {
     catalogo: SEM_FILTRO,
     minhas: SEM_FILTRO,
   });
+  const { aba: abaPedida } = useLocalSearchParams<{ aba?: string }>();
+
+  // O formulário volta com `aba=minhas` depois de salvar. O filtro é limpo para a receita
+  // não ficar escondida, e o parâmetro é consumido para não valer de novo.
+  useFocusEffect(
+    useCallback(() => {
+      if (abaPedida !== 'minhas') return;
+      setAba('minhas');
+      setFiltros((atual) => ({ ...atual, minhas: SEM_FILTRO }));
+      router.setParams({ aba: undefined });
+    }, [abaPedida]),
+  );
   // Um atraso por aba, para a busca de uma nunca ser aplicada na outra.
   const buscaNoCatalogo = useDebouncedValue(filtros.catalogo.busca, ATRASO_DA_BUSCA_MS);
   const buscaNasMinhas = useDebouncedValue(filtros.minhas.busca, ATRASO_DA_BUSCA_MS);
