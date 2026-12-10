@@ -55,7 +55,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "icones": "node scripts/gerar-icones.mjs"
+    "icones": "node scripts/gerar-icones.mjs",
+    "logos": "node scripts/gerar-logos.mjs"
   },
   "private": true,
   "jest": {
