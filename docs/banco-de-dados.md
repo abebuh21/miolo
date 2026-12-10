@@ -15,6 +15,7 @@ erDiagram
     TEXT categoria "paes, tortas, bolos, doces, outros"
     TEXT icone
     TEXT origem "nativa ou usuario"
+    TEXT slug UK "só nativas; nulo nas do usuário"
     TEXT nivel "facil, medio, dificil ou nulo"
     INTEGER tempo_total_min "nulo permitido"
     REAL rendimento_qtd "maior que 0"
@@ -43,9 +44,15 @@ erDiagram
     TEXT instrucao
     INTEGER duracao_seg "nulo = sem timer"
   }
+  meta {
+    TEXT chave PK
+    TEXT valor
+  }
 ```
 
-Índices: `recipes` por `origem`, `categoria`, `salva_em` e `excluida_em`; `ingredients` e `steps` por `receita_id, posicao`.
+Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em` e `slug` (único; vários nulos são permitidos); `ingredients` e `steps` por `receita_id, posicao`.
+
+`meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`.
 
 ## Onde está cada coisa
 
@@ -53,9 +60,11 @@ erDiagram
 | :-- | :-- |
 | `src/db/schema.ts` | SQL das migrações |
 | `src/db/migrations.ts` | Aplica as migrações pendentes |
-| `src/db/init.ts` | O que roda na abertura: migrações, seed de desenvolvimento e limpeza da lixeira |
+| `src/db/init.ts` | O que roda na abertura: migrações, exemplo de desenvolvimento, catálogo e limpeza da lixeira |
 | `src/db/recipes-repository.ts` | Leitura e escrita de receitas (recebe o banco como parâmetro) |
-| `src/db/seed-dev.ts` | Receitas de exemplo, só em desenvolvimento e com o banco vazio |
+| `src/db/seed-catalogo.ts` | Grava o catálogo nativo quando a versão dele muda |
+| `src/db/seed-dev.ts` | Uma receita de usuário de exemplo, só em desenvolvimento e com o banco vazio |
+| `src/data/catalogo.json` | As receitas nativas (versão legível em `docs/catalogo.md`) |
 | `src/features/recipes/` | Tipos, validação, prazo da lixeira e erros, sem dependência do SQLite |
 
 ## Regras garantidas por função
@@ -90,15 +99,43 @@ A busca por título ignora maiúsculas e acentos. A normalização é feita em J
 
 Usamos `withTransactionAsync`. A alternativa `withExclusiveTransactionAsync` abre outra conexão (sem `PRAGMA foreign_keys`) e não funciona na web. Evite disparar várias escritas em paralelo: aguarde cada uma.
 
+## Catálogo nativo
+
+As 32 receitas do catálogo vivem em `src/data/catalogo.json` e são copiadas para o banco na abertura do app.
+
+### Política de versão
+
+`CATALOGO_VERSAO`, em `src/db/seed-catalogo.ts`, é comparada com `meta.catalogo_versao`. Se forem iguais, nada é feito (é só uma consulta). Se forem diferentes, o catálogo inteiro é validado e depois aplicado em uma única transação:
+
+| Situação do `slug` | O que acontece |
+| :-- | :-- |
+| Está no JSON e não está no banco | A receita é inserida |
+| Está nos dois | Os campos, ingredientes e passos são substituídos. `salva_em` é mantido: quem salvou continua com a receita em Minhas Receitas |
+| Está no banco e saiu do JSON | A receita é apagada, e sai do Catálogo e de Minhas Receitas |
+
+Receitas criadas pelo usuário nunca são tocadas. Se qualquer item for inválido, nada é gravado: em desenvolvimento o app mostra o erro com o `slug`; no app publicado, abre com o catálogo anterior.
+
+Nativas sem `slug`, criadas pelo antigo seed de desenvolvimento, são reconhecidas pelo título.
+
+### Como alterar uma receita
+
+1. Edite `src/data/catalogo.json`.
+2. Suba `CATALOGO_VERSAO` em `src/db/seed-catalogo.ts`. Sem isso, quem já tem o app não recebe a mudança.
+3. Atualize `docs/catalogo.md` e rode `npm test`.
+
+Não troque o `slug` de uma receita publicada: o app entenderia como uma receita removida e outra nova, e quem a salvou a perderia.
+
+Uma receita nova também precisa de `assets/icons/receitas/<slug>.svg` e de `npm run icones`. Os testes em `src/data/catalogo.test.ts` conferem a quantidade total e por categoria, então atualize esses números junto.
+
 ## Como adicionar uma migração
 
 A versão do banco fica em `PRAGMA user_version`. Cada migração roda uma única vez, dentro de uma transação.
 
-1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V2`:
+1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V3`:
    ```ts
-   export const SCHEMA_V2 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
+   export const SCHEMA_V3 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
    ```
-2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista: `const MIGRACOES = [SCHEMA_V1, SCHEMA_V2];`
+2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista: `const MIGRACOES = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];`
 3. Atualize os tipos, o repositório e este documento.
 
 Nunca edite nem reordene uma migração que já chegou à `main`: quem já tem o banco não vai executá-la de novo. Durante o desenvolvimento, para recomeçar do zero, apague os dados do app no aparelho.

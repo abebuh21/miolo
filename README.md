@@ -21,6 +21,13 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 | `npm run typecheck` | Checagem de tipos |
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (Jest) |
+| `npm run icones` | Regenera os componentes das ilustrações de receita |
+
+## Catálogo e ilustrações
+
+O app vem com 32 receitas, em `src/data/catalogo.json` (versão legível em `docs/catalogo.md`). Para alterar uma delas, ver "Como alterar uma receita" em `docs/banco-de-dados.md`.
+
+Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os componentes em `src/features/recipes/icons` são gerados a partir desses arquivos: não os edite à mão. Depois de mudar um SVG, rode `npm run icones` (usa o SVGR via `npx`, então precisa de internet na primeira vez).
 
 ## Estrutura
 
@@ -31,6 +38,8 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
+- `src/data`: o catálogo de receitas nativas
+- `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
 - `docs/PRD.md`: requisitos (v1.2)
 - `docs/design`: links e notas do design
