@@ -1,4 +1,5 @@
 import { Trash2, type LucideIcon } from 'lucide-react-native';
+import { type ComponentRef, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -9,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { focarNoAcessivel } from '@/components/accessibility-focus';
 import { colors, radius, spacing, typography } from '@/theme';
 
 const MAX_WIDTH = 310;
@@ -28,6 +30,12 @@ type ConfirmModalProps = {
   ocupado?: boolean;
   erro?: string | null;
   Icone?: LucideIcon;
+  /** `destrutivo` pinta a ação principal de vermelho; `positivo`, de verde. */
+  tomDaAcaoPrincipal?: 'destrutivo' | 'positivo';
+  /** Toque no fundo escuro. Desligado, só os botões fecham o modal. */
+  fecharAoTocarFora?: boolean;
+  /** Botão voltar do Android. Padrão: o mesmo que o botão secundário. */
+  onVoltar?: () => void;
 };
 
 export function ConfirmModal({
@@ -41,9 +49,25 @@ export function ConfirmModal({
   ocupado = false,
   erro,
   Icone = Trash2,
+  tomDaAcaoPrincipal = 'destrutivo',
+  fecharAoTocarFora = true,
+  onVoltar,
 }: ConfirmModalProps) {
+  const positivo = tomDaAcaoPrincipal === 'positivo';
+  const tituloRef = useRef<ComponentRef<typeof Text>>(null);
+
+  useEffect(() => {
+    if (!visivel) return;
+    const espera = setTimeout(() => focarNoAcessivel(tituloRef.current), 300);
+    return () => clearTimeout(espera);
+  }, [visivel]);
+
   const cancelar = () => {
     if (!ocupado) onCancelar();
+  };
+  const voltar = () => {
+    if (ocupado) return;
+    (onVoltar ?? onCancelar)();
   };
 
   return (
@@ -53,12 +77,12 @@ export function ConfirmModal({
       animationType="fade"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={cancelar}>
+      onRequestClose={voltar}>
       <View style={styles.overlay}>
         {/* Fora da árvore de acessibilidade: o leitor de tela fecha pelo botão. */}
         <Pressable
           style={styles.scrim}
-          onPress={cancelar}
+          onPress={fecharAoTocarFora ? cancelar : undefined}
           focusable={false}
           tabIndex={-1}
           aria-hidden
@@ -69,7 +93,7 @@ export function ConfirmModal({
             <View style={styles.iconCircle} aria-hidden>
               <Icone size={32} strokeWidth={2.75} color={colors.morangoDoce} />
             </View>
-            <Text role="heading" style={styles.title}>
+            <Text ref={tituloRef} role="heading" style={styles.title}>
               {titulo}
             </Text>
             <Text style={styles.message}>{mensagem}</Text>
@@ -85,11 +109,13 @@ export function ConfirmModal({
               accessibilityState={{ disabled: ocupado, busy: ocupado }}
               style={({ pressed }) => [
                 styles.button,
-                styles.confirm,
+                positivo ? styles.confirmPositivo : styles.confirm,
                 (pressed || ocupado) && styles.dimmed,
               ]}>
-              {ocupado && <ActivityIndicator color={colors.papel} />}
-              <Text style={[styles.buttonText, styles.confirmText]}>{rotuloConfirmar}</Text>
+              {ocupado && <ActivityIndicator color={positivo ? colors.chocolate : colors.papel} />}
+              <Text style={[styles.buttonText, !positivo && styles.confirmText]}>
+                {rotuloConfirmar}
+              </Text>
             </Pressable>
             <Pressable
               role="button"
@@ -101,7 +127,9 @@ export function ConfirmModal({
                 styles.cancel,
                 (pressed || ocupado) && styles.dimmed,
               ]}>
-              <Text style={styles.buttonText}>{rotuloCancelar}</Text>
+              <Text style={[styles.buttonText, positivo && styles.cancelPositivoText]}>
+                {rotuloCancelar}
+              </Text>
             </Pressable>
           </ScrollView>
         </View>
@@ -173,6 +201,9 @@ const styles = StyleSheet.create({
   confirm: {
     backgroundColor: colors.morangoDoce,
   },
+  confirmPositivo: {
+    backgroundColor: colors.salvia,
+  },
   cancel: {
     borderWidth: 2,
     borderColor: colors.borda,
@@ -188,5 +219,8 @@ const styles = StyleSheet.create({
   },
   confirmText: {
     color: colors.papel,
+  },
+  cancelPositivoText: {
+    color: colors.morangoDoce,
   },
 });

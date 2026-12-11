@@ -2,7 +2,17 @@
 
 **Projeto:** Miolo \- Caderno de Receitas e Modo Mão na Massa (App de Panificação e Culinária Caseira)  
 **Plataforma:** Mobile (Android / iOS via React Native & Expo Go)  
-**Versão:** 1.2 (MVP, alinhada ao design final no Figma)
+**Versão:** 1.3 (MVP, alinhada ao design final no Figma)
+
+## **Registro de alterações (v1.2 → v1.3)**
+
+| Tema | Mudança |
+| :---- | :---- |
+| Sair do preparo | Novo modal **"Sair do preparo?"** no Modo Mão na Massa: ao tocar no X (ou no voltar do Android), o app pede confirmação, com "Continuar preparando" como ação principal e "Sair do preparo" como secundária. Sair descarta o progresso e o timer em andamento (RF19, RN09). |
+| Conclusão da receita | Nova tela **"Receita pronta!"** ao concluir o último passo: mascote comemorando, confete, resumo (rendimento, passos e tempo total) e ações "Voltar para a estante" e "Ver receita" (RF20). |
+| Mascote | Nova versão **comemorando** (olhos felizes, boca aberta e chapéu de festa, sem braços), componente `Mascote/Comemorando` (seção 7.5). |
+| Fluxo de telas | O fluxo C passa a ter 6 telas (C1 a C6): entram C5 (modal de saída) e C6 (receita pronta). |
+| Stack | Sem mudança de dependências: a comemoração usa `react-native-reanimated` e `expo-haptics`, já previstos. |
 
 ## **Registro de alterações (v1.1 → v1.2)**
 
@@ -103,7 +113,9 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 * **RF11 — Exibição em Foco Único:** Ao iniciar o preparo, o aplicativo apresenta um passo por vez em tela escura de alto contraste e tipografia ampliada, exibindo o nome da receita, a escala em uso (ex.: Receita ×2 · 16 pãezinhos) e o progresso (ex.: Passo 2 de 6).  
 * **RF12 — Timer Integrado por Etapa:** Para passos com duração cadastrada, o sistema exibe um cronômetro regressivo gigante (ex.: 10:00 "restantes") com controles Play, Pause e Reiniciar. Ao término, a tela muda para o estado **"Tempo!"**, com a mensagem de orientação da etapa, aviso "Som e vibração acionados" e o botão "Reiniciar timer".  
 * **RF13 — Navegação Sequencial Manual:** O avanço ocorre mediante confirmação explícita do usuário ("Concluí este passo"), permitindo também retornar ao passo anterior.  
-* **RF14 — Manutenção de Tela Ativa:** Durante todo o Modo "Mão na Massa", o dispositivo impede o bloqueio automático da tela. A interface mostra o indicador "Tela sempre ligada".
+* **RF14 — Manutenção de Tela Ativa:** Durante todo o Modo "Mão na Massa", o dispositivo impede o bloqueio automático da tela. A interface mostra o indicador "Tela sempre ligada".  
+* **RF19 — Confirmação ao Sair do Preparo:** Ao tocar no X do cabeçalho ou no botão voltar do sistema (Android) durante o Modo "Mão na Massa", o app abre um modal sobre o passo atual com o título "Sair do preparo?", o texto "Você está no passo N de M. Se sair agora, o progresso e o timer em andamento serão descartados." e dois botões: **"Continuar preparando"** (ação principal, em verde, fecha o modal e mantém tudo como estava) e **"Sair do preparo"** (ação secundária, leva de volta à Bancada da receita). O modal não fecha ao tocar fora dele. Mandar o app para segundo plano não é sair do preparo.  
+* **RF20 — Conclusão da Receita:** Ao confirmar "Concluí este passo" no último passo, o app mostra a tela **"Receita pronta!"**, com o mascote comemorando em um halo rosado, confete nas cores da paleta e o texto "Seu {nome da receita} saiu do forno. Bom apetite!". Um cartão de resumo mostra o **rendimento** da escala usada, os **passos concluídos** (ex.: 6 de 6) e o **tempo total** previsto da receita (o tempo cadastrado, não o cronometrado). Os botões são **"Voltar para a estante"** (principal) e **"Ver receita"** (secundário, leva à Bancada). Ao abrir a tela, o app dispara um háptico de sucesso e uma animação curta de entrada do mascote e do confete, que respeita a opção "reduzir movimento" do sistema.
 
 # **3\. Requisitos Não Funcionais (RNF)**
 
@@ -124,7 +136,8 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 * **RN06 — Ícone Obrigatório por Categoria:** Toda receita criada pelo usuário deve ter um ícone de categoria selecionado; a categoria da receita é definida pelo ícone escolhido.
 
 * **RN07 — Mínimo de Ingredientes e Passos:** Toda receita deve ter pelo menos 1 ingrediente e 1 passo. A remoção do último item de cada lista é bloqueada na interface (botão desabilitado com legenda explicativa).  
-* **RN08 — Uso sem Conta:** O usuário pode entrar com "Continuar sem conta"; nesse caso os dados ficam apenas no aparelho e o perfil não fica disponível até a criação de uma conta.
+* **RN08 — Uso sem Conta:** O usuário pode entrar com "Continuar sem conta"; nesse caso os dados ficam apenas no aparelho e o perfil não fica disponível até a criação de uma conta.  
+* **RN09 — Sair do Preparo Descarta o Progresso:** Confirmar a saída do Modo "Mão na Massa" descarta o passo atual, os passos concluídos e qualquer timer em andamento; o app não guarda um preparo pela metade. Ao concluir a receita (RF20) o estado do preparo também é limpo, de modo que o próximo preparo sempre começa no passo 1 (reforça a RN03).
 
 # **5\. Stack Tecnológica Recomendada (Expo Go)**
 
@@ -147,6 +160,8 @@ A navegação inferior tem duas abas: **Estante** e **Trocas**. O cabeçalho exi
 3. **Bancada da Receita (Detalhes e Planejamento):** Seletor de rendimento, checklist "Separe na bancada" e botão "Mão na massa".  
 4. **Cálculo Reverso:** Tela aberta ao tocar na quantidade de um ingrediente.  
 5. **Modo Mão na Massa (Execução):** Card único por etapa, timer gigante e navegação sequencial, com o estado "Tempo!" ao fim do cronômetro.  
+   * **Sair do preparo (modal, C5):** aberto pelo X do cabeçalho ou pelo voltar do Android (RF19).  
+   * **Receita pronta (C6):** tela de comemoração ao concluir o último passo (RF20).  
 6. **Formulário de Receita (Criar):** "Nova receita", em três etapas (Dados, Ingredientes, Passos), com seletor de ícone/categoria.  
 7. **Editar Receita:** Mesmo formulário, preenchido, com "Salvar alterações" e "Excluir receita".  
 8. **Modal "Mover para a lixeira":** Confirmação sobre a lista de "Minhas Receitas".  
@@ -175,7 +190,7 @@ A navegação inferior tem duas abas: **Estante** e **Trocas**. O cabeçalho exi
 
 ## **7.3 Componentes reutilizáveis**
 
-Abas Catálogo e Minhas Receitas, Navbar, Card catálogo, Card Receitas, Ingredientes Checklist, Barra de busca, Card de Passo, Card Ingrediente e **Modal de confirmação** (título, texto, ação destrutiva e ação de cancelar), usado em "Mover para a lixeira" e "Excluir de vez". Na v1.2 entram também o cabeçalho de card com ícone de lixeira (Card Ingrediente e Card de Passo), o sheet de foto, o logo em 3 versões e o ilustrado de mascote com utensílios nas telas de entrada.
+Abas Catálogo e Minhas Receitas, Navbar, Card catálogo, Card Receitas, Ingredientes Checklist, Barra de busca, Card de Passo, Card Ingrediente e **Modal de confirmação** (título, texto, ação destrutiva e ação de cancelar), usado em "Mover para a lixeira" e "Excluir de vez". Na v1.2 entram também o cabeçalho de card com ícone de lixeira (Card Ingrediente e Card de Passo), o sheet de foto, o logo em 3 versões e o ilustrado de mascote com utensílios nas telas de entrada. Na v1.3 entra o **mascote comemorando** (`Mascote/Comemorando`). O modal "Sair do preparo?" parte do Modal de confirmação, com o ícone trocado e a ação principal em verde em vez de destrutiva.
 
 ## **7.4 Biblioteca de ícones**
 
@@ -190,7 +205,8 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 * **Conceito:** uma fatia de pão sorridente dando uma piscadinha, com crosta fina e miolo claro.  
 * **Cor de fundo do ícone:** Morango claro \#F7D6CE.  
 * **Versões:** Ícone (quadrado de cantos arredondados, para ícone do app), Horizontal (ícone \+ "Miolo" ao lado, nome centralizado na altura do ícone) e Vertical (pão e nome juntos dentro do bloco rosado).  
-* **Tamanho mínimo:** o pão continua reconhecível em 32 px, mas a piscadinha só aparece de verdade a partir de cerca de 48 px.
+* **Tamanho mínimo:** o pão continua reconhecível em 32 px, mas a piscadinha só aparece de verdade a partir de cerca de 48 px.  
+* **Mascote comemorando (v1.3):** mesma fatia, sem braços, com olhos em arco (felizes), boca aberta com língua rosada, bochechas e um chapéu de festa no estilo dos ícones (cone em Morango com listras em Morango claro, faixa em Morango Doce e pompom amarelo). Usado na tela "Receita pronta!". Não substitui o logo e não vai no ícone do app.
 
 # **8\. Pendências e Pontos de Atenção**
 
@@ -198,6 +214,9 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
 * **Decisão pendente, conta de usuário:** o app é offline-first e a sincronização em nuvem está fora do escopo. Definir se a conta é apenas local (perfil no aparelho, sem recuperação de senha de verdade) ou se exigirá um serviço de autenticação. A tela "Esqueci minha senha" e a recuperação de conta dependem dessa escolha.  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
+* **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
+* **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  
+* **Ligação do prompt/protótipo:** no Figma, a tela C6 não tem link vindo do C3 (que mostra o passo 2 de 6); ela é alcançada ao concluir o último passo. A implementação deve fazer essa ligação.  
 * Definir o texto exato dos Termos de uso e da Política de privacidade exibidos no Cadastro.  
 * Acessibilidade: confirmar contraste do texto creme sobre o fundo Morango no splash e oferecer a versão sem animação (RF15).  
 * Criar variante "desabilitado" nos componentes Card Ingrediente e Card de Passo.

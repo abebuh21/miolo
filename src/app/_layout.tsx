@@ -77,6 +77,25 @@ export default function RootLayout() {
                   name="receita/[id]/editar"
                   options={{ headerShown: false, title: 'Editar receita' }}
                 />
+                {/* O preparo e a tela final não têm volta por gesto: sair pede confirmação. */}
+                <Stack.Screen
+                  name="receita/[id]/preparo"
+                  options={{
+                    headerShown: false,
+                    title: 'Preparo',
+                    animation: 'fade',
+                    gestureEnabled: false,
+                  }}
+                />
+                <Stack.Screen
+                  name="receita/[id]/pronta"
+                  options={{
+                    headerShown: false,
+                    title: 'Receita pronta',
+                    animation: 'fade',
+                    gestureEnabled: false,
+                  }}
+                />
               </Stack>
             </ToastProvider>
           </SQLiteProvider>

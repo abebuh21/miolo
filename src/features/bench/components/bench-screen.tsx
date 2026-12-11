@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator,ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Receita } from '@/features/recipes/types';
 import { colors, layout, spacing } from '@/theme';
 
+import { CookButton } from '@/features/cook-mode/components/cook-button';
+
 import { ChecklistSection } from '../checklist-section';
 import { ReverseCalculatorSheet } from '../reverse-calculator-sheet';
 import { useBenchRecipe } from '../use-bench-recipe';
+import { limparMarcacoes } from '../use-checklist';
 import { useScale } from '../use-scale';
 import { BenchHeader } from './bench-header';
 import { BenchMessage } from './bench-message';
@@ -79,6 +82,9 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
   const calculando = receita.ingredientes.find((i) => i.id === calculandoId);
   const fecharCalculo = () => setCalculandoId(null);
 
+  // Sair da receita zera a lista. O preparo abre por cima da Bancada, então ela continua montada.
+  useEffect(() => () => limparMarcacoes(receita.id), [receita.id]);
+
   return (
     <Screen>
       <BenchHeader
@@ -95,7 +101,12 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
         fator={escala.fator}
         onCalcular={setCalculandoId}
       />
-      {/* TODO(mao-na-massa): botão "Mão na massa" (issue #10). */}
+      <CookButton
+        receitaId={receita.id}
+        ingredientes={receita.ingredientes}
+        quantidade={escala.desejada}
+        desabilitado={receita.passos.length === 0}
+      />
       {calculando && (
         <ReverseCalculatorSheet
           receita={receita}

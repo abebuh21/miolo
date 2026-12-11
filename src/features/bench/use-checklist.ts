@@ -35,6 +35,12 @@ async function vibrar(marcando: boolean) {
   }
 }
 
+/** Zera as marcações de uma receita, por exemplo quando o preparo termina. */
+export function limparMarcacoes(receitaId: number) {
+  if (!porReceita.delete(receitaId)) return;
+  ouvintes.forEach((ouvinte) => ouvinte());
+}
+
 export function useChecklist(receitaId: number, ingredientes: Ingrediente[]) {
   // Editar a receita regrava os ingredientes, e o banco pode reaproveitar os ids.
   const assinatura = JSON.stringify(ingredientes.map(({ id, nome }) => [id, nome]));

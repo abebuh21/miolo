@@ -34,6 +34,10 @@ Tocar numa receita abre a Bancada. Em "Quanto você quer fazer?", os botões −
 
 Também dá para fazer a conta ao contrário: toque na quantidade de um ingrediente, informe quanto você tem, e o app diz quanto da receita dá para fazer (cálculo reverso).
 
+## Mão na massa
+
+O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na escala escolhida. Se ainda houver ingredientes sem marcar, um aviso mostra o que falta (até 3 nomes e "e mais N") e deixa escolher entre "Separar os itens" e "Começar assim mesmo"; com tudo marcado, vai direto. A tela fica ligada, nada avança sozinho e o progresso só existe em memória: abrir de novo recomeça no passo 1. Sair pelo X ou pelo botão voltar do Android pede confirmação. Ao concluir o último passo, a tela "Receita pronta!" mostra o resumo. Passos com duração têm um timer com Play, Pause e Reiniciar, que avisa o fim com tela "Tempo!", vibração e uma notificação local (detalhes e como testar no Expo Go em `docs/timer.md`). A lógica pura está em `src/features/cook-mode`.
+
 ## Guia de trocas
 
 A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca e o que o campo `origem` quer dizer estão em `docs/trocas.md`.
@@ -54,13 +58,14 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
   - `(tabs)`: abas Estante (`index`) e Trocas
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
   - `receita/[id]`: a Bancada da receita
+  - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, modal de confirmação, aviso breve)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
 - `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
-- `docs/PRD.md`: requisitos (v1.2)
+- `docs/PRD.md`: requisitos (v1.3)
 - `docs/design`: links e notas do design
 
 ## Fluxo de trabalho
