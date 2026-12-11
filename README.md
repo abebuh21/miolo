@@ -38,6 +38,10 @@ Também dá para fazer a conta ao contrário: toque na quantidade de um ingredie
 
 O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na escala escolhida. Se ainda houver ingredientes sem marcar, um aviso mostra o que falta (até 3 nomes e "e mais N") e deixa escolher entre "Separar os itens" e "Começar assim mesmo"; com tudo marcado, vai direto. A tela fica ligada, nada avança sozinho e o progresso só existe em memória: abrir de novo recomeça no passo 1. Sair pelo X ou pelo botão voltar do Android pede confirmação. Ao concluir o último passo, a tela "Receita pronta!" mostra o resumo. Passos com duração têm um timer com Play, Pause e Reiniciar, que avisa o fim com tela "Tempo!", vibração e uma notificação local (detalhes e como testar no Expo Go em `docs/timer.md`). A lógica pura está em `src/features/cook-mode`.
 
+## Splash
+
+Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre o fundo Morango e, por cima dela, uma splash animada leva o mascote, o nome "Miolo" e o lema para o lugar. Ela dura cerca de 3 s, sai assim que as fontes e o banco estão prontos e nunca passa de 4 s. Com "reduzir movimento" ligado, mostra só o quadro final por um instante. Como funciona e como testar (banco lento, falha de fonte) está em `docs/splash.md`.
+
 ## Guia de trocas
 
 A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca e o que o campo `origem` quer dizer estão em `docs/trocas.md`.
@@ -60,7 +64,7 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
   - `receita/[id]`: a Bancada da receita
   - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, modal de confirmação, aviso breve)
-- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
+- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
 - `scripts`: utilitários, como o gerador das ilustrações
