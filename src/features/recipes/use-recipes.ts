@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   contarMinhasReceitas,
@@ -59,20 +59,36 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
     }, [db, aba, categoria, busca, pedido]),
   );
 
-  const salvar = useCallback(
-    async (id: number) => {
-      await salvarNativaEmMinhas(db, id);
-      recarregar();
+  // O ref barra o segundo toque na hora; o estado só serve para desabilitar o botão.
+  const emAndamento = useRef(new Set<number>());
+  const [ocupadas, setOcupadas] = useState<ReadonlySet<number>>(new Set<number>());
+
+  /** Devolve `false` se a receita já tinha uma operação em andamento. */
+  const alterar = useCallback(
+    async (id: number, gravar: () => Promise<void>) => {
+      if (emAndamento.current.has(id)) return false;
+      emAndamento.current.add(id);
+      setOcupadas(new Set(emAndamento.current));
+      try {
+        await gravar();
+        recarregar();
+        return true;
+      } finally {
+        emAndamento.current.delete(id);
+        setOcupadas(new Set(emAndamento.current));
+      }
     },
-    [db, recarregar],
+    [recarregar],
+  );
+
+  const salvar = useCallback(
+    (id: number, salvaEm?: Date) => alterar(id, () => salvarNativaEmMinhas(db, id, salvaEm)),
+    [db, alterar],
   );
 
   const remover = useCallback(
-    async (id: number) => {
-      await removerDeMinhas(db, id);
-      recarregar();
-    },
-    [db, recarregar],
+    (id: number) => alterar(id, () => removerDeMinhas(db, id)),
+    [db, alterar],
   );
 
   // O que já foi lido de outra aba não serve para esta.
@@ -88,5 +104,6 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
     recarregar,
     salvar,
     remover,
+    ocupadas,
   };
 }
