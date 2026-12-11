@@ -5,7 +5,7 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | Rota | Arquivo | Situação |
 | :-- | :-- | :-- |
 | `/` | `(tabs)/index.tsx` | Estante: catálogo e Minhas Receitas |
-| `/trocas` | `(tabs)/trocas.tsx` | Provisória (Guia de Trocas) |
+| `/trocas` | `(tabs)/trocas.tsx` | Guia de trocas (ver `trocas.md`) |
 | `/receita/nova` | `receita/nova.tsx` | Formulário de cadastro |
 | `/receita/[id]` | `receita/[id]/index.tsx` | Bancada |
 | `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
