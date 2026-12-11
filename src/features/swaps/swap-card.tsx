@@ -13,14 +13,21 @@ const semQuebraFeia = (texto: string) =>
     // Intervalos como "1–2" ficam na mesma linha.
     .replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
 
+/** Abreviações e símbolos que o leitor de tela leria mal: "≈ 50 g", "col. (sopa)". */
+const porExtenso = (texto: string) =>
+  texto
+    .replace(/≈\s*/g, 'cerca de ')
+    .replace(/(\d) g\b/g, '$1 gramas')
+    .replace(/(\d) ml\b/g, '$1 mililitros')
+    .replace(/col\. \((sopa|chá)\)/g, 'colher de $1')
+    .replace(/(\d) min\b/g, '$1 minutos');
+
 export function SwapCard({ item }: { item: Troca }) {
   const { slug, nome, referencia, trocas } = item;
-  const rotulo = [
-    `${nome}, ${referencia}`,
-    ...trocas.map(
-      ({ troca, dica }, i) => `${i === 0 ? 'troque por' : 'ou por'} ${troca}. ${dica}`,
-    ),
-  ].join(', ');
+  const rotulo = porExtenso(
+    `${nome}, ${referencia}. Troque por: ` +
+      trocas.map(({ troca, dica }) => `${troca}. ${dica}`).join(' Ou: '),
+  );
 
   return (
     <View accessible accessibilityLabel={rotulo} role="group" style={styles.card}>

@@ -36,7 +36,7 @@ Também dá para fazer a conta ao contrário: toque na quantidade de um ingredie
 
 ## Guia de trocas
 
-A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca está em `docs/trocas.md`.
+A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca e o que o campo `origem` quer dizer estão em `docs/trocas.md`.
 
 ## Salvar receitas do catálogo
 

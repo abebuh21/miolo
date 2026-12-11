@@ -18,7 +18,7 @@ A aba Trocas lista 48 ingredientes e o que usar no lugar de cada um. Funciona se
 
 A busca ignora acentos, maiúsculas e espaços sobrando, e procura no nome do ingrediente e no que dá para usar no lugar (não na dica). Ela se combina com a categoria escolhida. A lista fica em ordem alfabética.
 
-As categorias são as quatro do PRD (Ovos, Gorduras, Laticínios, Fermentos) mais Farinhas, Açúcares, Chocolates, Frutas e Temperos e outros.
+Os filtros são "Todas" mais as categorias que existem no JSON, na ordem em que aparecem pela primeira vez: hoje Ovos, Laticínios, Gorduras, Farinhas, Fermentos, Açúcares, Chocolates, Frutas e Temperos e outros. Uma categoria nova no JSON ganha o filtro sozinha.
 
 ## Adicionar uma troca
 
@@ -39,10 +39,10 @@ As categorias são as quatro do PRD (Ovos, Gorduras, Laticínios, Fermentos) mai
 }
 ```
 
-4. Atualize o total em `__tests__/data.test.ts` e rode `npm test`. O teste aponta campo vazio, id ou slug repetido, ícone faltando e categoria desconhecida.
+4. Atualize o total em `__tests__/data.test.ts` e rode `npm test`. O teste aponta campo vazio, id ou slug repetido, ícone faltando e a ordem das categorias.
 
-Uma categoria nova entra em `CATEGORIAS_TROCA`, em `types.ts`.
+Uma categoria nova não pede nada além do registro. Se ela mudar a lista, atualize as categorias esperadas em `__tests__/data.test.ts`.
 
 ## Conteúdo a revisar
 
-Os registros com `"origem": "revisar"` não vieram do protótipo e ainda precisam ser conferidos na cozinha. Só Ovo, Manteiga e Fermento biológico seco vieram do Figma.
+O campo `origem` serve só para a revisão do conteúdo e não aparece na tela. `figma` quer dizer que o texto veio do protótipo; `revisar` que ele ainda precisa ser conferido na cozinha. Quem revisa troca para `figma` ou apaga a marca depois de conferir. Hoje só Ovo, Manteiga e Fermento biológico seco vieram do Figma.

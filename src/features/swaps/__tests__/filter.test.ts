@@ -1,4 +1,4 @@
-import { categoriasPresentes, filtrarTrocas } from '../filter';
+import { categoriasDasTrocas, filtrarTrocas } from '../filter';
 import type { CategoriaTroca, Troca } from '../types';
 
 const item = (id: number, nome: string, categoria: CategoriaTroca, troca: string): Troca => ({
@@ -63,8 +63,9 @@ describe('filtrarTrocas', () => {
   });
 });
 
-describe('categoriasPresentes', () => {
-  it('traz só as categorias em uso, na ordem dos filtros', () => {
-    expect(categoriasPresentes(base)).toEqual(['Ovos', 'Gorduras']);
+describe('categoriasDasTrocas', () => {
+  it('traz cada categoria uma vez, na ordem de primeira aparição', () => {
+    expect(categoriasDasTrocas(base)).toEqual(['Ovos', 'Gorduras']);
+    expect(categoriasDasTrocas([base[1], base[0], base[2]])).toEqual(['Gorduras', 'Ovos']);
   });
 });

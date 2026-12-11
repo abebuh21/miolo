@@ -6,12 +6,12 @@ import { ScreenHeading } from '@/components/screen';
 import { SearchField } from '@/features/recipes/components/search-field';
 import { CategoryFilter } from '@/features/swaps/category-filter';
 import { TROCAS } from '@/features/swaps/data';
-import { categoriasPresentes, filtrarTrocas, type FiltroDeTrocas } from '@/features/swaps/filter';
+import { categoriasDasTrocas, filtrarTrocas, type FiltroDeTrocas } from '@/features/swaps/filter';
 import { NoSwaps } from '@/features/swaps/no-swaps';
 import { SwapCard } from '@/features/swaps/swap-card';
 import { colors, layout, spacing } from '@/theme';
 
-const CATEGORIAS = categoriasPresentes(TROCAS);
+const CATEGORIAS = categoriasDasTrocas(TROCAS);
 const SEM_FILTRO: FiltroDeTrocas = { busca: '', categoria: undefined };
 
 export default function TrocasScreen() {

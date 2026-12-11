@@ -1,6 +1,6 @@
 import { TROCAS } from '../data';
 import { ICONES_TROCA } from '../icons';
-import { CATEGORIAS_TROCA } from '../types';
+import { categoriasDasTrocas } from '../filter';
 
 const repetidos = (valores: unknown[]) => valores.filter((v, i) => valores.indexOf(v) !== i);
 const preenchido = (texto: unknown) => typeof texto === 'string' && texto.trim() !== '';
@@ -31,7 +31,17 @@ describe('base de trocas', () => {
     expect(Object.keys(ICONES_TROCA).sort()).toEqual(TROCAS.map((t) => t.slug).sort());
   });
 
-  it('só usa categorias conhecidas, e todas têm ao menos um item', () => {
-    expect(new Set(TROCAS.map((t) => t.categoria))).toEqual(new Set(CATEGORIAS_TROCA));
+  it('tem as 9 categorias, todas nos filtros e na ordem de primeira aparição', () => {
+    expect(categoriasDasTrocas(TROCAS)).toEqual([
+      'Ovos',
+      'Laticínios',
+      'Gorduras',
+      'Farinhas',
+      'Fermentos',
+      'Açúcares',
+      'Chocolates',
+      'Frutas',
+      'Temperos e outros',
+    ]);
   });
 });

@@ -1,6 +1,6 @@
 import { normalizarTexto } from '@/features/recipes/search';
 
-import { CATEGORIAS_TROCA, type CategoriaTroca, type Troca } from './types';
+import type { CategoriaTroca, Troca } from './types';
 
 export type FiltroDeTrocas = {
   busca: string;
@@ -25,7 +25,7 @@ export function filtrarTrocas(trocas: readonly Troca[], { busca, categoria }: Fi
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-/** As categorias que têm ao menos um item, na ordem dos filtros. */
-export function categoriasPresentes(trocas: readonly Troca[]): CategoriaTroca[] {
-  return CATEGORIAS_TROCA.filter((categoria) => trocas.some((t) => t.categoria === categoria));
+/** As categorias dos dados, na ordem em que aparecem pela primeira vez. */
+export function categoriasDasTrocas(trocas: readonly Troca[]): CategoriaTroca[] {
+  return [...new Set(trocas.map((t) => t.categoria))];
 }

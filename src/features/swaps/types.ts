@@ -1,16 +1,5 @@
-/** Na ordem em que aparecem os filtros: primeiro as quatro do PRD. */
-export const CATEGORIAS_TROCA = [
-  'Ovos',
-  'Gorduras',
-  'Laticínios',
-  'Fermentos',
-  'Farinhas',
-  'Açúcares',
-  'Chocolates',
-  'Frutas',
-  'Temperos e outros',
-] as const;
-export type CategoriaTroca = (typeof CATEGORIAS_TROCA)[number];
+/** Vem dos dados: os filtros são as categorias que existem em `trocas.json`. */
+export type CategoriaTroca = string;
 
 export type OpcaoDeTroca = {
   /** O que usar no lugar, já com a proporção. */
