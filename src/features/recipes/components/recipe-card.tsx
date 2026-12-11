@@ -30,6 +30,8 @@ const REMOVE_CIRCLE = 48;
 type RecipeCardProps = {
   receita: ResumoReceita;
   onAbrir: (id: number) => void;
+  /** Salvar ou tirar em andamento: o botão fica desabilitado. */
+  ocupada: boolean;
 } & (
   | { variante: 'catalogo'; onSalvar: (id: number) => void; onRemover: (id: number) => void }
   | { variante: 'minhas'; onEditar: (id: number) => void; onRemover: (id: number) => void }
@@ -47,6 +49,7 @@ function CatalogCard({
   onAbrir,
   onSalvar,
   onRemover,
+  ocupada,
 }: Extract<RecipeCardProps, { variante: 'catalogo' }>) {
   const salva = receita.salvaEm !== null;
   const nivel = rotuloNivel(receita.nivel);
@@ -89,9 +92,9 @@ function CatalogCard({
 
       <Pressable
         role="button"
-        accessibilityLabel={
-          salva ? `Tirar ${receita.titulo} do caderno` : `Salvar ${receita.titulo}`
-        }
+        accessibilityLabel={salva ? `Salva: ${receita.titulo}` : `Salvar ${receita.titulo}`}
+        accessibilityHint={salva ? 'Tira a receita do seu caderno' : undefined}
+        disabled={ocupada}
         onPress={() => (salva ? onRemover(receita.id) : onSalvar(receita.id))}
         style={({ pressed }) => [styles.saveTarget, pressed && styles.pressed]}>
         <View style={styles.saveCircle}>
@@ -112,6 +115,7 @@ function MyRecipeCard({
   onAbrir,
   onEditar,
   onRemover,
+  ocupada,
 }: Extract<RecipeCardProps, { variante: 'minhas' }>) {
   const doCatalogo = receita.origem === 'nativa';
   const detalhes = [
@@ -147,6 +151,7 @@ function MyRecipeCard({
         <Pressable
           role="button"
           accessibilityLabel={`Tirar ${receita.titulo} do caderno`}
+          disabled={ocupada}
           onPress={() => onRemover(receita.id)}
           style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}>
           <Bookmark size={22} color={colors.morangoDoce} fill={colors.morangoDoce} />

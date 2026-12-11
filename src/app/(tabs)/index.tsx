@@ -4,6 +4,7 @@ import { Alert, FlatList, StyleSheet, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
+import { useToast } from '@/components/toast';
 import { CatalogNotice } from '@/features/recipes/components/catalog-notice';
 import { CategoryChips } from '@/features/recipes/components/category-chips';
 import { RecipeCard } from '@/features/recipes/components/recipe-card';
@@ -71,12 +72,43 @@ export default function EstanteScreen() {
   const buscaNasMinhas = useDebouncedValue(filtros.minhas.busca, ATRASO_DA_BUSCA_MS);
 
   const filtro = filtros[aba];
-  const { receitas, filtroLido, totalMinhas, carregando, falhou, recarregar, salvar, remover } =
-    useRecipes({
-      aba,
-      categoria: filtro.categoria,
-      busca: aba === 'catalogo' ? buscaNoCatalogo : buscaNasMinhas,
-    });
+  const {
+    receitas,
+    filtroLido,
+    totalMinhas,
+    carregando,
+    falhou,
+    recarregar,
+    salvar,
+    remover,
+    ocupadas,
+  } = useRecipes({
+    aba,
+    categoria: filtro.categoria,
+    busca: aba === 'catalogo' ? buscaNoCatalogo : buscaNasMinhas,
+  });
+  const mostrarAviso = useToast();
+
+  const guardar = async (id: number, salvaEm?: Date) => {
+    try {
+      if (await salvar(id, salvaEm)) mostrarAviso('Receita salva em Minhas Receitas');
+    } catch (erro) {
+      avisarFalha(erro);
+    }
+  };
+
+  const tirar = async ({ id, salvaEm }: ResumoReceita) => {
+    try {
+      if (!(await remover(id))) return;
+      mostrarAviso('Receita retirada do seu caderno', {
+        rotulo: 'Desfazer',
+        // Com a data original, a receita volta para a mesma posição da lista.
+        aoTocar: () => guardar(id, salvaEm ? new Date(salvaEm) : undefined),
+      });
+    } catch (erro) {
+      avisarFalha(erro);
+    }
+  };
 
   const mudarFiltro = (mudanca: Partial<Filtro>) =>
     setFiltros((atual) => ({ ...atual, [aba]: { ...atual[aba], ...mudanca } }));
@@ -90,18 +122,20 @@ export default function EstanteScreen() {
         key={receita.id}
         variante="catalogo"
         receita={receita}
+        ocupada={ocupadas.has(receita.id)}
         onAbrir={abrirReceita}
-        onSalvar={(id) => salvar(id).catch(avisarFalha)}
-        onRemover={(id) => remover(id).catch(avisarFalha)}
+        onSalvar={guardar}
+        onRemover={() => tirar(receita)}
       />
     ) : (
       <RecipeCard
         key={receita.id}
         variante="minhas"
         receita={receita}
+        ocupada={ocupadas.has(receita.id)}
         onAbrir={abrirReceita}
         onEditar={editarReceita}
-        onRemover={(id) => remover(id).catch(avisarFalha)}
+        onRemover={() => tirar(receita)}
       />
     );
 
