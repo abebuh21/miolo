@@ -21,7 +21,7 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 | `npm run typecheck` | Checagem de tipos |
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (Jest) |
-| `npm run icones` | Regenera os componentes das ilustrações de receita |
+| `npm run icones` | Regenera os componentes das ilustrações de receitas e de trocas |
 | `npm run logos` | Regenera os componentes da logo a partir de `assets/brand` |
 
 ## Criar e editar receitas
@@ -33,6 +33,10 @@ O botão "+" abre o formulário de uma receita nova. O lápis, em Minhas Receita
 Tocar numa receita abre a Bancada. Em "Quanto você quer fazer?", os botões − e + (ou o próprio número) mudam o rendimento, e os ingredientes são recalculados na hora. Em "Separe na bancada", dá para marcar o que já foi separado, com uma vibração leve a cada toque; as marcações duram enquanto o app estiver aberto. As regras de arredondamento e a tabela de equivalência de ovos estão em `docs/bancada.md`.
 
 Também dá para fazer a conta ao contrário: toque na quantidade de um ingrediente, informe quanto você tem, e o app diz quanto da receita dá para fazer (cálculo reverso).
+
+## Guia de trocas
+
+A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca e o que o campo `origem` quer dizer estão em `docs/trocas.md`.
 
 ## Salvar receitas do catálogo
 

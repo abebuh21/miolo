@@ -1,52 +1,25 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, layout, spacing, typography } from '@/theme';
+import { colors, typography } from '@/theme';
 
-type ScreenProps = {
+type ScreenHeadingProps = {
   /** Rótulo curto acima do título. */
   overline: string;
   title: string;
 };
 
-export function Screen({ overline, title }: ScreenProps) {
-  const insets = useSafeAreaInsets();
-
+export function ScreenHeading({ overline, title }: ScreenHeadingProps) {
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: insets.top + spacing.xxl,
-          paddingLeft: insets.left + spacing.xl,
-          paddingRight: insets.right + spacing.xl,
-        },
-      ]}>
-      <View style={styles.column}>
-        <Text style={styles.overline}>{overline}</Text>
-        <Text role="heading" style={styles.title}>
-          {title}
-        </Text>
-      </View>
-    </ScrollView>
+    <View>
+      <Text style={styles.overline}>{overline}</Text>
+      <Text role="heading" style={styles.title}>
+        {title}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.creme,
-  },
-  content: {
-    flexGrow: 1,
-    paddingBottom: spacing.xxxl,
-  },
-  column: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
-  },
   overline: {
     ...typography.overline,
     fontSize: 14,

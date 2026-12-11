@@ -1,0 +1,19 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip_troca_acucar-refinado)">
+<path d="M105.6 0H14.4C6.4471 0 0 6.4471 0 14.4V105.6C0 113.553 6.4471 120 14.4 120H105.6C113.553 120 120 113.553 120 105.6V14.4C120 6.4471 113.553 0 105.6 0Z" fill="#F7D6CE"/>
+<path d="M42 52.8L55.224 60.4L42 68L28.776 60.4L42 52.8Z" fill="#FFFBF3" stroke-width="4" stroke-linejoin="round" stroke="#FFFBF3"/>
+<path d="M28.776 60.4L42 68V83.2L28.776 75.6V60.4Z" fill="#E9D9C0" stroke-width="4" stroke-linejoin="round" stroke="#E9D9C0"/>
+<path d="M55.224 60.4L42 68V83.2L55.224 75.6V60.4Z" fill="#D9C9AE" stroke-width="4" stroke-linejoin="round" stroke="#D9C9AE"/>
+<path d="M78 52.8L91.224 60.4L78 68L64.776 60.4L78 52.8Z" fill="#FFFBF3" stroke-width="4" stroke-linejoin="round" stroke="#FFFBF3"/>
+<path d="M64.776 60.4L78 68V83.2L64.776 75.6V60.4Z" fill="#E9D9C0" stroke-width="4" stroke-linejoin="round" stroke="#E9D9C0"/>
+<path d="M91.224 60.4L78 68V83.2L91.224 75.6V60.4Z" fill="#D9C9AE" stroke-width="4" stroke-linejoin="round" stroke="#D9C9AE"/>
+<path d="M60 33.6L73.224 41.2L60 48.8L46.776 41.2L60 33.6Z" fill="#FFFBF3" stroke-width="4" stroke-linejoin="round" stroke="#FFFBF3"/>
+<path d="M46.776 41.2L60 48.8V64L46.776 56.4V41.2Z" fill="#E9D9C0" stroke-width="4" stroke-linejoin="round" stroke="#E9D9C0"/>
+<path d="M73.224 41.2L60 48.8V64L73.224 56.4V41.2Z" fill="#D9C9AE" stroke-width="4" stroke-linejoin="round" stroke="#D9C9AE"/>
+</g>
+<defs>
+<clipPath id="clip_troca_acucar-refinado">
+<rect width="120" height="120" fill="white"/>
+</clipPath>
+</defs>
+</svg>
