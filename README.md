@@ -28,6 +28,10 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 
 O botão "+" abre o formulário de uma receita nova. O lápis, em Minhas Receitas, abre a edição, que existe só para as receitas criadas por você; é de lá que se move uma receita para a lixeira. Os detalhes do fluxo estão em `docs/rotas.md`.
 
+## Salvar receitas do catálogo
+
+O marcador no card do catálogo salva a receita em Minhas Receitas, com o selo "Do catálogo", e um segundo toque a tira de lá. A receita original não muda. Ao tirar, o aviso oferece "Desfazer".
+
 ## Catálogo e ilustrações
 
 O app vem com 32 receitas, em `src/data/catalogo.json` (versão legível em `docs/catalogo.md`). Para alterar uma delas, ver "Como alterar uma receita" em `docs/banco-de-dados.md`.

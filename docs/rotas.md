@@ -12,6 +12,15 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 
 `/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
 
+## Salvar e tirar do caderno
+
+Na Estante, o marcador salva uma receita do catálogo em Minhas Receitas ou a tira de lá. Só receitas do catálogo têm o marcador; as criadas por você saem apenas pela lixeira.
+
+- o botão do card fica desabilitado enquanto a operação roda;
+- um aviso confirma o que foi feito e é lido pelo leitor de tela;
+- ao tirar, o aviso traz "Desfazer" por alguns segundos, que devolve a receita à mesma posição da lista;
+- se o banco falhar, uma mensagem aparece e o botão continua como estava.
+
 ## Criar uma receita
 
 Abre pelo botão "+" e pelos botões "Criar minha receita". Salvar grava com origem `usuario` e leva para Minhas Receitas.
