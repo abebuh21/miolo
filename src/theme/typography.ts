@@ -37,6 +37,8 @@ export const typography = {
   badge: { fontFamily: fontFamily.bodyExtraBold, fontSize: 11, lineHeight: 16 },
   message: { fontFamily: fontFamily.bodySemiBold, fontSize: 15, lineHeight: 24 },
   button: { fontFamily: fontFamily.bodyExtraBold, fontSize: 20, lineHeight: 28 },
+  recipeTitle: { fontFamily: fontFamily.title, fontSize: 28, lineHeight: 36 },
+  yieldNumber: { fontFamily: fontFamily.title, fontSize: 40, lineHeight: 48 },
   screenTitle: { fontFamily: fontFamily.title, fontSize: 30, lineHeight: 40 },
   sectionTitle: { fontFamily: fontFamily.title, fontSize: 22, lineHeight: 28 },
   stepNumber: { fontFamily: fontFamily.title, fontSize: 18, lineHeight: 24 },

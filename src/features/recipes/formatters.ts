@@ -53,10 +53,10 @@ export function rotuloOrigem(origem: Origem): string {
 }
 
 /**
- * Junta quantidade e unidade, ajustando singular e plural: "1 pão", "8 pães".
+ * Ajusta a unidade ao singular ou plural da quantidade.
  * A unidade é texto livre, então palavras desconhecidas ficam como foram digitadas.
  */
-export function formatarRendimento(quantidade: number, unidade: string): string {
+export function flexionarUnidade(quantidade: number, unidade: string): string {
   const coluna = quantidade < 2 ? 0 : 1;
   const palavras = unidade.trim().split(/\s+/);
   const fim = palavras.findIndex((p) => PREPOSICOES.includes(p.toLowerCase()));
@@ -67,8 +67,13 @@ export function formatarRendimento(quantidade: number, unidade: string): string 
     return par ? par[coluna] : palavra;
   });
 
+  return ajustadas.join(' ');
+}
+
+/** Junta quantidade e unidade: "1 pão", "8 pães". */
+export function formatarRendimento(quantidade: number, unidade: string): string {
   const numero = String(Math.round(quantidade * 100) / 100).replace('.', ',');
-  return `${numero} ${ajustadas.join(' ')}`;
+  return `${numero} ${flexionarUnidade(quantidade, unidade)}`;
 }
 
 /** Texto que o leitor de tela lê ao focar um card. */

@@ -1,0 +1,132 @@
+import { router } from 'expo-router';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import type { Receita } from '@/features/recipes/types';
+import { colors, layout, spacing } from '@/theme';
+
+import { useBenchRecipe } from '../use-bench-recipe';
+import { useScale } from '../use-scale';
+import { BenchHeader } from './bench-header';
+import { BenchMessage } from './bench-message';
+import { IngredientList } from './ingredient-list';
+import { YieldCard } from './yield-card';
+
+const voltar = () => {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+};
+
+const MENSAGENS = {
+  inexistente: {
+    titulo: 'Receita não encontrada',
+    texto: 'Ela pode ter sido apagada. Volte e escolha outra receita.',
+  },
+  lixeira: {
+    titulo: 'Esta receita está na lixeira',
+    texto: 'Para preparar, ela precisa ser restaurada primeiro.',
+  },
+};
+
+type BenchScreenProps = {
+  id: number;
+  /** Quantidade desejada vinda da rota. */
+  quantidade?: string;
+};
+
+export function BenchScreen({ id, quantidade }: BenchScreenProps) {
+  const { leitura, tentarDeNovo } = useBenchRecipe(id);
+
+  if (leitura.estado === 'pronta') {
+    const { receita } = leitura;
+    // Se a edição mudar o rendimento base, a escala recomeça.
+    return (
+      <Bench
+        key={`${receita.id}:${receita.rendimentoQtd}`}
+        receita={receita}
+        quantidade={quantidade}
+      />
+    );
+  }
+
+  return (
+    <Screen centered>
+      {leitura.estado === 'carregando' ? (
+        <ActivityIndicator
+          size="large"
+          color={colors.morangoDoce}
+          accessibilityLabel="Carregando receita"
+        />
+      ) : leitura.estado === 'falha' ? (
+        <BenchMessage
+          titulo="Não deu para abrir a receita"
+          texto="O app não conseguiu ler os dados guardados no aparelho."
+          acao={{ rotulo: 'Tentar de novo', onPress: tentarDeNovo }}
+          alternativa={{ rotulo: 'Voltar', onPress: voltar }}
+        />
+      ) : (
+        <BenchMessage {...MENSAGENS[leitura.estado]} acao={{ rotulo: 'Voltar', onPress: voltar }} />
+      )}
+    </Screen>
+  );
+}
+
+function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string }) {
+  const escala = useScale(receita.rendimentoQtd, quantidade);
+
+  return (
+    <Screen>
+      <BenchHeader
+        receita={receita}
+        onVoltar={voltar}
+        onEditar={() =>
+          router.push({ pathname: '/receita/[id]/editar', params: { id: String(receita.id) } })
+        }
+      />
+      <YieldCard escala={escala} base={receita.rendimentoQtd} unidade={receita.rendimentoUnidade} />
+      <IngredientList ingredientes={receita.ingredientes} fator={escala.fator} />
+    </Screen>
+  );
+}
+
+function Screen({ children, centered }: { children: React.ReactNode; centered?: boolean }) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={[
+        styles.content,
+        centered && styles.centered,
+        {
+          paddingTop: insets.top + spacing.xl,
+          paddingBottom: insets.bottom + spacing.xxxl,
+          paddingLeft: insets.left + spacing.xl,
+          paddingRight: insets.right + spacing.xl,
+        },
+      ]}>
+      <View style={styles.column}>{children}</View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.creme,
+  },
+  content: {
+    flexGrow: 1,
+  },
+  centered: {
+    justifyContent: 'center',
+  },
+  column: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    gap: spacing.xl,
+  },
+});

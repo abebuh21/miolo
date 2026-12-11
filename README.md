@@ -28,6 +28,10 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 
 O botão "+" abre o formulário de uma receita nova. O lápis, em Minhas Receitas, abre a edição, que existe só para as receitas criadas por você; é de lá que se move uma receita para a lixeira. Os detalhes do fluxo estão em `docs/rotas.md`.
 
+## Fazer mais ou menos
+
+Tocar numa receita abre a Bancada. Em "Quanto você quer fazer?", os botões − e + (ou o próprio número) mudam o rendimento, e os ingredientes são recalculados na hora. As regras de arredondamento e a tabela de equivalência de ovos estão em `docs/bancada.md`.
+
 ## Salvar receitas do catálogo
 
 O marcador no card do catálogo salva a receita em Minhas Receitas, com o selo "Do catálogo", e um segundo toque a tira de lá. A receita original não muda. Ao tirar, o aviso oferece "Desfazer".
@@ -43,9 +47,9 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 - `src/app`: rotas (Expo Router). Ver `docs/rotas.md`
   - `(tabs)`: abas Estante (`index`) e Trocas
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
-  - `receita/[id]`: a receita (provisória, até a Bancada existir)
+  - `receita/[id]`: a Bancada da receita
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, modal de confirmação, aviso breve)
-- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário
+- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
 - `scripts`: utilitários, como o gerador das ilustrações

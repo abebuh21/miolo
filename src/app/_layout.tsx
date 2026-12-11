@@ -64,12 +64,15 @@ export default function RootLayout() {
                   headerTitleStyle: typography.headerTitle,
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
-                {/* O formulário desenha o próprio cabeçalho. */}
+                {/* A Bancada e o formulário desenham o próprio cabeçalho. */}
                 <Stack.Screen
                   name="receita/nova"
                   options={{ headerShown: false, title: 'Nova receita' }}
                 />
-                <Stack.Screen name="receita/[id]/index" options={{ title: 'Receita' }} />
+                <Stack.Screen
+                  name="receita/[id]/index"
+                  options={{ headerShown: false, title: 'Receita' }}
+                />
                 <Stack.Screen
                   name="receita/[id]/editar"
                   options={{ headerShown: false, title: 'Editar receita' }}
