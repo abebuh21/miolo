@@ -8,14 +8,16 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 | :-- | :-- |
 | `src/features/calculator/scale.ts` | Fator de escala (RN02) e quantidades escaladas |
 | `src/features/calculator/format-quantity.ts` | Quantidades e multiplicador em pt-BR |
+| `src/features/calculator/reverse.ts` | Cálculo reverso (RF07) |
 | `src/features/calculator/discrete-units.ts` | Orientação para itens em unidade (RF08) |
 | `src/features/calculator/time.ts` | Tempo total |
 | `src/features/bench/desired-quantity.ts` | Limites e leitura da quantidade desejada |
 | `src/features/bench/use-scale.ts` | Estado do seletor de rendimento |
 | `src/features/bench/use-bench-recipe.ts` | Leitura da receita |
+| `src/features/bench/reverse-calculator-sheet.tsx` | A folha do cálculo reverso |
 | `src/features/bench/components` | A tela |
 
-`calculator` só tem funções puras, sem React nem banco. O cálculo reverso (RF07) vai reaproveitá-las.
+`calculator` só tem funções puras, sem React nem banco.
 
 ## Quantidade desejada
 
@@ -24,6 +26,35 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 - Os botões − e + vão para o inteiro anterior ou seguinte: de 5,3 para 5 ou 6.
 - Tocar no número permite digitar. Um valor fora do intervalo mostra uma mensagem e mantém o anterior.
 - Uma receita com rendimento base menor que 1 abre na base, em ×1.
+
+## Cálculo reverso (RF07)
+
+"Tenho 500 g de farinha: quanto dá para fazer?" Tocar na quantidade de um ingrediente abre a folha. Só os ingredientes que escalam têm o toque, marcado pela borda tracejada; os que não escalam e os "a gosto" não fazem nada.
+
+### Fórmula (RN02)
+
+```
+fator      = quantidade disponível / quantidade base do ingrediente
+rendimento = fator × rendimento base
+```
+
+Com 500 g numa receita que usa 600 g e rende 8 pães: fator 0,83, rendimento 6,7 pães.
+
+### Unidades
+
+A conversão só acontece dentro da mesma família:
+
+| Ingrediente em | Dá para informar em |
+| :-- | :-- |
+| g | g ou kg |
+| ml | ml ou L |
+| xícara, colheres, pitada, un | só a própria unidade |
+
+### Inteiro ou exato
+
+Ninguém assa 6,7 pães, então a resposta principal é o inteiro para baixo: **6 pães (×0,75)**, que usa 90% do que a pessoa tem. "Aplicar à receita" usa esse valor; o exato (6,7) aparece só como informação. Rendimentos medidos em peso ou volume ("2 litros") não são arredondados.
+
+Se o resultado ficar abaixo de 1 ou acima de 999, os limites da Bancada, a folha explica e não deixa aplicar. A escala aplicada não é gravada no banco, e "Voltar à receita base" a desfaz.
 
 ## Como as quantidades aparecem
 

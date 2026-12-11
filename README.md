@@ -32,6 +32,8 @@ O botão "+" abre o formulário de uma receita nova. O lápis, em Minhas Receita
 
 Tocar numa receita abre a Bancada. Em "Quanto você quer fazer?", os botões − e + (ou o próprio número) mudam o rendimento, e os ingredientes são recalculados na hora. As regras de arredondamento e a tabela de equivalência de ovos estão em `docs/bancada.md`.
 
+Também dá para fazer a conta ao contrário: toque na quantidade de um ingrediente, informe quanto você tem, e o app diz quanto da receita dá para fazer (cálculo reverso).
+
 ## Salvar receitas do catálogo
 
 O marcador no card do catálogo salva a receita em Minhas Receitas, com o selo "Do catálogo", e um segundo toque a tira de lá. A receita original não muda. Ao tirar, o aviso oferece "Desfazer".
