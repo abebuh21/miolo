@@ -1,0 +1,866 @@
+[
+  {
+    "id": 1,
+    "slug": "ovo",
+    "nome": "Ovo",
+    "icone_figma": "Troca/Ovo",
+    "categoria": "Ovos",
+    "referencia": "para cada 1 unidade (≈ 50 g)",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de linhaça moída + 3 col. (sopa) de água",
+        "dica": "Descanse 5 min até virar gel. Bolos e pães rústicos."
+      },
+      {
+        "troca": "¼ de xícara (60 g) de purê de maçã sem açúcar",
+        "dica": "Bolos e muffins mais úmidos."
+      }
+    ],
+    "origem": "figma"
+  },
+  {
+    "id": 2,
+    "slug": "clara-de-ovo",
+    "nome": "Clara de ovo",
+    "icone_figma": "Troca/Clara de ovo",
+    "categoria": "Ovos",
+    "referencia": "para cada 1 clara (≈ 30 g)",
+    "trocas": [
+      {
+        "troca": "2 col. (sopa) de água de grão-de-bico (aquafaba)",
+        "dica": "Bate em neve como a clara. Merengues e mousses."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 3,
+    "slug": "gema",
+    "nome": "Gema",
+    "icone_figma": "Troca/Gema",
+    "categoria": "Ovos",
+    "referencia": "para cada 1 gema (≈ 20 g)",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de óleo + 1 col. (sopa) de água",
+        "dica": "Dá umidade, mas não cor nem liga. Bolos simples."
+      },
+      {
+        "troca": "1 col. (sopa) de creme de leite",
+        "dica": "Para pincelar e dar brilho."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 4,
+    "slug": "leite",
+    "nome": "Leite",
+    "icone_figma": "Troca/Leite",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 xícara (240 ml)",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 ml) de água + 1 col. (sopa) de manteiga derretida",
+        "dica": "Pães e bolos. Fica menos cremoso."
+      },
+      {
+        "troca": "1 xícara (240 ml) de bebida vegetal sem açúcar",
+        "dica": "Troca direta na maioria das receitas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 5,
+    "slug": "leitelho",
+    "nome": "Leitelho",
+    "icone_figma": "Troca/Leitelho",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 xícara (240 ml)",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 ml) de leite + 1 col. (sopa) de suco de limão",
+        "dica": "Deixe descansar 5 min até talhar. Bolos, panquecas e pães."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 6,
+    "slug": "creme-de-leite",
+    "nome": "Creme de leite",
+    "icone_figma": "Troca/Creme de leite",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 xícara (240 g)",
+    "trocas": [
+      {
+        "troca": "¾ de xícara (180 ml) de leite + ¼ de xícara (60 g) de manteiga derretida",
+        "dica": "Para cozinhar e assar. Não bate em chantilly."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 7,
+    "slug": "leite-condensado",
+    "nome": "Leite condensado",
+    "icone_figma": "Troca/Leite condensado",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 lata (395 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de leite em pó + ½ xícara (120 ml) de água + ¾ de xícara (150 g) de açúcar + 1 col. (sopa) de manteiga",
+        "dica": "Bata no liquidificador. Doces e recheios."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 8,
+    "slug": "iogurte",
+    "nome": "Iogurte",
+    "icone_figma": "Troca/Iogurte",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 xícara (240 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 g) de creme de leite fresco + 1 col. (sopa) de suco de limão",
+        "dica": "Bolos e pães. Fica mais gordo."
+      },
+      {
+        "troca": "1 xícara (240 ml) de leitelho",
+        "dica": "Troca direta em massas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 9,
+    "slug": "requeijao",
+    "nome": "Requeijão",
+    "icone_figma": "Troca/Requeijão",
+    "categoria": "Laticínios",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de cream cheese",
+        "dica": "Troca direta em recheios e tortas."
+      },
+      {
+        "troca": "100 g de ricota amassada com 1 col. (sopa) de leite",
+        "dica": "Fica menos cremoso, mais leve."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 10,
+    "slug": "cream-cheese",
+    "nome": "Cream cheese",
+    "icone_figma": "Troca/Cream cheese",
+    "categoria": "Laticínios",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de requeijão cremoso",
+        "dica": "Recheios e coberturas. Fica mais salgado."
+      },
+      {
+        "troca": "100 g de ricota amassada com 1 col. (sopa) de creme de leite",
+        "dica": "Cheesecakes e recheios."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 11,
+    "slug": "parmesao",
+    "nome": "Parmesão",
+    "icone_figma": "Troca/Parmesão",
+    "categoria": "Laticínios",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de queijo grana padano ralado",
+        "dica": "Troca direta."
+      },
+      {
+        "troca": "100 g de queijo meia cura ralado",
+        "dica": "Sabor mais suave. Gratinados e massas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 12,
+    "slug": "manteiga",
+    "nome": "Manteiga",
+    "icone_figma": "Troca/Manteiga",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "80 ml de óleo vegetal",
+        "dica": "Bolos e pães macios. Não serve para folhados."
+      },
+      {
+        "troca": "100 g de margarina",
+        "dica": "Troca direta, com sal ajustado."
+      }
+    ],
+    "origem": "figma"
+  },
+  {
+    "id": 13,
+    "slug": "oleo",
+    "nome": "Óleo",
+    "icone_figma": "Troca/Óleo",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 ml",
+    "trocas": [
+      {
+        "troca": "125 g de manteiga derretida",
+        "dica": "Bolos e pães. Fica mais saboroso e menos úmido."
+      },
+      {
+        "troca": "100 ml de azeite suave",
+        "dica": "Bolos salgados e pães."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 14,
+    "slug": "azeite",
+    "nome": "Azeite",
+    "icone_figma": "Troca/Azeite",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 ml",
+    "trocas": [
+      {
+        "troca": "100 ml de óleo vegetal",
+        "dica": "Troca direta, com menos sabor."
+      },
+      {
+        "troca": "125 g de manteiga derretida",
+        "dica": "Pães e bolos doces."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 15,
+    "slug": "margarina",
+    "nome": "Margarina",
+    "icone_figma": "Troca/Margarina",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de manteiga",
+        "dica": "Troca direta. Reduza o sal da receita se a manteiga for com sal."
+      },
+      {
+        "troca": "100 g de gordura vegetal",
+        "dica": "Massas mais crocantes."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 16,
+    "slug": "banha",
+    "nome": "Banha",
+    "icone_figma": "Troca/Banha",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de gordura vegetal",
+        "dica": "Massas folhadas e pastéis."
+      },
+      {
+        "troca": "100 g de manteiga gelada",
+        "dica": "Massas amanteigadas, com menos crocância."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 17,
+    "slug": "gordura-vegetal",
+    "nome": "Gordura vegetal",
+    "icone_figma": "Troca/Gordura vegetal",
+    "categoria": "Gorduras",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de margarina",
+        "dica": "Troca direta."
+      },
+      {
+        "troca": "100 g de manteiga gelada",
+        "dica": "Massas de torta e biscoitos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 18,
+    "slug": "farinha-de-trigo",
+    "nome": "Farinha de trigo",
+    "icone_figma": "Troca/Farinha de trigo",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de farinha integral",
+        "dica": "Pães e bolos mais densos. Pode precisar de um pouco mais de líquido."
+      },
+      {
+        "troca": "¾ de xícara (90 g) de farinha de trigo + ¼ de xícara (30 g) de aveia em flocos finos",
+        "dica": "Biscoitos e bolos rústicos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 19,
+    "slug": "farinha-com-fermento",
+    "nome": "Farinha com fermento",
+    "icone_figma": "Troca/Farinha com fermento",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de farinha de trigo + 1½ colher (chá) de fermento químico + ¼ de colher (chá) de sal",
+        "dica": "Misture bem antes de usar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 20,
+    "slug": "farinha-integral",
+    "nome": "Farinha integral",
+    "icone_figma": "Troca/Farinha integral",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de farinha de trigo",
+        "dica": "Fica mais claro e macio."
+      },
+      {
+        "troca": "¾ de xícara (90 g) de farinha de trigo + ¼ de xícara (30 g) de farelo de trigo ou aveia",
+        "dica": "Mais fibras, textura rústica."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 21,
+    "slug": "farinha-de-rosca",
+    "nome": "Farinha de rosca",
+    "icone_figma": "Troca/Farinha de rosca",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (100 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (100 g) de pão amanhecido seco e triturado",
+        "dica": "Empanados e gratinados."
+      },
+      {
+        "troca": "1 xícara (100 g) de aveia em flocos triturados",
+        "dica": "Empanados mais rústicos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 22,
+    "slug": "amido-de-milho",
+    "nome": "Amido de milho",
+    "icone_figma": "Troca/Amido de milho",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 col. (sopa)",
+    "trocas": [
+      {
+        "troca": "2 col. (sopa) de farinha de trigo",
+        "dica": "Para engrossar cremes. Cozinhe mais tempo."
+      },
+      {
+        "troca": "1 col. (sopa) de polvilho doce",
+        "dica": "Troca direta em cremes e bolos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 23,
+    "slug": "polvilho",
+    "nome": "Polvilho",
+    "icone_figma": "Troca/Polvilho",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de amido de milho",
+        "dica": "Pães de queijo ficam menos elásticos."
+      },
+      {
+        "troca": "1 xícara (150 g) de fécula de batata",
+        "dica": "Troca direta em massas sem glúten."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 24,
+    "slug": "fuba",
+    "nome": "Fubá",
+    "icone_figma": "Troca/Fubá",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (120 g) de farinha de milho (flocão fino)",
+        "dica": "Bolos e broas. Textura mais grossa."
+      },
+      {
+        "troca": "¾ de xícara (90 g) de farinha de trigo + ¼ de xícara (30 g) de amido de milho",
+        "dica": "Bolo de fubá sem fubá. Fica mais claro."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 25,
+    "slug": "aveia",
+    "nome": "Aveia",
+    "icone_figma": "Troca/Aveia",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (90 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (90 g) de farelo de trigo",
+        "dica": "Textura parecida, sabor mais forte."
+      },
+      {
+        "troca": "¾ de xícara (90 g) de farinha integral",
+        "dica": "Bolos e biscoitos. Fica mais denso."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 26,
+    "slug": "cacau-em-po",
+    "nome": "Cacau em pó",
+    "icone_figma": "Troca/Cacau em pó",
+    "categoria": "Farinhas",
+    "referencia": "para cada 3 col. (sopa)",
+    "trocas": [
+      {
+        "troca": "3 col. (sopa) de chocolate em pó 100% cacau",
+        "dica": "Troca direta."
+      },
+      {
+        "troca": "40 g de chocolate meio amargo ralado",
+        "dica": "Reduza 1 col. (sopa) de açúcar da receita."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 27,
+    "slug": "fermento-seco",
+    "nome": "Fermento biológico seco",
+    "icone_figma": "Troca/Fermento seco",
+    "categoria": "Fermentos",
+    "referencia": "para cada 10 g",
+    "trocas": [
+      {
+        "troca": "30 g de fermento biológico fresco",
+        "dica": "Esfarele direto na farinha ou dissolva no líquido."
+      }
+    ],
+    "origem": "figma"
+  },
+  {
+    "id": 28,
+    "slug": "fermento-fresco",
+    "nome": "Fermento fresco",
+    "icone_figma": "Troca/Fermento fresco",
+    "categoria": "Fermentos",
+    "referencia": "para cada 30 g",
+    "trocas": [
+      {
+        "troca": "10 g de fermento biológico seco",
+        "dica": "Dissolva em líquido morno por 5 min antes de usar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 29,
+    "slug": "fermento-quimico",
+    "nome": "Fermento químico",
+    "icone_figma": "Troca/Fermento químico",
+    "categoria": "Fermentos",
+    "referencia": "para cada 1 colher (chá) (≈ 4 g)",
+    "trocas": [
+      {
+        "troca": "¼ de colher (chá) de bicarbonato + ½ colher (chá) de cremor tártaro",
+        "dica": "Misture com a farinha e use logo."
+      },
+      {
+        "troca": "¼ de colher (chá) de bicarbonato + ½ colher (chá) de suco de limão ou vinagre",
+        "dica": "Só em massas que levam líquido. Asse na hora."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 30,
+    "slug": "bicarbonato",
+    "nome": "Bicarbonato",
+    "icone_figma": "Troca/Bicarbonato",
+    "categoria": "Fermentos",
+    "referencia": "para cada ½ colher (chá)",
+    "trocas": [
+      {
+        "troca": "1½ colher (chá) de fermento químico",
+        "dica": "Fermento químico já tem ácido. Reduza o sal um pouco."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 31,
+    "slug": "acucar-refinado",
+    "nome": "Açúcar refinado",
+    "icone_figma": "Troca/Açúcar refinado",
+    "categoria": "Açúcares",
+    "referencia": "para cada 1 xícara (180 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (180 g) de açúcar cristal",
+        "dica": "Troca direta. Pode ficar levemente granulado."
+      },
+      {
+        "troca": "¾ de xícara (255 g) de mel",
+        "dica": "Reduza o líquido da receita em ¼ e baixe o forno em 15 °C."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 32,
+    "slug": "acucar-mascavo",
+    "nome": "Açúcar mascavo",
+    "icone_figma": "Troca/Açúcar mascavo",
+    "categoria": "Açúcares",
+    "referencia": "para cada 1 xícara (180 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (180 g) de açúcar refinado + 1 col. (sopa) de melado",
+        "dica": "Dá a cor e o sabor de caramelo."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 33,
+    "slug": "acucar-de-confeiteiro",
+    "nome": "Açúcar de confeiteiro",
+    "icone_figma": "Troca/Açúcar de confeiteiro",
+    "categoria": "Açúcares",
+    "referencia": "para cada 1 xícara (120 g)",
+    "trocas": [
+      {
+        "troca": "⅔ de xícara (120 g) de açúcar refinado + ½ col. (chá) de amido de milho, batidos 1–2 min no liquidificador",
+        "dica": "Passe na peneira. Coberturas e glacês."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 34,
+    "slug": "mel",
+    "nome": "Mel",
+    "icone_figma": "Troca/Mel",
+    "categoria": "Açúcares",
+    "referencia": "para cada 1 xícara (340 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (340 g) de melado",
+        "dica": "Sabor mais intenso."
+      },
+      {
+        "troca": "1¼ xícara (225 g) de açúcar + ¼ de xícara (60 ml) de água",
+        "dica": "Dissolva o açúcar na água antes de usar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 35,
+    "slug": "melado",
+    "nome": "Melado",
+    "icone_figma": "Troca/Melado",
+    "categoria": "Açúcares",
+    "referencia": "para cada 1 xícara (340 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (340 g) de mel",
+        "dica": "Sabor mais suave."
+      },
+      {
+        "troca": "1 xícara (180 g) de açúcar mascavo + 2 col. (sopa) de água",
+        "dica": "Pães e bolos de especiarias."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 36,
+    "slug": "chocolate",
+    "nome": "Chocolate",
+    "icone_figma": "Troca/Chocolate",
+    "categoria": "Chocolates",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de chocolate de outro tipo",
+        "dica": "Meio amargo, ao leite ou branco mudam doçura e textura."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 37,
+    "slug": "gotas-de-chocolate",
+    "nome": "Gotas de chocolate",
+    "icone_figma": "Troca/Gotas de chocolate",
+    "categoria": "Chocolates",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de chocolate em barra picado",
+        "dica": "Troca direta em biscoitos e bolos."
+      },
+      {
+        "troca": "100 g de chocolate meio amargo picado",
+        "dica": "Mais intenso e menos doce."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 38,
+    "slug": "banana",
+    "nome": "Banana",
+    "icone_figma": "Troca/Banana",
+    "categoria": "Frutas",
+    "referencia": "para cada 1 unidade (≈ 100 g de polpa)",
+    "trocas": [
+      {
+        "troca": "100 g de purê de maçã sem açúcar",
+        "dica": "Bolos e muffins. Fica menos doce."
+      },
+      {
+        "troca": "100 g de abóbora cozida e amassada",
+        "dica": "Bolos úmidos, sabor neutro."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 39,
+    "slug": "maca",
+    "nome": "Maçã",
+    "icone_figma": "Troca/Maçã",
+    "categoria": "Frutas",
+    "referencia": "para cada 1 unidade (≈ 150 g)",
+    "trocas": [
+      {
+        "troca": "150 g de pera em cubos",
+        "dica": "Tortas e bolos. Troca direta."
+      },
+      {
+        "troca": "150 g de banana fatiada",
+        "dica": "Fica mais doce e macia."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 40,
+    "slug": "limao",
+    "nome": "Limão",
+    "icone_figma": "Troca/Limão",
+    "categoria": "Frutas",
+    "referencia": "para cada 1 col. (sopa) de suco",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de vinagre branco",
+        "dica": "Em massas e leitelho caseiro."
+      },
+      {
+        "troca": "1 col. (sopa) de suco de laranja ou maracujá",
+        "dica": "Sabor mais suave e doce."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 41,
+    "slug": "castanhas-e-nozes",
+    "nome": "Castanhas e nozes",
+    "icone_figma": "Troca/Castanhas e nozes",
+    "categoria": "Frutas",
+    "referencia": "para cada 1 xícara (130 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (130 g) de amendoim torrado",
+        "dica": "Troca direta em bolos e biscoitos."
+      },
+      {
+        "troca": "1 xícara (90 g) de aveia em flocos",
+        "dica": "Mantém a crocância, sem o sabor."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 42,
+    "slug": "coco",
+    "nome": "Coco",
+    "icone_figma": "Troca/Coco",
+    "categoria": "Frutas",
+    "referencia": "para cada 1 xícara (80 g) de coco ralado",
+    "trocas": [
+      {
+        "troca": "1 xícara (80 g) de aveia em flocos finos",
+        "dica": "Dá corpo, sem o sabor."
+      },
+      {
+        "troca": "1 xícara (80 g) de amêndoas laminadas",
+        "dica": "Cobrir e rechear."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 43,
+    "slug": "baunilha",
+    "nome": "Baunilha",
+    "icone_figma": "Troca/Baunilha",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (chá) de essência",
+    "trocas": [
+      {
+        "troca": "1 colher (chá) de extrato de baunilha",
+        "dica": "Troca direta, sabor mais natural."
+      },
+      {
+        "troca": "½ fava de baunilha raspada",
+        "dica": "Mais intensa, para cremes e recheios."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 44,
+    "slug": "canela",
+    "nome": "Canela",
+    "icone_figma": "Troca/Canela",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (chá)",
+    "trocas": [
+      {
+        "troca": "¼ de colher (chá) de noz-moscada",
+        "dica": "Mais forte. Use com cuidado."
+      },
+      {
+        "troca": "1 colher (chá) de mistura de especiarias para bolo",
+        "dica": "Cravo, gengibre e canela. Sabor mais complexo."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 45,
+    "slug": "vinagre",
+    "nome": "Vinagre",
+    "icone_figma": "Troca/Vinagre",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 col. (sopa)",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de suco de limão",
+        "dica": "Troca direta em massas e leitelho."
+      },
+      {
+        "troca": "2 col. (sopa) de suco de laranja azedo",
+        "dica": "Mais suave, para marinadas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 46,
+    "slug": "sal",
+    "nome": "Sal",
+    "icone_figma": "Troca/Sal",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (chá)",
+    "trocas": [
+      {
+        "troca": "1½ colher (chá) de sal grosso",
+        "dica": "Dissolva no líquido da receita."
+      },
+      {
+        "troca": "2½ col. (sopa) de molho shoyu",
+        "dica": "Reduza o líquido da receita em 2 col. (sopa). Muda a cor."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 47,
+    "slug": "gelatina",
+    "nome": "Gelatina",
+    "icone_figma": "Troca/Gelatina",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 12 g de gelatina em pó incolor",
+    "trocas": [
+      {
+        "troca": "2 colheres (chá) de ágar-ágar em pó",
+        "dica": "Vegetal. Ferva por 2 min para ativar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 48,
+    "slug": "caldo-de-carne-ou-galinha",
+    "nome": "Caldo de carne ou galinha",
+    "icone_figma": "Troca/Caldo de carne ou galinha",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 tablete",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 ml) de água + 1 col. (chá) de sal + 1 col. (sopa) de óleo",
+        "dica": "Mais suave. Ajuste o sal."
+      },
+      {
+        "troca": "1 xícara (240 ml) de caldo de legumes caseiro",
+        "dica": "Troca direta, sem carne."
+      }
+    ],
+    "origem": "revisar"
+  }
+]
