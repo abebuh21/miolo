@@ -1,32 +1,44 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { orientarUnidade } from '@/features/calculator/discrete-units';
 import { formatarQuantidade } from '@/features/calculator/format-quantity';
 import { escalarIngredientes } from '@/features/calculator/scale';
 import type { Ingrediente } from '@/features/recipes/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, layout, radius, spacing, typography } from '@/theme';
 
 type IngredientListProps = {
   ingredientes: Ingrediente[];
   fator: number;
+  /** Recebe o id do ingrediente tocado, para o cálculo reverso. */
+  onCalcular: (id: number) => void;
 };
 
-export function IngredientList({ ingredientes, fator }: IngredientListProps) {
+/** RF07: só dá para calcular a partir do que escala e tem quantidade. */
+const permiteCalculo = ({ escala, quantidade }: Ingrediente) => escala && quantidade !== null;
+
+export function IngredientList({ ingredientes, fator, onCalcular }: IngredientListProps) {
   return (
     <View>
       {/* TODO(checklist): "Separe na bancada", com o que já foi separado (issue #8). */}
       <Text role="heading" style={styles.title}>
         Ingredientes
       </Text>
+      {ingredientes.some(permiteCalculo) && (
+        <Text style={styles.hint}>Toque na quantidade para calcular pelo que você tem.</Text>
+      )}
       {escalarIngredientes(ingredientes, fator).map((ingrediente) => (
-        <Row key={ingrediente.id} ingrediente={ingrediente} />
+        <Row
+          key={ingrediente.id}
+          ingrediente={ingrediente}
+          onCalcular={permiteCalculo(ingrediente) ? () => onCalcular(ingrediente.id) : undefined}
+        />
       ))}
     </View>
   );
 }
 
-function Row({ ingrediente }: { ingrediente: Ingrediente }) {
+function Row({ ingrediente, onCalcular }: { ingrediente: Ingrediente; onCalcular?: () => void }) {
   const { nome, quantidade, unidade, escala, substituto } = ingrediente;
   const texto = formatarQuantidade(quantidade, unidade);
   const orientacao =
@@ -41,9 +53,13 @@ function Row({ ingrediente }: { ingrediente: Ingrediente }) {
   ].filter((nota) => nota !== null);
 
   return (
-    <View accessible accessibilityLabel={[nome, texto, ...notas].join(', ')}>
+    <View>
       <View style={styles.row}>
-        <View style={styles.text}>
+        {/* Com botão, a quantidade é lida por ele, e não junto com o nome. */}
+        <View
+          accessible
+          accessibilityLabel={[nome, ...(onCalcular ? [] : [texto]), ...notas].join(', ')}
+          style={styles.text}>
           <Text style={styles.name}>{nome}</Text>
           {substituto && <Text style={styles.note}>Substituto testado: {substituto}</Text>}
           {orientacao && <Text style={styles.guidance}>{orientacao}</Text>}
@@ -53,10 +69,20 @@ function Row({ ingrediente }: { ingrediente: Ingrediente }) {
             </View>
           )}
         </View>
-        {/* TODO(calculo-reverso): tocar na quantidade abre o cálculo reverso (issue #7). */}
-        <View style={styles.quantity}>
-          <Text style={styles.quantityText}>{texto}</Text>
-        </View>
+        {onCalcular ? (
+          <Pressable
+            role="button"
+            accessibilityLabel={`${nome}: ${texto}`}
+            accessibilityHint="Toque para calcular pelo que você tem"
+            onPress={onCalcular}
+            style={({ pressed }) => [styles.quantity, styles.tappable, pressed && styles.pressed]}>
+            <Text style={styles.quantityText}>{texto}</Text>
+          </Pressable>
+        ) : (
+          <View aria-hidden importantForAccessibility="no-hide-descendants" style={styles.quantity}>
+            <Text style={styles.quantityText}>{texto}</Text>
+          </View>
+        )}
       </View>
       <DashedLine />
     </View>
@@ -116,13 +142,28 @@ const styles = StyleSheet.create({
   quantity: {
     minWidth: 60,
     maxWidth: '45%',
-    minHeight: 40,
+    minHeight: layout.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     backgroundColor: colors.miolo,
+    borderWidth: 1,
+    borderColor: colors.miolo,
     borderRadius: 14,
+  },
+  // A borda tracejada avisa que dá para tocar.
+  tappable: {
+    borderStyle: 'dashed',
+    borderColor: colors.caramelo,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  hint: {
+    ...typography.fieldHint,
+    marginBottom: spacing.xs,
+    color: colors.textoSuave,
   },
   quantityText: {
     ...typography.tab,

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator,ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Receita } from '@/features/recipes/types';
 import { colors, layout, spacing } from '@/theme';
 
+import { ReverseCalculatorSheet } from '../reverse-calculator-sheet';
 import { useBenchRecipe } from '../use-bench-recipe';
 import { useScale } from '../use-scale';
 import { BenchHeader } from './bench-header';
@@ -73,6 +75,9 @@ export function BenchScreen({ id, quantidade }: BenchScreenProps) {
 
 function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string }) {
   const escala = useScale(receita.rendimentoQtd, quantidade);
+  const [calculandoId, setCalculandoId] = useState<number | null>(null);
+  const calculando = receita.ingredientes.find((i) => i.id === calculandoId);
+  const fecharCalculo = () => setCalculandoId(null);
 
   return (
     <Screen>
@@ -84,7 +89,22 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
         }
       />
       <YieldCard escala={escala} base={receita.rendimentoQtd} unidade={receita.rendimentoUnidade} />
-      <IngredientList ingredientes={receita.ingredientes} fator={escala.fator} />
+      <IngredientList
+        ingredientes={receita.ingredientes}
+        fator={escala.fator}
+        onCalcular={setCalculandoId}
+      />
+      {calculando && (
+        <ReverseCalculatorSheet
+          receita={receita}
+          ingrediente={calculando}
+          onAplicar={(rendimento) => {
+            escala.definir(rendimento);
+            fecharCalculo();
+          }}
+          onFechar={fecharCalculo}
+        />
+      )}
     </Screen>
   );
 }
