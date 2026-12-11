@@ -44,7 +44,8 @@
           "cameraPermission": "O Miolo usa a câmera só para a foto de perfil."
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,
