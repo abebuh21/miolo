@@ -7,7 +7,7 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/` | `(tabs)/index.tsx` | Estante: catálogo e Minhas Receitas |
 | `/trocas` | `(tabs)/trocas.tsx` | Provisória (Guia de Trocas) |
 | `/receita/nova` | `receita/nova.tsx` | Formulário de cadastro |
-| `/receita/[id]` | `receita/[id]/index.tsx` | Provisória (Bancada) |
+| `/receita/[id]` | `receita/[id]/index.tsx` | Bancada |
 | `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
 
 `/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
@@ -51,6 +51,6 @@ Os passos se reordenam arrastando a alça. Para leitor de tela e teclado, tocar 
 
 Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo botão voltar do sistema, pede confirmação.
 
-## Rota provisória
+## A Bancada
 
-`/receita/[id]` mostra só o título da receita, pelo componente `ProvisionalRecipe`. Abre ao tocar em um card da Estante e está marcada com `TODO(bancada)`. A issue da Bancada troca o conteúdo, mantém o caminho e pode apagar o componente.
+`/receita/[id]` abre ao tocar em um card da Estante. O parâmetro opcional `quantidade` define o rendimento inicial. O lápis, no topo, existe apenas nas receitas criadas pelo usuário. Uma receita inexistente ou na lixeira mostra uma mensagem com um botão de voltar. Detalhes em `docs/bancada.md`.
