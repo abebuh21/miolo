@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Receita } from '@/features/recipes/types';
 import { colors, layout, spacing } from '@/theme';
 
+import { ChecklistSection } from '../checklist-section';
 import { ReverseCalculatorSheet } from '../reverse-calculator-sheet';
 import { useBenchRecipe } from '../use-bench-recipe';
 import { useScale } from '../use-scale';
 import { BenchHeader } from './bench-header';
 import { BenchMessage } from './bench-message';
-import { IngredientList } from './ingredient-list';
 import { YieldCard } from './yield-card';
 
 const voltar = () => {
@@ -89,11 +89,13 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
         }
       />
       <YieldCard escala={escala} base={receita.rendimentoQtd} unidade={receita.rendimentoUnidade} />
-      <IngredientList
+      <ChecklistSection
+        receitaId={receita.id}
         ingredientes={receita.ingredientes}
         fator={escala.fator}
         onCalcular={setCalculandoId}
       />
+      {/* TODO(mao-na-massa): botão "Mão na massa" (issue #10). */}
       {calculando && (
         <ReverseCalculatorSheet
           receita={receita}
