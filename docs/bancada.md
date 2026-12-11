@@ -14,6 +14,10 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 | `src/features/bench/desired-quantity.ts` | Limites e leitura da quantidade desejada |
 | `src/features/bench/use-scale.ts` | Estado do seletor de rendimento |
 | `src/features/bench/use-bench-recipe.ts` | Leitura da receita |
+| `src/features/bench/checklist.ts` | Marcar, desmarcar e contar o progresso |
+| `src/features/bench/use-checklist.ts` | Marcações por receita e resposta tátil |
+| `src/features/bench/checklist-section.tsx` | A seção "Separe na bancada" |
+| `src/features/bench/checklist-item.tsx` | Uma linha do checklist |
 | `src/features/bench/reverse-calculator-sheet.tsx` | A folha do cálculo reverso |
 | `src/features/bench/components` | A tela |
 
@@ -26,6 +30,18 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 - Os botões − e + vão para o inteiro anterior ou seguinte: de 5,3 para 5 ou 6.
 - Tocar no número permite digitar. Um valor fora do intervalo mostra uma mensagem e mantém o anterior.
 - Uma receita com rendimento base menor que 1 abre na base, em ×1.
+
+## Separe na bancada (RF09)
+
+Os ingredientes formam um checklist, com contador ("3 de 9") e barra de progresso. Tocar na caixa ou no nome marca e desmarca; tocar na quantidade abre o cálculo reverso e não mexe na marcação. "Limpar" aparece abaixo da lista quando há algo marcado.
+
+### Resposta tátil (RNF05)
+
+Um toque leve (`impactAsync(Light)`) ao marcar e o de seleção (`selectionAsync`) ao desmarcar. Se o aparelho não tiver suporte, o erro é ignorado. No iPhone, o modo de pouca energia desliga a vibração.
+
+### Onde ficam as marcações
+
+Só na memória: continuam ao mudar o rendimento e ao sair da Bancada e voltar, e somem quando o app é fechado. Não são gravadas no banco por enquanto, para não exigir uma migração nesta etapa. Se a edição da receita mudar a lista de ingredientes, as marcações dela são descartadas, porque o banco pode reaproveitar os ids.
 
 ## Cálculo reverso (RF07)
 
