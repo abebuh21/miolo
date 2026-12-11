@@ -9,6 +9,8 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/receita/nova` | `receita/nova.tsx` | Formulário de cadastro |
 | `/receita/[id]` | `receita/[id]/index.tsx` | Bancada |
 | `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
+| `/receita/[id]/preparo` | `receita/[id]/preparo.tsx` | Mão na massa (tela cheia, sem abas) |
+| `/receita/[id]/pronta` | `receita/[id]/pronta.tsx` | Receita pronta |
 
 `/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
 
@@ -54,3 +56,5 @@ Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo bot
 ## A Bancada
 
 `/receita/[id]` abre ao tocar em um card da Estante. O parâmetro opcional `quantidade` define o rendimento inicial. O lápis, no topo, existe apenas nas receitas criadas pelo usuário. Uma receita inexistente ou na lixeira mostra uma mensagem com um botão de voltar. Detalhes em `docs/bancada.md`.
+
+`/receita/[id]/preparo` recebe `id` e `quantidade` (sem ela, vale o rendimento base). Não há volta por gesto no iOS; o botão voltar do Android e o X pedem confirmação antes de sair, e a saída volta à Bancada com a mesma `quantidade`. Concluir o último passo troca a rota por `/receita/[id]/pronta`, que recebe os mesmos parâmetros. Nada do preparo é gravado.
