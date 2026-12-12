@@ -7,11 +7,13 @@ import { useFonts } from 'expo-font';
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * Junta o que o app precisa para sair da splash: fontes e banco.
- * - `pronto`: fontes e banco prontos.
+ * Junta o que o app precisa para sair da splash: fontes, banco e sessão (a splash só some
+ * depois de saber se há alguém logado, para abrir direto na tela certa).
+ * - `pronto`: fontes, banco e sessão prontos.
  * - `fontesResolvidas`: as fontes carregaram ou falharam; já dá para montar as telas.
  * - `erro`: as fontes falharam. O app segue com a fonte do sistema.
  * - `marcarBancoPronto`: chamado por `SinalDoBanco`, que só monta depois das migrações.
+ * - `marcarSessaoPronta`: chamado por `SinalDaSessao` quando a sessão guardada foi lida.
  */
 export function useAppReady() {
   const [fontesCarregadas, erroDeFonte] = useFonts({
@@ -23,6 +25,8 @@ export function useAppReady() {
   });
   const [bancoPronto, setBancoPronto] = useState(false);
   const marcarBancoPronto = useCallback(() => setBancoPronto(true), []);
+  const [sessaoPronta, setSessaoPronta] = useState(false);
+  const marcarSessaoPronta = useCallback(() => setSessaoPronta(true), []);
 
   const erro = erroDeFonte !== null;
   const fontesResolvidas = fontesCarregadas || erro;
@@ -34,9 +38,10 @@ export function useAppReady() {
   }, [erroDeFonte]);
 
   return {
-    pronto: fontesResolvidas && bancoPronto,
+    pronto: fontesResolvidas && bancoPronto && sessaoPronta,
     fontesResolvidas,
     erro,
     marcarBancoPronto,
+    marcarSessaoPronta,
   };
 }

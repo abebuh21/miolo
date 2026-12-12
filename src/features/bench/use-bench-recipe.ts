@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
 import { obterReceita } from '@/db/recipes-repository';
+import { useAuth } from '@/features/auth/auth-provider';
 import type { Receita } from '@/features/recipes/types';
 
 export type LeituraDaBancada =
@@ -14,6 +15,7 @@ const CARREGANDO: LeituraDaBancada = { estado: 'carregando' };
 /** Lê a receita quando a tela ganha foco, para mostrar o que acabou de ser editado. */
 export function useBenchRecipe(id: number) {
   const db = useSQLiteContext();
+  const { usuarioId } = useAuth();
   const [resultado, setResultado] = useState<{ chave: string; leitura: LeituraDaBancada }>();
   const [tentativa, setTentativa] = useState(0);
   const chave = `${id}:${tentativa}`;
@@ -25,7 +27,7 @@ export function useBenchRecipe(id: number) {
         if (!cancelada) setResultado({ chave, leitura });
       };
 
-      obterReceita(db, id)
+      obterReceita(db, usuarioId, id)
         .then((receita) => {
           if (!receita) guardar({ estado: 'inexistente' });
           else if (receita.excluidaEm) guardar({ estado: 'lixeira' });
@@ -39,7 +41,7 @@ export function useBenchRecipe(id: number) {
       return () => {
         cancelada = true;
       };
-    }, [db, id, chave]),
+    }, [db, usuarioId, id, chave]),
   );
 
   return {

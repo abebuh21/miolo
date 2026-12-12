@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   contarMinhasReceitas,
@@ -10,6 +10,9 @@ import {
   type FiltroDeReceitas,
 } from '@/db/recipes-repository';
 
+import { useAuth } from '@/features/auth/auth-provider';
+
+import { aoMudarReceitas } from './recipes-changes';
 import type { ResumoReceita } from './types';
 
 type Leitura = {
@@ -25,6 +28,7 @@ type Leitura = {
  */
 export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
   const db = useSQLiteContext();
+  const { usuarioId } = useAuth();
   const [leitura, setLeitura] = useState<Leitura | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [pedido, setPedido] = useState(0);
@@ -41,7 +45,7 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
       let cancelada = false;
       const filtro = { aba, categoria, busca };
 
-      Promise.all([listarReceitas(db, filtro), contarMinhasReceitas(db)])
+      Promise.all([listarReceitas(db, usuarioId, filtro), contarMinhasReceitas(db, usuarioId)])
         .then(([receitas, totalMinhas]) => {
           if (cancelada) return;
           setLeitura({ filtro, receitas, totalMinhas, pedido });
@@ -56,8 +60,10 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
       return () => {
         cancelada = true;
       };
-    }, [db, aba, categoria, busca, pedido]),
+    }, [db, usuarioId, aba, categoria, busca, pedido]),
   );
+
+  useEffect(() => aoMudarReceitas(recarregar), [recarregar]);
 
   // O ref barra o segundo toque na hora; o estado só serve para desabilitar o botão.
   const emAndamento = useRef(new Set<number>());
@@ -82,13 +88,14 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
   );
 
   const salvar = useCallback(
-    (id: number, salvaEm?: Date) => alterar(id, () => salvarNativaEmMinhas(db, id, salvaEm)),
-    [db, alterar],
+    (id: number, salvaEm?: Date) =>
+      alterar(id, () => salvarNativaEmMinhas(db, usuarioId, id, salvaEm)),
+    [db, usuarioId, alterar],
   );
 
   const remover = useCallback(
-    (id: number) => alterar(id, () => removerDeMinhas(db, id)),
-    [db, alterar],
+    (id: number) => alterar(id, () => removerDeMinhas(db, usuarioId, id)),
+    [db, usuarioId, alterar],
   );
 
   // O que já foi lido de outra aba não serve para esta.
