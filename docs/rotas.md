@@ -11,6 +11,14 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
 | `/receita/[id]/preparo` | `receita/[id]/preparo.tsx` | Mão na massa (tela cheia, sem abas) |
 | `/receita/[id]/pronta` | `receita/[id]/pronta.tsx` | Receita pronta |
+| `/login` | `(auth)/login.tsx` | Entrar (só sem sessão) |
+| `/cadastro` | `(auth)/cadastro.tsx` | Criar conta (só sem sessão) |
+| `/perfil` | `perfil/index.tsx` | Perfil; sem conta mostra só o convite e a lixeira |
+| `/perfil/editar` | `perfil/editar.tsx` | Nome e foto (só com conta) |
+| `/perfil/senha` | `perfil/senha.tsx` | Alterar senha (só com conta) |
+| `/lixeira` | `lixeira.tsx` | Lixeira (ver `lixeira.md`) |
+
+O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 
 `/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
 
@@ -35,7 +43,7 @@ Abre pelo lápis, que existe apenas nas receitas criadas pelo usuário (RN04). C
 - id que não existe;
 - receita que está na lixeira.
 
-Na edição há ainda "Mover para a lixeira", que pede confirmação (RN05).
+Na edição há ainda "Mover para a lixeira", que pede confirmação (RN05) e, depois, mostra um aviso com "Desfazer".
 
 ## O formulário
 
