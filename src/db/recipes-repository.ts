@@ -84,8 +84,26 @@ function exigirValida(entrada: NovaReceita): void {
   }
 }
 
-async function buscarLinha(db: SQLiteDatabase, id: number): Promise<LinhaReceita> {
-  const linha = await db.getFirstAsync<LinhaReceita>('SELECT * FROM recipes WHERE id = ?', [id]);
+const COLUNAS = `r.id, r.titulo, r.categoria, r.icone, r.origem, r.nivel, r.tempo_total_min,
+  r.rendimento_qtd, r.rendimento_unidade, r.video_url,
+  COALESCE(r.salva_em, s.salva_em) AS salva_em, r.excluida_em, r.criada_em, r.atualizada_em`;
+
+/** `?` do JOIN: id do usuário. Quem usa passa o id antes dos parâmetros do WHERE. */
+const ORIGEM_DAS_LINHAS =
+  'recipes r LEFT JOIN receitas_salvas s ON s.receita_id = r.id AND s.usuario_id = ?';
+
+/** Receitas do catálogo são de todos; as criadas pertencem a quem as criou. `?`: id do usuário. */
+const VISIVEL = "(r.origem = 'nativa' OR r.usuario_id = ?)";
+
+async function buscarLinha(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<LinhaReceita> {
+  const linha = await db.getFirstAsync<LinhaReceita>(
+    `SELECT ${COLUNAS} FROM ${ORIGEM_DAS_LINHAS} WHERE r.id = ? AND ${VISIVEL}`,
+    [usuarioId, id, usuarioId],
+  );
   if (!linha) {
     throw new ErroDeDominio(
       'NAO_ENCONTRADA',
@@ -96,8 +114,12 @@ async function buscarLinha(db: SQLiteDatabase, id: number): Promise<LinhaReceita
 }
 
 /** RN04: só receitas do usuário podem ser editadas, excluídas ou restauradas. */
-async function buscarDoUsuario(db: SQLiteDatabase, id: number): Promise<LinhaReceita> {
-  const linha = await buscarLinha(db, id);
+async function buscarDoUsuario(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<LinhaReceita> {
+  const linha = await buscarLinha(db, usuarioId, id);
   if (linha.origem === 'nativa') {
     throw new ErroDeDominio(
       'RECEITA_NATIVA',
@@ -107,8 +129,12 @@ async function buscarDoUsuario(db: SQLiteDatabase, id: number): Promise<LinhaRec
   return linha;
 }
 
-async function buscarNativa(db: SQLiteDatabase, id: number): Promise<LinhaReceita> {
-  const linha = await buscarLinha(db, id);
+async function buscarNativa(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<LinhaReceita> {
+  const linha = await buscarLinha(db, usuarioId, id);
   if (linha.origem !== 'nativa') {
     throw new ErroDeDominio(
       'RECEITA_DO_USUARIO',
@@ -170,15 +196,22 @@ async function inserirItens(
 export async function inserirReceita(
   db: SQLiteDatabase,
   entrada: NovaReceita,
-  dados: { origem: Origem; icone: string; slug?: string; salvaEm: string | null; agora: Date },
+  dados: {
+    origem: Origem;
+    icone: string;
+    slug?: string;
+    salvaEm: string | null;
+    agora: Date;
+    usuarioId?: number;
+  },
 ): Promise<number> {
   exigirValida(entrada);
   const agora = dados.agora.toISOString();
 
   const { lastInsertRowId } = await db.runAsync(
     `INSERT INTO recipes (titulo, categoria, icone, origem, slug, nivel, tempo_total_min,
-       rendimento_qtd, rendimento_unidade, video_url, salva_em, criada_em, atualizada_em)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       rendimento_qtd, rendimento_unidade, video_url, salva_em, usuario_id, criada_em, atualizada_em)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       entrada.titulo.trim(),
       entrada.categoria,
@@ -191,6 +224,7 @@ export async function inserirReceita(
       entrada.rendimentoUnidade.trim(),
       textoOuNulo(entrada.videoUrl),
       dados.salvaEm,
+      dados.usuarioId ?? 0,
       agora,
       agora,
     ],
@@ -237,8 +271,15 @@ export async function substituirNativa(
   await inserirItens(db, id, entrada);
 }
 
-export async function obterReceita(db: SQLiteDatabase, id: number): Promise<Receita | null> {
-  const linha = await db.getFirstAsync<LinhaReceita>('SELECT * FROM recipes WHERE id = ?', [id]);
+export async function obterReceita(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<Receita | null> {
+  const linha = await db.getFirstAsync<LinhaReceita>(
+    `SELECT ${COLUNAS} FROM ${ORIGEM_DAS_LINHAS} WHERE r.id = ? AND ${VISIVEL}`,
+    [usuarioId, id, usuarioId],
+  );
   if (!linha) return null;
 
   const ingredientes = await db.getAllAsync<LinhaIngrediente>(
@@ -274,6 +315,7 @@ export async function obterReceita(db: SQLiteDatabase, id: number): Promise<Rece
 /** RN06: o ícone de uma receita do usuário é o da categoria escolhida. */
 export async function criarReceita(
   db: SQLiteDatabase,
+  usuarioId: number,
   entrada: NovaReceita,
   agora: Date = new Date(),
 ): Promise<Receita> {
@@ -284,10 +326,13 @@ export async function criarReceita(
       icone: entrada.categoria,
       salvaEm: agora.toISOString(),
       agora,
+      usuarioId,
     });
   });
-  return (await obterReceita(db, id))!;
+  return (await obterReceita(db, usuarioId, id))!;
 }
+
+const SALVA_EM = 'COALESCE(r.salva_em, s.salva_em)';
 
 /**
  * Catálogo: nativas, em ordem alfabética. Minhas: salvas mais recentes primeiro.
@@ -295,20 +340,21 @@ export async function criarReceita(
  */
 export async function listarReceitas(
   db: SQLiteDatabase,
+  usuarioId: number,
   { aba, categoria, busca }: FiltroDeReceitas,
 ): Promise<ResumoReceita[]> {
-  const condicoes = ['excluida_em IS NULL'];
-  const parametros: string[] = [];
+  const condicoes = ['r.excluida_em IS NULL', VISIVEL];
+  const parametros: (string | number)[] = [usuarioId, usuarioId];
 
-  condicoes.push(aba === 'catalogo' ? "origem = 'nativa'" : 'salva_em IS NOT NULL');
+  condicoes.push(aba === 'catalogo' ? "r.origem = 'nativa'" : `${SALVA_EM} IS NOT NULL`);
   if (categoria) {
-    condicoes.push('categoria = ?');
+    condicoes.push('r.categoria = ?');
     parametros.push(categoria);
   }
 
   const linhas = await db.getAllAsync<LinhaReceita>(
-    `SELECT * FROM recipes WHERE ${condicoes.join(' AND ')}
-     ORDER BY ${aba === 'catalogo' ? 'titulo' : 'salva_em DESC, id DESC'}`,
+    `SELECT ${COLUNAS} FROM ${ORIGEM_DAS_LINHAS} WHERE ${condicoes.join(' AND ')}
+     ORDER BY ${aba === 'catalogo' ? 'r.titulo' : `${SALVA_EM} DESC, r.id DESC`}`,
     parametros,
   );
 
@@ -316,21 +362,44 @@ export async function listarReceitas(
   return linhas.filter((l) => normalizarTexto(l.titulo).includes(termo)).map(paraResumo);
 }
 
-export async function contarMinhasReceitas(db: SQLiteDatabase): Promise<number> {
+export async function contarMinhasReceitas(db: SQLiteDatabase, usuarioId: number): Promise<number> {
   const linha = await db.getFirstAsync<{ total: number }>(
-    'SELECT COUNT(*) AS total FROM recipes WHERE salva_em IS NOT NULL AND excluida_em IS NULL',
+    `SELECT COUNT(*) AS total FROM ${ORIGEM_DAS_LINHAS}
+     WHERE ${SALVA_EM} IS NOT NULL AND r.excluida_em IS NULL AND ${VISIVEL}`,
+    [usuarioId, usuarioId],
   );
   return linha?.total ?? 0;
 }
 
+export type ContagemDoUsuario = { criadas: number; salvas: number; naLixeira: number };
+
+/** Números do perfil: criadas por você, salvas do catálogo e itens na lixeira. */
+export async function contarDoUsuario(
+  db: SQLiteDatabase,
+  usuarioId: number,
+): Promise<ContagemDoUsuario> {
+  const linha = await db.getFirstAsync<ContagemDoUsuario>(
+    `SELECT
+       (SELECT COUNT(*) FROM recipes
+         WHERE origem = 'usuario' AND usuario_id = ? AND excluida_em IS NULL) AS criadas,
+       (SELECT COUNT(*) FROM receitas_salvas s JOIN recipes r ON r.id = s.receita_id
+         WHERE s.usuario_id = ? AND r.origem = 'nativa') AS salvas,
+       (SELECT COUNT(*) FROM recipes
+         WHERE origem = 'usuario' AND usuario_id = ? AND excluida_em IS NOT NULL) AS naLixeira`,
+    [usuarioId, usuarioId, usuarioId],
+  );
+  return linha ?? { criadas: 0, salvas: 0, naLixeira: 0 };
+}
+
 export async function atualizarReceita(
   db: SQLiteDatabase,
+  usuarioId: number,
   id: number,
   entrada: AtualizacaoReceita,
   agora: Date = new Date(),
 ): Promise<Receita> {
   await db.withTransactionAsync(async () => {
-    exigirForaDaLixeira(await buscarDoUsuario(db, id));
+    exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
     exigirValida(entrada);
 
     await db.runAsync(
@@ -355,71 +424,98 @@ export async function atualizarReceita(
     await db.runAsync('DELETE FROM steps WHERE receita_id = ?', [id]);
     await inserirItens(db, id, entrada);
   });
-  return (await obterReceita(db, id))!;
+  return (await obterReceita(db, usuarioId, id))!;
 }
 
 /** RF05. Salvar de novo mantém a data original. Não altera o conteúdo da receita. */
 export async function salvarNativaEmMinhas(
   db: SQLiteDatabase,
+  usuarioId: number,
   id: number,
   agora: Date = new Date(),
 ): Promise<void> {
-  await buscarNativa(db, id);
-  await db.runAsync('UPDATE recipes SET salva_em = COALESCE(salva_em, ?) WHERE id = ?', [
-    agora.toISOString(),
+  await buscarNativa(db, usuarioId, id);
+  await db.runAsync(
+    `INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em) VALUES (?, ?, ?)
+     ON CONFLICT (usuario_id, receita_id) DO NOTHING`,
+    [usuarioId, id, agora.toISOString()],
+  );
+}
+
+/** RN05: remover uma nativa de Minhas Receitas não a tira do catálogo. */
+export async function removerDeMinhas(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<void> {
+  await buscarNativa(db, usuarioId, id);
+  await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ? AND receita_id = ?', [
+    usuarioId,
     id,
   ]);
 }
 
-/** RN05: remover uma nativa de Minhas Receitas não a tira do catálogo. */
-export async function removerDeMinhas(db: SQLiteDatabase, id: number): Promise<void> {
-  await buscarNativa(db, id);
-  await db.runAsync('UPDATE recipes SET salva_em = NULL WHERE id = ?', [id]);
-}
-
 export async function moverParaLixeira(
   db: SQLiteDatabase,
+  usuarioId: number,
   id: number,
   agora: Date,
 ): Promise<void> {
   // Rejeitar quem já está na lixeira impede que o prazo de 30 dias recomece.
-  exigirForaDaLixeira(await buscarDoUsuario(db, id));
+  exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
   await db.runAsync('UPDATE recipes SET excluida_em = ? WHERE id = ?', [agora.toISOString(), id]);
 }
 
-export async function restaurarDaLixeira(db: SQLiteDatabase, id: number): Promise<void> {
-  exigirNaLixeira(await buscarDoUsuario(db, id));
+export async function restaurarDaLixeira(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<void> {
+  exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
   await db.runAsync('UPDATE recipes SET excluida_em = NULL WHERE id = ?', [id]);
 }
 
-export async function listarLixeira(db: SQLiteDatabase): Promise<ResumoReceita[]> {
+export async function listarLixeira(
+  db: SQLiteDatabase,
+  usuarioId: number,
+): Promise<ResumoReceita[]> {
   const linhas = await db.getAllAsync<LinhaReceita>(
-    'SELECT * FROM recipes WHERE excluida_em IS NOT NULL ORDER BY excluida_em DESC, id DESC',
+    `SELECT ${COLUNAS} FROM ${ORIGEM_DAS_LINHAS}
+     WHERE r.excluida_em IS NOT NULL AND r.origem = 'usuario' AND r.usuario_id = ?
+     ORDER BY r.excluida_em DESC, r.id DESC`,
+    [usuarioId, usuarioId],
   );
   return linhas.map(paraResumo);
 }
 
 /** RN05: irreversível, e só para o que já está na lixeira. */
-export async function excluirDefinitivamente(db: SQLiteDatabase, id: number): Promise<void> {
-  exigirNaLixeira(await buscarDoUsuario(db, id));
+export async function excluirDefinitivamente(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  id: number,
+): Promise<void> {
+  exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
   // Ingredientes e passos saem junto (ON DELETE CASCADE).
   await db.runAsync('DELETE FROM recipes WHERE id = ?', [id]);
 }
 
-export async function esvaziarLixeira(db: SQLiteDatabase): Promise<number> {
+export async function esvaziarLixeira(db: SQLiteDatabase, usuarioId: number): Promise<number> {
   const { changes } = await db.runAsync(
-    "DELETE FROM recipes WHERE excluida_em IS NOT NULL AND origem = 'usuario'",
+    "DELETE FROM recipes WHERE excluida_em IS NOT NULL AND origem = 'usuario' AND usuario_id = ?",
+    [usuarioId],
   );
   return changes;
 }
 
-/** RF18: apaga o que passou do prazo e devolve quantas receitas saíram. */
+/** RF18: apaga, de todas as contas, o que passou do prazo; devolve quantas receitas saíram. */
 export async function limparLixeiraExpirada(db: SQLiteDatabase, agora: Date): Promise<number> {
   let apagadas = 0;
   await db.withTransactionAsync(async () => {
-    const naLixeira = await listarLixeira(db);
+    const naLixeira = await db.getAllAsync<{ id: number; excluida_em: string }>(
+      "SELECT id, excluida_em FROM recipes WHERE excluida_em IS NOT NULL AND origem = 'usuario'",
+    );
     for (const receita of naLixeira) {
-      if (receita.origem === 'usuario' && estaExpirada(receita.excluidaEm!, agora)) {
+      if (estaExpirada(receita.excluida_em, agora)) {
         await db.runAsync('DELETE FROM recipes WHERE id = ?', [receita.id]);
         apagadas++;
       }
