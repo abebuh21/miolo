@@ -19,3 +19,19 @@ export function diasRestantes(excluidaEm: string, agora: Date): number {
 export function estaExpirada(excluidaEm: string, agora: Date): boolean {
   return diasRestantes(excluidaEm, agora) === 0;
 }
+
+/** "Some em 12 dias", "Some amanhã" ou "Some hoje". */
+export function textoDeRestante(dias: number): string {
+  if (dias <= 0) return 'Some hoje';
+  if (dias === 1) return 'Some amanhã';
+  return `Some em ${dias} dias`;
+}
+
+/** "Excluída em 03/04", no fuso do aparelho. */
+export function textoDeExclusao(excluidaEm: string): string {
+  const data = new Date(excluidaEm);
+  if (Number.isNaN(data.getTime())) return 'Excluída recentemente';
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  return `Excluída em ${dia}/${mes}`;
+}

@@ -1,4 +1,10 @@
-import { DIAS_NA_LIXEIRA, diasRestantes, estaExpirada } from '../trash';
+import {
+  DIAS_NA_LIXEIRA,
+  diasRestantes,
+  estaExpirada,
+  textoDeExclusao,
+  textoDeRestante,
+} from '../trash';
 
 const EXCLUIDA = '2026-03-01T12:00:00.000Z';
 const depois = (dias: number, ms = 0) =>
@@ -51,5 +57,33 @@ describe('lixeira (RF18)', () => {
 
   it('nunca expira uma data ilegível', () => {
     expect(estaExpirada('data inválida', depois(100))).toBe(false);
+  });
+});
+
+describe('textos da lixeira', () => {
+  it.each([
+    [30, 'Some em 30 dias'],
+    [12, 'Some em 12 dias'],
+    [2, 'Some em 2 dias'],
+    [1, 'Some amanhã'],
+    [0, 'Some hoje'],
+  ])('%i dia(s) restante(s): "%s"', (dias, texto) => {
+    expect(textoDeRestante(dias)).toBe(texto);
+  });
+
+  it('conta a partir de uma data fixa, sem depender do relógio', () => {
+    const agora = depois(18, 60_000);
+    expect(textoDeRestante(diasRestantes(EXCLUIDA, agora))).toBe('Some em 12 dias');
+    expect(textoDeRestante(diasRestantes(EXCLUIDA, depois(29, 60_000)))).toBe('Some amanhã');
+    expect(textoDeRestante(diasRestantes(EXCLUIDA, depois(30)))).toBe('Some hoje');
+  });
+
+  it('mostra a data da exclusão como dd/mm', () => {
+    const local = new Date(2026, 3, 3, 12, 0, 0).toISOString();
+    expect(textoDeExclusao(local)).toBe('Excluída em 03/04');
+  });
+
+  it('data ilegível não quebra a tela', () => {
+    expect(textoDeExclusao('lixo')).toBe('Excluída recentemente');
   });
 });
