@@ -15,7 +15,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConfirmModal } from '@/components/confirm-modal';
 import { useToast } from '@/components/toast';
-import { atualizarReceita, criarReceita, moverParaLixeira } from '@/db/recipes-repository';
+import {
+  atualizarReceita,
+  criarReceita,
+  moverParaLixeira,
+  restaurarDaLixeira,
+} from '@/db/recipes-repository';
+import { useAuth } from '@/features/auth/auth-provider';
+import { avisarMudancaDeReceitas } from '../../recipes-changes';
 import { colors, layout, spacing } from '@/theme';
 
 import {
@@ -60,6 +67,7 @@ export function RecipeForm(props: RecipeFormProps) {
   const receita = props.modo === 'editar' ? props.receita : null;
   const editando = receita !== null;
   const db = useSQLiteContext();
+  const { usuarioId } = useAuth();
   const insets = useSafeAreaInsets();
   const mostrarAviso = useToast();
 
@@ -82,9 +90,8 @@ export function RecipeForm(props: RecipeFormProps) {
   // Impede que dois toques seguidos gravem duas vezes, antes de o botão desabilitar.
   const gravando = useRef(false);
 
-  const liberarSaida = usePreventRemove(
-    !saindo && temAlteracoes(inicial, form),
-    ({ repeat }) => setSaidaPendente({ continuar: repeat }),
+  const liberarSaida = usePreventRemove(!saindo && temAlteracoes(inicial, form), ({ repeat }) =>
+    setSaidaPendente({ continuar: repeat }),
   );
 
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -106,8 +113,7 @@ export function RecipeForm(props: RecipeFormProps) {
     const bloco = blocos.current.get(campo);
     if (!bloco || !conteudo.current) return;
     bloco.measureLayout(conteudo.current, (_x, y, _largura, altura) => {
-      const escondido =
-        y < posicao.current || y + altura > posicao.current + alturaVisivel.current;
+      const escondido = y < posicao.current || y + altura > posicao.current + alturaVisivel.current;
       if (sempre || escondido) rolarPara(y - MARGEM);
     });
   };
@@ -184,10 +190,10 @@ export function RecipeForm(props: RecipeFormProps) {
     setEtapa(visivel ?? 'dados');
   };
 
-  const voltarParaEstante = (mensagem: string) => {
+  const voltarParaEstante = (mensagem: string, acao?: { rotulo: string; aoTocar: () => void }) => {
     setSaindo(true);
     liberarSaida();
-    mostrarAviso(mensagem);
+    mostrarAviso(mensagem, acao);
     router.dismissTo({ pathname: '/', params: { aba: 'minhas' } });
   };
 
@@ -209,8 +215,8 @@ export function RecipeForm(props: RecipeFormProps) {
     setFalhouAoSalvar(false);
     Keyboard.dismiss();
     try {
-      if (receita) await atualizarReceita(db, receita.id, entrada);
-      else await criarReceita(db, entrada);
+      if (receita) await atualizarReceita(db, usuarioId, receita.id, entrada);
+      else await criarReceita(db, usuarioId, entrada);
       voltarParaEstante(receita ? 'Alterações salvas' : 'Receita salva em Minhas Receitas');
     } catch (erro) {
       console.warn('Não foi possível salvar a receita.', erro);
@@ -225,9 +231,17 @@ export function RecipeForm(props: RecipeFormProps) {
     gravando.current = true;
     setLixeira('movendo');
     try {
-      await moverParaLixeira(db, receita.id, new Date());
+      const id = receita.id;
+      await moverParaLixeira(db, usuarioId, id, new Date());
       setLixeira('fechada');
-      voltarParaEstante('Receita movida para a lixeira');
+      voltarParaEstante('Receita movida para a lixeira', {
+        rotulo: 'Desfazer',
+        aoTocar: () => {
+          restaurarDaLixeira(db, usuarioId, id)
+            .then(avisarMudancaDeReceitas)
+            .catch((erro) => console.warn('Não foi possível desfazer.', erro));
+        },
+      });
     } catch (erro) {
       console.warn('Não foi possível mover a receita para a lixeira.', erro);
       gravando.current = false;

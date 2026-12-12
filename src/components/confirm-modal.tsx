@@ -1,7 +1,8 @@
 import { Trash2, type LucideIcon } from 'lucide-react-native';
-import { type ComponentRef, useEffect, useRef } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -36,6 +37,8 @@ type ConfirmModalProps = {
   fecharAoTocarFora?: boolean;
   /** Botão voltar do Android. Padrão: o mesmo que o botão secundário. */
   onVoltar?: () => void;
+  /** Conteúdo extra entre a mensagem e os botões (um campo de senha, por exemplo). */
+  children?: ReactNode;
 };
 
 export function ConfirmModal({
@@ -52,6 +55,7 @@ export function ConfirmModal({
   tomDaAcaoPrincipal = 'destrutivo',
   fecharAoTocarFora = true,
   onVoltar,
+  children,
 }: ConfirmModalProps) {
   const positivo = tomDaAcaoPrincipal === 'positivo';
   const tituloRef = useRef<ComponentRef<typeof Text>>(null);
@@ -78,7 +82,7 @@ export function ConfirmModal({
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={voltar}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         {/* Fora da árvore de acessibilidade: o leitor de tela fecha pelo botão. */}
         <Pressable
           style={styles.scrim}
@@ -89,7 +93,10 @@ export function ConfirmModal({
           importantForAccessibility="no"
         />
         <View style={styles.card} role="alertdialog" accessibilityViewIsModal aria-label={titulo}>
-          <ScrollView contentContainerStyle={styles.content} bounces={false}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            bounces={false}
+            keyboardShouldPersistTaps="handled">
             <View style={styles.iconCircle} aria-hidden>
               <Icone size={32} strokeWidth={2.75} color={colors.morangoDoce} />
             </View>
@@ -97,6 +104,7 @@ export function ConfirmModal({
               {titulo}
             </Text>
             <Text style={styles.message}>{mensagem}</Text>
+            {children}
             {erro ? (
               <Text role="alert" style={styles.error}>
                 {erro}
@@ -133,7 +141,7 @@ export function ConfirmModal({
             </Pressable>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

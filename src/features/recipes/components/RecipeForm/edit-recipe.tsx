@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { obterReceita } from '@/db/recipes-repository';
+import { useAuth } from '@/features/auth/auth-provider';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import type { Receita } from '../../types';
@@ -33,13 +34,14 @@ const MENSAGENS: Record<Bloqueio, { titulo: string; texto: string }> = {
 /** RN04: o formulário só abre para uma receita criada pelo usuário, mesmo por link direto. */
 export function EditRecipe({ id }: { id: number }) {
   const db = useSQLiteContext();
+  const { usuarioId } = useAuth();
   // `undefined`: ainda lendo.
   const [leitura, setLeitura] = useState<{ receita: Receita } | { bloqueio: Bloqueio }>();
 
   useEffect(() => {
     let cancelada = false;
 
-    obterReceita(db, id)
+    obterReceita(db, usuarioId, id)
       .then((receita) => {
         if (cancelada) return;
         if (!receita) setLeitura({ bloqueio: 'inexistente' });
@@ -55,7 +57,7 @@ export function EditRecipe({ id }: { id: number }) {
     return () => {
       cancelada = true;
     };
-  }, [db, id]);
+  }, [db, usuarioId, id]);
 
   if (leitura && 'receita' in leitura) {
     return <RecipeForm key={leitura.receita.id} modo="editar" receita={leitura.receita} />;

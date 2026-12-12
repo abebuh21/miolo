@@ -8,6 +8,9 @@ O Miolo é offline-first: tudo fica em um banco SQLite no aparelho (`miolo.db`, 
 erDiagram
   recipes ||--|{ ingredients : tem
   recipes ||--|{ steps : tem
+  recipes ||--o{ receitas_salvas : "salva em"
+  usuarios ||--o{ recipes : possui
+  usuarios ||--o{ receitas_salvas : salva
 
   recipes {
     INTEGER id PK
@@ -21,7 +24,8 @@ erDiagram
     REAL rendimento_qtd "maior que 0"
     TEXT rendimento_unidade
     TEXT video_url "nulo permitido"
-    TEXT salva_em "ISO; preenchido = Minhas Receitas"
+    INTEGER usuario_id "dono; 0 = sem conta"
+    TEXT salva_em "ISO; receitas do usuário: preenchido = Minhas Receitas. Nativas: sempre nulo (ver receitas_salvas)"
     TEXT excluida_em "ISO; preenchido = lixeira"
     TEXT criada_em
     TEXT atualizada_em
@@ -44,13 +48,27 @@ erDiagram
     TEXT instrucao
     INTEGER duracao_seg "nulo = sem timer"
   }
+  usuarios {
+    INTEGER id PK
+    TEXT nome
+    TEXT email UK "minúsculas"
+    TEXT senha_hash
+    TEXT sal
+    TEXT foto_uri "nulo permitido"
+    TEXT criado_em
+  }
+  receitas_salvas {
+    INTEGER usuario_id PK
+    INTEGER receita_id PK "ON DELETE CASCADE"
+    TEXT salva_em
+  }
   meta {
     TEXT chave PK
     TEXT valor
   }
 ```
 
-Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em` e `slug` (único; vários nulos são permitidos); `ingredients` e `steps` por `receita_id, posicao`.
+Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em`, `(usuario_id, excluida_em)` e `slug` (único; vários nulos são permitidos); `usuarios` por `email` (único); `ingredients` e `steps` por `receita_id, posicao`.
 
 `meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`.
 
@@ -61,7 +79,9 @@ erDiagram
 | `src/db/schema.ts` | SQL das migrações |
 | `src/db/migrations.ts` | Aplica as migrações pendentes |
 | `src/db/init.ts` | O que roda na abertura: migrações, exemplo de desenvolvimento, catálogo e limpeza da lixeira |
-| `src/db/recipes-repository.ts` | Leitura e escrita de receitas (recebe o banco como parâmetro) |
+| `src/db/recipes-repository.ts` | Leitura e escrita de receitas (recebe o banco e o `usuarioId` como parâmetros) |
+| `src/db/users-repository.ts` | Contas: criar (a primeira adota as receitas sem dono), perfil, senha e excluir com tudo o que é dela |
+| `src/db/testing/banco-em-memoria.ts` | SQLite real em memória para os testes |
 | `src/db/seed-catalogo.ts` | Grava o catálogo nativo quando a versão dele muda |
 | `src/db/seed-dev.ts` | Uma receita de usuário de exemplo, só em desenvolvimento e com o banco vazio |
 | `src/data/catalogo.json` | As receitas nativas (versão legível em `docs/catalogo.md`) |
@@ -73,8 +93,9 @@ erDiagram
 | :-- | :-- |
 | `criarReceita` | Valida (RN01, RN06, RN07); origem `usuario`; ícone igual à categoria; já entra em Minhas Receitas; grava tudo ou nada |
 | `obterReceita` | Devolve ingredientes e passos em ordem, ou `null`. Também devolve receitas que estão na lixeira |
-| `listarReceitas` | Catálogo: nativas, em ordem alfabética. Minhas: `salva_em` preenchido, mais recentes primeiro. Nunca mostra a lixeira |
+| `listarReceitas` | Catálogo: nativas, em ordem alfabética. Minhas: criadas pela conta e catálogo salvo por ela, mais recentes primeiro. Nunca mostra a lixeira nem receitas de outras contas |
 | `contarMinhasReceitas` | Mesmo critério da aba Minhas |
+| `contarDoUsuario` | Criadas, salvas do catálogo e na lixeira (perfil) |
 | `atualizarReceita` | Só do usuário (RN04) e fora da lixeira; valida; substitui ingredientes e passos |
 | `salvarNativaEmMinhas` | Só nativas (RF05); salvar de novo mantém a data |
 | `removerDeMinhas` | Só nativas; a receita continua no catálogo (RN05) |
@@ -110,7 +131,7 @@ As 32 receitas do catálogo vivem em `src/data/catalogo.json` e são copiadas pa
 | Situação do `slug` | O que acontece |
 | :-- | :-- |
 | Está no JSON e não está no banco | A receita é inserida |
-| Está nos dois | Os campos, ingredientes e passos são substituídos. `salva_em` é mantido: quem salvou continua com a receita em Minhas Receitas |
+| Está nos dois | Os campos, ingredientes e passos são substituídos. As linhas de `receitas_salvas` são mantidas: quem salvou continua com a receita em Minhas Receitas |
 | Está no banco e saiu do JSON | A receita é apagada, e sai do Catálogo e de Minhas Receitas |
 
 Receitas criadas pelo usuário nunca são tocadas. Se qualquer item for inválido, nada é gravado: em desenvolvimento o app mostra o erro com o `slug`; no app publicado, abre com o catálogo anterior.
@@ -131,11 +152,11 @@ Uma receita nova também precisa de `assets/icons/receitas/<slug>.svg` e de `npm
 
 A versão do banco fica em `PRAGMA user_version`. Cada migração roda uma única vez, dentro de uma transação.
 
-1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V3`:
+1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V4`:
    ```ts
-   export const SCHEMA_V3 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
+   export const SCHEMA_V4 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
    ```
-2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista: `const MIGRACOES = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];`
+2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista: `const MIGRACOES = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];`
 3. Atualize os tipos, o repositório e este documento.
 
 Nunca edite nem reordene uma migração que já chegou à `main`: quem já tem o banco não vai executá-la de novo. Durante o desenvolvimento, para recomeçar do zero, apague os dados do app no aparelho.

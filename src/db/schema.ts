@@ -62,3 +62,38 @@ CREATE TABLE meta (
   valor TEXT
 );
 `;
+
+/**
+ * Contas locais e dono das receitas. `usuario_id = 0` é "sem conta": receitas criadas antes
+ * de existir um usuário ficam assim até a primeira conta ser criada e adotá-las.
+ * Receitas do catálogo salvas passam a ficar em `receitas_salvas`, uma linha por usuário.
+ */
+export const SCHEMA_V3 = `
+CREATE TABLE usuarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL CHECK (email = lower(email)),
+  senha_hash TEXT NOT NULL,
+  sal TEXT NOT NULL,
+  foto_uri TEXT,
+  criado_em TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX idx_usuarios_email ON usuarios (email);
+
+ALTER TABLE recipes ADD COLUMN usuario_id INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX idx_recipes_usuario_excluida ON recipes (usuario_id, excluida_em);
+
+CREATE TABLE receitas_salvas (
+  usuario_id INTEGER NOT NULL,
+  receita_id INTEGER NOT NULL REFERENCES recipes (id) ON DELETE CASCADE,
+  salva_em TEXT NOT NULL,
+  PRIMARY KEY (usuario_id, receita_id)
+);
+
+INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em)
+  SELECT 0, id, salva_em FROM recipes WHERE origem = 'nativa' AND salva_em IS NOT NULL;
+
+UPDATE recipes SET salva_em = NULL WHERE origem = 'nativa';
+`;

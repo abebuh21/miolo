@@ -42,6 +42,10 @@ O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na esc
 
 Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre o fundo Morango e, por cima dela, uma splash animada leva o mascote, o nome "Miolo" e o lema para o lugar. Ela dura cerca de 3 s, sai assim que as fontes e o banco estão prontos e nunca passa de 4 s. Com "reduzir movimento" ligado, mostra só o quadro final por um instante. Como funciona e como testar (banco lento, falha de fonte) está em `docs/splash.md`.
 
+## Conta, perfil e lixeira
+
+O Miolo tem uma conta **local**: ela só existe neste aparelho e serve para organizar o caderno por pessoa. Não é um serviço na nuvem, não sincroniza e não tem recuperação de senha por e-mail. A senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho. A sessão fica no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta criada adota as receitas que já existiam. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+
 ## Guia de trocas
 
 A aba Trocas mostra o que usar quando falta um ingrediente, com busca e filtro por categoria. Como adicionar uma troca e o que o campo `origem` quer dizer estão em `docs/trocas.md`.
@@ -63,7 +67,8 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
   - `receita/[id]`: a Bancada da receita
   - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
-- `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, modal de confirmação, aviso breve)
+  - `(auth)/login` e `(auth)/cadastro`; `perfil/` (perfil, editar, senha); `lixeira`
+- `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, campos e botões de formulário, modal de confirmação, folha de ações, aviso breve)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas

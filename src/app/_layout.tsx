@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DatabaseLoading } from '@/components/database-loading';
 import { ToastProvider } from '@/components/toast';
 import { NOME_DO_BANCO, prepararBanco } from '@/db/init';
+import { AuthProvider, SinalDaSessao, useAuth } from '@/features/auth/auth-provider';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { SinalDoBanco } from '@/features/splash/banco-pronto';
 import { useAppReady } from '@/features/splash/use-app-ready';
@@ -25,8 +26,80 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
+function Rotas() {
+  const { carregando, sessao, usuario } = useAuth();
+  // A splash cobre este instante; sem a sessão não dá para saber para onde ir.
+  if (carregando) return null;
+
+  const temSessao = sessao !== null;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerBackButtonDisplayMode: 'minimal',
+        headerShadowVisible: false,
+        headerTintColor: colors.chocolate,
+        headerTitleStyle: typography.headerTitle,
+      }}>
+      {/* Sem sessão só existem login e cadastro; com sessão (conta ou sem conta), só o app. */}
+      <Stack.Protected guard={!temSessao}>
+        <Stack.Screen name="(auth)/login" options={{ headerShown: false, title: 'Entrar' }} />
+        <Stack.Screen
+          name="(auth)/cadastro"
+          options={{ headerShown: false, title: 'Criar conta' }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={temSessao}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
+        {/* A Bancada e o formulário desenham o próprio cabeçalho. */}
+        <Stack.Screen name="receita/nova" options={{ headerShown: false, title: 'Nova receita' }} />
+        <Stack.Screen
+          name="receita/[id]/index"
+          options={{ headerShown: false, title: 'Receita' }}
+        />
+        <Stack.Screen
+          name="receita/[id]/editar"
+          options={{ headerShown: false, title: 'Editar receita' }}
+        />
+        {/* O preparo e a tela final não têm volta por gesto: sair pede confirmação. */}
+        <Stack.Screen
+          name="receita/[id]/preparo"
+          options={{
+            headerShown: false,
+            title: 'Preparo',
+            animation: 'fade',
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen
+          name="receita/[id]/pronta"
+          options={{
+            headerShown: false,
+            title: 'Receita pronta',
+            animation: 'fade',
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen name="perfil/index" options={{ headerShown: false, title: 'Perfil' }} />
+        <Stack.Screen name="lixeira" options={{ headerShown: false, title: 'Lixeira' }} />
+        {/* Editar perfil e trocar senha só existem para quem tem conta. */}
+        <Stack.Protected guard={usuario !== null}>
+          <Stack.Screen
+            name="perfil/editar"
+            options={{ headerShown: false, title: 'Editar perfil' }}
+          />
+          <Stack.Screen
+            name="perfil/senha"
+            options={{ headerShown: false, title: 'Alterar senha' }}
+          />
+        </Stack.Protected>
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
-  const { pronto, fontesResolvidas, marcarBancoPronto } = useAppReady();
+  const { pronto, fontesResolvidas, marcarBancoPronto, marcarSessaoPronta } = useAppReady();
   // Só a abertura a frio tem splash: o estado vive no layout raiz, que não remonta ao voltar do segundo plano.
   const [splashVisivel, setSplashVisivel] = useState(true);
 
@@ -39,47 +112,10 @@ export default function RootLayout() {
             <SQLiteProvider databaseName={NOME_DO_BANCO} onInit={prepararBanco} useSuspense>
               <ToastProvider>
                 <SinalDoBanco onPronto={marcarBancoPronto} />
-                <Stack
-                  screenOptions={{
-                    headerBackButtonDisplayMode: 'minimal',
-                    headerShadowVisible: false,
-                    headerTintColor: colors.chocolate,
-                    headerTitleStyle: typography.headerTitle,
-                  }}>
-                  <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
-                  {/* A Bancada e o formulário desenham o próprio cabeçalho. */}
-                  <Stack.Screen
-                    name="receita/nova"
-                    options={{ headerShown: false, title: 'Nova receita' }}
-                  />
-                  <Stack.Screen
-                    name="receita/[id]/index"
-                    options={{ headerShown: false, title: 'Receita' }}
-                  />
-                  <Stack.Screen
-                    name="receita/[id]/editar"
-                    options={{ headerShown: false, title: 'Editar receita' }}
-                  />
-                  {/* O preparo e a tela final não têm volta por gesto: sair pede confirmação. */}
-                  <Stack.Screen
-                    name="receita/[id]/preparo"
-                    options={{
-                      headerShown: false,
-                      title: 'Preparo',
-                      animation: 'fade',
-                      gestureEnabled: false,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="receita/[id]/pronta"
-                    options={{
-                      headerShown: false,
-                      title: 'Receita pronta',
-                      animation: 'fade',
-                      gestureEnabled: false,
-                    }}
-                  />
-                </Stack>
+                <AuthProvider>
+                  <SinalDaSessao onPronta={marcarSessaoPronta} />
+                  <Rotas />
+                </AuthProvider>
               </ToastProvider>
             </SQLiteProvider>
           </Suspense>
