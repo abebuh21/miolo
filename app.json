@@ -32,7 +32,11 @@
         {
           "backgroundColor": "#D96868",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "resizeMode": "contain",
+          "imageWidth": 200,
+          "android": {
+            "imageWidth": 160
+          }
         }
       ],
       "expo-font",
