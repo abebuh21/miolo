@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvatarPlaceholder } from '@/components/avatar-placeholder';
 import { LogoHorizontal } from '@/components/brand';
+import { useAuth } from '@/features/auth/auth-provider';
 import { colors, spacing, typography } from '@/theme';
 
 // Posições do Figma, contadas do topo e das bordas da área de conteúdo. O avatar fica 6 px
@@ -16,6 +18,7 @@ const AVATAR_TOP = 24;
 /** Já respeita a safe area superior: a tela não deve somar outro espaço em cima. */
 export function AppHeader() {
   const insets = useSafeAreaInsets();
+  const { usuario } = useAuth();
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + LOGO_TOP }]}>
@@ -27,9 +30,14 @@ export function AppHeader() {
           Receitas para assar hoje
         </Text>
       </View>
-      <View style={styles.avatar}>
-        <AvatarPlaceholder />
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={usuario ? `Perfil de ${usuario.nome}` : 'Perfil'}
+        accessibilityHint="Abre o seu perfil"
+        onPress={() => router.push('/perfil')}
+        style={styles.avatar}>
+        <AvatarPlaceholder nome={usuario?.nome} fotoUri={usuario?.fotoUri} />
+      </Pressable>
     </View>
   );
 }
