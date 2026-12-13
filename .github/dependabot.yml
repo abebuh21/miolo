@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      acoes:
+        patterns: ['*']
+
+  # Os pacotes abaixo seguem a versão do SDK do Expo: cada SDK fixa as versões que funcionam
+  # juntas, e subir um deles sozinho quebra o app. Eles são atualizados à mão, junto com o SDK
+  # (`npx expo install --fix`). O Dependabot cuida só do que não é ligado ao SDK.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dependencias:
+        patterns: ['*']
+    ignore:
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: '@expo-google-fonts/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: 'lucide-react-native'
+      - dependency-name: 'typescript'
+      - dependency-name: 'jest*'
+      - dependency-name: 'eslint*'
+      # Tipos que acompanham as versões de `react` e `jest` acima.
+      - dependency-name: '@types/react'
+      - dependency-name: '@types/jest'
