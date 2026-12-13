@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/features/auth/auth-provider';
 import { avisarMudancaDeReceitas } from '@/features/recipes/recipes-changes';
 import type { ResumoReceita } from '@/features/recipes/types';
+import { registrarAviso } from '@/lib/log';
 
 type Leitura = { receitas: ResumoReceita[]; agora: Date };
 
@@ -35,7 +36,7 @@ export function useTrash() {
     useCallback(() => {
       let cancelada = false;
       carregar().catch((erro) => {
-        console.warn('Não foi possível ler a lixeira.', erro);
+        registrarAviso('Não foi possível ler a lixeira.', erro);
         if (!cancelada) setFalhou(true);
       });
       return () => {
@@ -48,7 +49,7 @@ export function useTrash() {
     setFalhou(false);
     setLeitura(null);
     carregar().catch((erro) => {
-      console.warn('Não foi possível ler a lixeira.', erro);
+      registrarAviso('Não foi possível ler a lixeira.', erro);
       setFalhou(true);
     });
   }, [carregar]);
@@ -65,7 +66,7 @@ export function useTrash() {
         avisarMudancaDeReceitas();
         return true;
       } catch (erro) {
-        console.warn('Não foi possível concluir a ação na lixeira.', erro);
+        registrarAviso('Não foi possível concluir a ação na lixeira.', erro);
         await carregar().catch(() => {});
         return false;
       } finally {

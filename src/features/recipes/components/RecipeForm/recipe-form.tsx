@@ -23,6 +23,7 @@ import {
 } from '@/db/recipes-repository';
 import { useAuth } from '@/features/auth/auth-provider';
 import { avisarMudancaDeReceitas } from '../../recipes-changes';
+import { registrarAviso } from '@/lib/log';
 import { colors, layout, spacing } from '@/theme';
 
 import {
@@ -219,7 +220,7 @@ export function RecipeForm(props: RecipeFormProps) {
       else await criarReceita(db, usuarioId, entrada);
       voltarParaEstante(receita ? 'Alterações salvas' : 'Receita salva em Minhas Receitas');
     } catch (erro) {
-      console.warn('Não foi possível salvar a receita.', erro);
+      registrarAviso('Não foi possível salvar a receita.', erro);
       gravando.current = false;
       setSalvando(false);
       setFalhouAoSalvar(true);
@@ -239,11 +240,11 @@ export function RecipeForm(props: RecipeFormProps) {
         aoTocar: () => {
           restaurarDaLixeira(db, usuarioId, id)
             .then(avisarMudancaDeReceitas)
-            .catch((erro) => console.warn('Não foi possível desfazer.', erro));
+            .catch((erro) => registrarAviso('Não foi possível desfazer.', erro));
         },
       });
     } catch (erro) {
-      console.warn('Não foi possível mover a receita para a lixeira.', erro);
+      registrarAviso('Não foi possível mover a receita para a lixeira.', erro);
       gravando.current = false;
       setLixeira('falhou');
     }

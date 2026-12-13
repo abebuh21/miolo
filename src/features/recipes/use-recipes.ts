@@ -11,6 +11,7 @@ import {
 } from '@/db/recipes-repository';
 
 import { useAuth } from '@/features/auth/auth-provider';
+import { registrarAviso } from '@/lib/log';
 
 import { aoMudarReceitas } from './recipes-changes';
 import type { ResumoReceita } from './types';
@@ -53,7 +54,7 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
         })
         .catch((erro) => {
           if (cancelada) return;
-          console.warn('Não foi possível ler as receitas.', erro);
+          registrarAviso('Não foi possível ler as receitas.', erro);
           setFalhou(true);
         });
 

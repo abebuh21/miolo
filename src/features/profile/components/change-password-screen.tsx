@@ -15,6 +15,7 @@ import {
   type CamposDaSenha,
   type ErrosDeCampo,
 } from '@/features/auth/validation';
+import { registrarAviso } from '@/lib/log';
 import { spacing } from '@/theme';
 
 export function ChangePasswordScreen() {
@@ -48,7 +49,7 @@ export function ChangePasswordScreen() {
       } else if (erro instanceof ErroDeConta) {
         setErroGeral(erro.message);
       } else {
-        console.warn('Não foi possível alterar a senha.', erro);
+        registrarAviso('Não foi possível alterar a senha.', erro);
         setErroGeral('Não deu para alterar a senha agora. Tente de novo em instantes.');
       }
       setSalvando(false);

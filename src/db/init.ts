@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { registrarAviso } from '@/lib/log';
+
 import { migrarBanco } from './migrations';
 import { limparLixeiraExpirada } from './recipes-repository';
 import { semearCatalogo } from './seed-catalogo';
@@ -19,12 +21,12 @@ export async function prepararBanco(db: SQLiteDatabase): Promise<void> {
   } catch (erro) {
     // Em desenvolvimento o erro precisa aparecer; no app publicado, abre com o catálogo anterior.
     if (__DEV__) throw erro;
-    console.warn('Não foi possível carregar o catálogo.', erro);
+    registrarAviso('Não foi possível carregar o catálogo.', erro);
   }
   try {
     await limparLixeiraExpirada(db, new Date());
   } catch (erro) {
     // A limpeza pode esperar a próxima abertura; não vale travar o app por ela.
-    console.warn('Não foi possível limpar a lixeira.', erro);
+    registrarAviso('Não foi possível limpar a lixeira.', erro);
   }
 }

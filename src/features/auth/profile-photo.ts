@@ -1,5 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { registrarAviso } from '@/lib/log';
+
 const PASTA = 'fotos-de-perfil';
 
 /** Copia a imagem escolhida para a pasta do app; o caminho novo é o que vai para o banco. */
@@ -19,6 +21,6 @@ export async function removerArquivo(uri: string): Promise<void> {
     const arquivo = new File(uri);
     if (arquivo.exists) arquivo.delete();
   } catch (erro) {
-    console.warn('Não foi possível apagar a foto de perfil.', erro);
+    registrarAviso('Não foi possível apagar a foto de perfil.', erro);
   }
 }

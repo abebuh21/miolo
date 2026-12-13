@@ -1,6 +1,8 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
+import { registrarAviso } from '@/lib/log';
+
 type Modulo = typeof import('expo-notifications');
 
 const CANAL = 'timer';
@@ -23,7 +25,7 @@ function carregar(): Modulo | null {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       modulo = require('expo-notifications') as Modulo;
     } catch (erro) {
-      console.warn('Notificações indisponíveis neste app.', erro);
+      registrarAviso('Notificações indisponíveis neste app.', erro);
       modulo = null;
     }
   }
@@ -60,7 +62,7 @@ export async function configurarNotificacoes(): Promise<void> {
       });
     }
   } catch (erro) {
-    console.warn('Não foi possível configurar as notificações.', erro);
+    registrarAviso('Não foi possível configurar as notificações.', erro);
   }
 }
 
@@ -75,7 +77,7 @@ export async function pedirPermissao(): Promise<boolean> {
     if (!atual.canAskAgain) return false;
     return (await Notifications.requestPermissionsAsync()).granted;
   } catch (erro) {
-    console.warn('Não foi possível pedir permissão para notificar.', erro);
+    registrarAviso('Não foi possível pedir permissão para notificar.', erro);
     return false;
   }
 }
@@ -103,7 +105,7 @@ export async function agendarFim({ segundos, titulo, corpo }: Agendamento): Prom
     agendadas.add(id);
     return id;
   } catch (erro) {
-    console.warn('Não foi possível agendar o aviso do timer.', erro);
+    registrarAviso('Não foi possível agendar o aviso do timer.', erro);
     return null;
   }
 }
@@ -116,7 +118,7 @@ export async function cancelar(id: string | null): Promise<void> {
     if (!Notifications) return;
     await Notifications.cancelScheduledNotificationAsync(id);
   } catch (erro) {
-    console.warn('Não foi possível cancelar o aviso do timer.', erro);
+    registrarAviso('Não foi possível cancelar o aviso do timer.', erro);
   }
 }
 
@@ -131,6 +133,6 @@ export async function cancelarTudo(): Promise<void> {
     await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
     await Notifications.dismissAllNotificationsAsync();
   } catch (erro) {
-    console.warn('Não foi possível cancelar os avisos do timer.', erro);
+    registrarAviso('Não foi possível cancelar os avisos do timer.', erro);
   }
 }

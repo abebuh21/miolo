@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View, TextInput } from 'react-native';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { Botao } from '@/components/form/botao';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
+import { registrarAviso } from '@/lib/log';
 import { colors, spacing, typography } from '@/theme';
 
 import { useAuth } from '../auth-provider';
@@ -38,7 +39,7 @@ export function LoginScreen() {
       if (erro instanceof ErroDeConta) {
         setErroGeral(erro.message);
       } else {
-        console.warn('Não foi possível entrar.', erro);
+        registrarAviso('Não foi possível entrar.', erro);
         setErroGeral('Não deu para entrar agora. Tente de novo em instantes.');
       }
       setCarregando(false);
@@ -49,7 +50,7 @@ export function LoginScreen() {
     try {
       await continuarSemConta();
     } catch (erro) {
-      console.warn('Não foi possível continuar sem conta.', erro);
+      registrarAviso('Não foi possível continuar sem conta.', erro);
       setErroGeral('Não deu para continuar agora. Tente de novo em instantes.');
     }
   };

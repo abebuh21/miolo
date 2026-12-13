@@ -21,6 +21,7 @@ import { agruparEmLinhas, colunasDoCatalogo } from '@/features/recipes/grid';
 import type { Categoria, ResumoReceita } from '@/features/recipes/types';
 import { useDebouncedValue } from '@/features/recipes/use-debounced-value';
 import { useRecipes } from '@/features/recipes/use-recipes';
+import { registrarAviso } from '@/lib/log';
 import { colors, layout, spacing } from '@/theme';
 
 const ATRASO_DA_BUSCA_MS = 250;
@@ -43,7 +44,7 @@ const editarReceita = (id: number) =>
 const criarReceita = () => router.push('/receita/nova');
 
 function avisarFalha(erro: unknown) {
-  console.warn('Não foi possível atualizar Minhas Receitas.', erro);
+  registrarAviso('Não foi possível atualizar Minhas Receitas.', erro);
   Alert.alert('Não deu certo', 'Não foi possível atualizar Minhas Receitas. Tente de novo.');
 }
 

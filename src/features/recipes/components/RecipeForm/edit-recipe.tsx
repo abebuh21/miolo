@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { obterReceita } from '@/db/recipes-repository';
 import { useAuth } from '@/features/auth/auth-provider';
+import { registrarAviso } from '@/lib/log';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import type { Receita } from '../../types';
@@ -50,7 +51,7 @@ export function EditRecipe({ id }: { id: number }) {
         else setLeitura({ receita });
       })
       .catch((erro) => {
-        console.warn('Não foi possível ler a receita.', erro);
+        registrarAviso('Não foi possível ler a receita.', erro);
         if (!cancelada) setLeitura({ bloqueio: 'falha' });
       });
 
