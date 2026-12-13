@@ -12,11 +12,16 @@ import {
   type AuthService,
   type SessaoGuardada,
 } from '../auth-service';
-import { ESPERA_EM_SEGUNDOS, LimiteDeTentativas } from '../login-attempts';
-import type { CriptoDoAparelho } from '../password-hash';
+import { ESPERAS_EM_SEGUNDOS, LimiteDeTentativas } from '../login-attempts';
+import { ITERACOES_ATUAIS, type CriptoDoAparelho } from '../password-hash';
+import { cofreFalso } from '../testing/cofre-falso';
 
+let contasDeHash = 0;
 const cripto: CriptoDoAparelho = {
-  sha256: async (dados) => new Uint8Array(createHash('sha256').update(dados).digest()),
+  sha256: async (dados) => {
+    contasDeHash += 1;
+    return new Uint8Array(createHash('sha256').update(dados).digest());
+  },
   bytesAleatorios: (n) => new Uint8Array(randomBytes(n)),
 };
 
@@ -33,6 +38,7 @@ let relogio: Date;
 let removidos: string[];
 let servico: AuthService;
 let db: ReturnType<typeof bancoEmMemoria>;
+let cofre: ReturnType<typeof cofreFalso>;
 
 const sessao: ArmazenamentoDeSessao = {
   ler: async () => guardada,
@@ -49,18 +55,56 @@ beforeEach(async () => {
   removidos = [];
   relogio = new Date('2026-05-01T10:00:00.000Z');
   db = bancoEmMemoria();
+  cofre = cofreFalso();
   await migrarBanco(db);
-  servico = criarAuthServiceLocal({
+  servico = criarServico();
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+/** Um serviço novo sobre o mesmo banco e o mesmo cofre: é o app sendo reaberto. */
+function criarServico() {
+  return criarAuthServiceLocal({
     db,
     sessao,
     cripto,
-    tentativas: new LimiteDeTentativas(),
+    tentativas: new LimiteDeTentativas(cofre),
     removerArquivo: async (uri) => {
       removidos.push(uri);
     },
     agora: () => relogio,
   });
-});
+}
+
+/** Credencial como as gravadas antes (3000 iterações), feita à parte do código do app. */
+function credencialAntiga(senha: string, iteracoes = 3000) {
+  const sal = randomBytes(16);
+  const sha256 = (...partes: Uint8Array[]) =>
+    createHash('sha256').update(Buffer.concat(partes)).digest();
+
+  let resumo = sha256(sal, Buffer.from(senha, 'utf8'));
+  for (let i = 1; i < iteracoes; i++) resumo = sha256(resumo, sal);
+  return {
+    sal: sal.toString('hex'),
+    senhaHash: `sha256$${iteracoes}$${resumo.toString('hex')}`,
+  };
+}
+
+const lerCredencial = async () =>
+  (await db.getFirstAsync<{ senha_hash: string; sal: string }>(
+    'SELECT senha_hash, sal FROM usuarios',
+  ))!;
+
+async function gravarCredencialAntiga(senha: string) {
+  const { senhaHash, sal } = credencialAntiga(senha);
+  await db.runAsync('UPDATE usuarios SET senha_hash = ?, sal = ?', [senhaHash, sal]);
+}
+
+const tentar = (email: string, senha: string) =>
+  servico.entrar({ email, senha }).then(
+    () => null,
+    (erro) => erro,
+  );
 
 describe('cadastro', () => {
   it('cria a conta e já deixa a pessoa logada', async () => {
@@ -133,7 +177,7 @@ describe('login e sessão', () => {
       servico.entrar({ email: 'ana@exemplo.com', senha: 'errada123' }),
     ).rejects.toMatchObject({
       codigo: 'BLOQUEADO',
-      detalhes: { segundosDeEspera: ESPERA_EM_SEGUNDOS },
+      detalhes: { segundosDeEspera: ESPERAS_EM_SEGUNDOS[0] },
     });
     await expect(
       servico.entrar({ email: 'ana@exemplo.com', senha: 'senha-segura' }),
@@ -145,6 +189,52 @@ describe('login e sessão', () => {
     await expect(
       servico.entrar({ email: 'ana@exemplo.com', senha: 'senha-segura' }),
     ).resolves.toBeTruthy();
+  });
+
+  it('fechar o app não zera o bloqueio, e a rodada seguinte espera 1 minuto', async () => {
+    for (let i = 0; i < 5; i++) await tentar('ana@exemplo.com', 'errada123');
+
+    servico = criarServico();
+    expect(await tentar('ana@exemplo.com', 'senha-segura')).toMatchObject({ codigo: 'BLOQUEADO' });
+
+    relogio = new Date(relogio.getTime() + 31_000);
+    for (let i = 0; i < 4; i++) await tentar('ana@exemplo.com', 'errada123');
+    expect(await tentar('ana@exemplo.com', 'errada123')).toMatchObject({
+      codigo: 'BLOQUEADO',
+      detalhes: { segundosDeEspera: 60 },
+    });
+  });
+
+  it('nunca guarda a senha no cofre', async () => {
+    await tentar('ana@exemplo.com', 'errada123');
+
+    expect(cofre.texto).toContain('ana@exemplo.com');
+    expect(cofre.texto).not.toContain('errada123');
+  });
+
+  it('e-mail que não existe faz a mesma conta de hash que uma senha errada', async () => {
+    contasDeHash = 0;
+    await tentar('ana@exemplo.com', 'errada123');
+    const comConta = contasDeHash;
+
+    contasDeHash = 0;
+    await tentar('ninguem@exemplo.com', 'errada123');
+
+    expect(comConta).toBe(ITERACOES_ATUAIS);
+    expect(contasDeHash).toBe(comConta);
+  });
+
+  it('e-mail que não existe é bloqueado igual a um que existe, sem calcular hash', async () => {
+    const bloquear = async (email: string) => {
+      let ultimo;
+      for (let i = 0; i < 5; i++) ultimo = await tentar(email, 'errada123');
+      contasDeHash = 0;
+      const depois = await tentar(email, 'errada123');
+      expect(contasDeHash).toBe(0);
+      return [ultimo, depois].map((e) => [e.codigo, e.message, e.detalhes.segundosDeEspera]);
+    };
+
+    expect(await bloquear('ninguem@exemplo.com')).toEqual(await bloquear('ana@exemplo.com'));
   });
 
   it('sair apaga a sessão e não apaga as receitas', async () => {
@@ -173,6 +263,61 @@ describe('login e sessão', () => {
 
     expect(await servico.sessaoAtual()).toEqual({ tipo: 'visitante' });
     expect(await servico.usuarioAtual()).toBeNull();
+  });
+});
+
+describe('hash antigo', () => {
+  beforeEach(async () => {
+    await servico.cadastrar(CADASTRO);
+    await servico.sair();
+    await gravarCredencialAntiga('senha-segura');
+  });
+
+  it('entra com ele e passa a ter o hash com as iterações atuais', async () => {
+    const antes = await lerCredencial();
+
+    expect(await tentar('ana@exemplo.com', 'senha-segura')).toBeNull();
+
+    const depois = await lerCredencial();
+    expect(depois.senha_hash.startsWith(`sha256$${ITERACOES_ATUAIS}$`)).toBe(true);
+    expect(depois.sal).not.toBe(antes.sal);
+    await servico.sair();
+    expect(await tentar('ana@exemplo.com', 'senha-segura')).toBeNull();
+  });
+
+  it('um hash já atual não é regravado', async () => {
+    await tentar('ana@exemplo.com', 'senha-segura');
+    const atual = await lerCredencial();
+
+    await tentar('ana@exemplo.com', 'senha-segura');
+
+    expect(await lerCredencial()).toEqual(atual);
+  });
+
+  it('senha errada nunca regrava', async () => {
+    const antes = await lerCredencial();
+
+    expect(await tentar('ana@exemplo.com', 'errada123')).toMatchObject({
+      codigo: 'CREDENCIAIS_INVALIDAS',
+    });
+
+    expect(await lerCredencial()).toEqual(antes);
+  });
+
+  it('se a regravação falhar, o login vale e o erro é registrado', async () => {
+    const antes = await lerCredencial();
+    const erroNoConsole = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const falha = new Error('disco cheio');
+    jest.spyOn(db, 'runAsync').mockRejectedValue(falha);
+
+    expect(await tentar('ana@exemplo.com', 'senha-segura')).toBeNull();
+
+    expect(guardada).toMatchObject({ tipo: 'usuario' });
+    expect(await lerCredencial()).toEqual(antes);
+    expect(erroNoConsole).toHaveBeenCalledWith(
+      'Não foi possível atualizar o hash da senha.',
+      falha,
+    );
   });
 });
 
