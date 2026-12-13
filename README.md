@@ -2,7 +2,7 @@
 
 Caderno de receitas offline-first para panificação e culinária caseira: escala de receitas, cálculo reverso pelo que você tem na despensa, guia de trocas e modo "Mão na Massa" com timers.
 
-React Native + TypeScript + Expo (Expo Router), pensado para rodar no Expo Go.
+React Native + TypeScript + Expo (Expo Router), pensado para rodar no Expo Go. Só mobile (Android e iOS).
 
 ## Rodando
 
@@ -44,7 +44,7 @@ Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre 
 
 ## Conta, perfil e lixeira
 
-O Miolo tem uma conta **local**: ela só existe neste aparelho e serve para organizar o caderno por pessoa. Não é um serviço na nuvem, não sincroniza e não tem recuperação de senha por e-mail. A senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho. A sessão fica no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta criada adota as receitas que já existiam. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+O Miolo tem uma conta **local**: ela só existe neste aparelho e serve para organizar o caderno por pessoa. Não é um serviço na nuvem, não sincroniza e não tem recuperação de senha por e-mail. A senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta criada adota as receitas que já existiam. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
 
 ## Guia de trocas
 
@@ -72,6 +72,7 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
+- `src/lib`: utilitários do app, como o registrador de erros (em produção, só o contexto e o nome do erro)
 - `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
 - `docs/PRD.md`: requisitos (v1.3)
@@ -81,7 +82,11 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 
 Branches curtas a partir de `main` (`feat/rf07-calculo-reverso`), PR com CI verde, issue ligada a um requisito do PRD (RF/RN).
 
+## Contribuir, segurança e licença
+
+Sugestões são bem-vindas por issue (ver `CONTRIBUTING.md`); vulnerabilidades, pelo relato privado descrito em `SECURITY.md`. O código é visível, mas com todos os direitos reservados (`LICENSE`); as licenças de terceiros estão em `docs/licencas.md`.
+
 ## Pendências importantes
 
-- Conferir a licença da fonte Super Water antes de empacotar no app.
+- Confirmar a licença do desenho do nome "Miolo" (fonte Super Water, que o app não carrega) antes de um uso comercial. Ver `docs/licencas.md`.
 - Decidir onde a conta de usuário vive (local ou serviço de autenticação). Ver PRD, seção 8.

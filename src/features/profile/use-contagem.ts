@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 
 import { contarDoUsuario, type ContagemDoUsuario } from '@/db/recipes-repository';
 import { useAuth } from '@/features/auth/auth-provider';
+import { registrarAviso } from '@/lib/log';
 
 /** Números do perfil, relidos sempre que a tela ganha foco (a lixeira muda por outra tela). */
 export function useContagem() {
@@ -22,7 +23,7 @@ export function useContagem() {
           setFalhou(false);
         })
         .catch((erro) => {
-          console.warn('Não foi possível contar as receitas.', erro);
+          registrarAviso('Não foi possível contar as receitas.', erro);
           if (!cancelada) setFalhou(true);
         });
       return () => {

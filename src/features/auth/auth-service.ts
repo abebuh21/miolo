@@ -12,10 +12,18 @@ import {
   type UsuarioComSenha,
 } from '@/db/users-repository';
 import { ErroDeDominio } from '@/features/recipes/errors';
+import { registrarErro } from '@/lib/log';
 
 import { ErroDeConta } from './errors';
 import type { LimiteDeTentativas } from './login-attempts';
-import { conferirSenha, criarCredencial, type CriptoDoAparelho } from './password-hash';
+import {
+  conferirSenha,
+  criarCredencial,
+  ITERACOES_ATUAIS,
+  precisaDeNovoHash,
+  type Credencial,
+  type CriptoDoAparelho,
+} from './password-hash';
 import {
   validarCadastro,
   validarLogin,
@@ -77,6 +85,17 @@ export type DependenciasDoAuth = {
 
 const CREDENCIAIS_INVALIDAS = 'E-mail ou senha incorretos.';
 
+/**
+ * Credencial que não é de ninguém. Quando o e-mail não existe, o login confere a senha contra
+ * ela e joga o resultado fora, para responder no mesmo tempo de uma senha errada. O sal e o
+ * resumo foram sorteados uma vez (`crypto.randomBytes` do Node) e não são segredo; o número de
+ * iterações acompanha o atual.
+ */
+const CREDENCIAL_DE_MENTIRA: Credencial = {
+  sal: '9518be5470b8285e3aa3d87f06321de9',
+  senhaHash: `sha256$${ITERACOES_ATUAIS}$a8d6155e35c724857a1791631fad53e6622f4710d580bfa890707d4a72fdadf4`,
+};
+
 function lancarSeHouverErros(erros: ErrosDeCampo<string>): void {
   const mensagens = Object.values(erros) as string[];
   if (mensagens.length > 0) {
@@ -96,8 +115,8 @@ export function criarAuthServiceLocal(dependencias: DependenciasDoAuth): AuthSer
     return usuario;
   }
 
-  function exigirSemEspera(email: string) {
-    const espera = tentativas.segundosDeEspera(email, agora());
+  async function exigirSemEspera(email: string) {
+    const espera = await tentativas.segundosDeEspera(email, agora());
     if (espera > 0) {
       throw new ErroDeConta(
         'BLOQUEADO',
@@ -109,15 +128,25 @@ export function criarAuthServiceLocal(dependencias: DependenciasDoAuth): AuthSer
 
   /** Confere a senha de quem está logado, contando o erro como tentativa. */
   async function exigirSenhaCerta(usuario: UsuarioComSenha, senha: string, campo: string) {
-    exigirSemEspera(usuario.email);
+    await exigirSemEspera(usuario.email);
     if (!(await conferirSenha(senha, usuario, cripto))) {
-      tentativas.registrarFalha(usuario.email, agora());
-      exigirSemEspera(usuario.email);
+      await tentativas.registrarFalha(usuario.email, agora());
+      await exigirSemEspera(usuario.email);
       throw new ErroDeConta('SENHA_INCORRETA', 'A senha não confere. Confira e tente de novo.', {
         campos: { [campo]: 'A senha não confere. Confira e tente de novo.' },
       });
     }
-    tentativas.registrarSucesso(usuario.email);
+    await tentativas.registrarSucesso(usuario.email);
+  }
+
+  /** Troca um hash antigo por um com as iterações atuais. Se falhar, o login continua valendo. */
+  async function reforcarHash(usuario: UsuarioComSenha, senha: string) {
+    if (!precisaDeNovoHash(usuario.senhaHash)) return;
+    try {
+      await gravarSenha(db, usuario.id, await criarCredencial(senha, cripto));
+    } catch (erro) {
+      registrarErro('Não foi possível atualizar o hash da senha.', erro);
+    }
   }
 
   return {
@@ -144,17 +173,19 @@ export function criarAuthServiceLocal(dependencias: DependenciasDoAuth): AuthSer
 
     async entrar({ email, senha }) {
       lancarSeHouverErros(validarLogin({ email, senha }));
-      exigirSemEspera(email);
+      await exigirSemEspera(email);
 
       const usuario = await obterUsuarioPorEmail(db, email);
-      const confere = usuario ? await conferirSenha(senha, usuario, cripto) : false;
+      // E-mail que não existe faz a mesma conta (e conta a falha) que um que existe.
+      const confere = await conferirSenha(senha, usuario ?? CREDENCIAL_DE_MENTIRA, cripto);
       if (!usuario || !confere) {
-        tentativas.registrarFalha(email, agora());
-        exigirSemEspera(email);
+        await tentativas.registrarFalha(email, agora());
+        await exigirSemEspera(email);
         throw new ErroDeConta('CREDENCIAIS_INVALIDAS', CREDENCIAIS_INVALIDAS);
       }
 
-      tentativas.registrarSucesso(email);
+      await tentativas.registrarSucesso(email);
+      await reforcarHash(usuario, senha);
       await sessao.gravar({ tipo: 'usuario', usuarioId: usuario.id });
       return semSenha(usuario);
     },

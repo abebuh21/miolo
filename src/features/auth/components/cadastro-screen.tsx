@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View, TextInput } from 'react-native';
 
 import { Botao } from '@/components/form/botao';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
+import { registrarAviso } from '@/lib/log';
 import { colors, spacing, typography } from '@/theme';
 
 import { useAuth } from '../auth-provider';
@@ -53,7 +54,7 @@ export function CadastroScreen() {
       if (erro instanceof ErroDeConta && erro.detalhes.campos) {
         setErros(erro.detalhes.campos);
       } else {
-        console.warn('Não foi possível criar a conta.', erro);
+        registrarAviso('Não foi possível criar a conta.', erro);
         setErroGeral('Não deu para criar a conta agora. Tente de novo em instantes.');
       }
       setCarregando(false);

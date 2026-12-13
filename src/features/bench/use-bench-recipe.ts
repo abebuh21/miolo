@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { obterReceita } from '@/db/recipes-repository';
 import { useAuth } from '@/features/auth/auth-provider';
 import type { Receita } from '@/features/recipes/types';
+import { registrarAviso } from '@/lib/log';
 
 export type LeituraDaBancada =
   | { estado: 'carregando' | 'inexistente' | 'lixeira' | 'falha' }
@@ -34,7 +35,7 @@ export function useBenchRecipe(id: number) {
           else guardar({ estado: 'pronta', receita });
         })
         .catch((erro) => {
-          console.warn('Não foi possível ler a receita.', erro);
+          registrarAviso('Não foi possível ler a receita.', erro);
           guardar({ estado: 'falha' });
         });
 

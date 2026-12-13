@@ -6,6 +6,8 @@ import { Caprasimo_400Regular } from '@expo-google-fonts/caprasimo/400Regular';
 import { useFonts } from 'expo-font';
 import { useCallback, useEffect, useState } from 'react';
 
+import { registrarAviso } from '@/lib/log';
+
 /**
  * Junta o que o app precisa para sair da splash: fontes, banco e sessão (a splash só some
  * depois de saber se há alguém logado, para abrir direto na tela certa).
@@ -33,7 +35,7 @@ export function useAppReady() {
 
   useEffect(() => {
     if (erroDeFonte) {
-      console.warn('Não foi possível carregar as fontes do Miolo.', erroDeFonte);
+      registrarAviso('Não foi possível carregar as fontes do Miolo.', erroDeFonte);
     }
   }, [erroDeFonte]);
 

@@ -12,7 +12,6 @@ export const fontFamily = {
 } as const;
 
 export const typography = {
-  wordmark: { fontFamily: fonts.wordmark, fontSize: 40, lineHeight: 48 },
   tagline: { fontFamily: fontFamily.bodyBold, fontSize: 12, lineHeight: 18 },
   avatarInitial: { fontFamily: fontFamily.title, fontSize: 20 },
   title: { fontFamily: fontFamily.title, fontSize: 24, lineHeight: 32 },

@@ -27,6 +27,4 @@ export const fonts = {
   title: 'Caprasimo_400Regular',
   body: 'Baloo2_500Medium',
   bodyBold: 'Baloo2_800ExtraBold',
-  // Super Water: só no nome "Miolo". Licença de uso em apps ainda a confirmar (PRD seção 5).
-  wordmark: 'SuperWater',
 } as const;

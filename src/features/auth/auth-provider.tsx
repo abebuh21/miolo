@@ -10,7 +10,9 @@ import {
 } from 'react';
 
 import type { Usuario } from '@/db/users-repository';
+import { registrarAviso } from '@/lib/log';
 
+import { armazenamentoDeTentativas } from './attempts-store';
 import { criarAuthServiceLocal, type AuthService, type SessaoDoApp } from './auth-service';
 import { criptoDoAparelho } from './device-crypto';
 import { LimiteDeTentativas } from './login-attempts';
@@ -41,7 +43,7 @@ const Contexto = createContext<AuthContexto | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
-  const [tentativas] = useState(() => new LimiteDeTentativas());
+  const [tentativas] = useState(() => new LimiteDeTentativas(armazenamentoDeTentativas));
   const servico = useMemo(
     () =>
       criarAuthServiceLocal({
@@ -64,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     servico
       .sessaoAtual()
       .catch((erro) => {
-        console.warn('Não foi possível ler a sessão.', erro);
+        registrarAviso('Não foi possível ler a sessão.', erro);
         return null;
       })
       .then((sessao) => {

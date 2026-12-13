@@ -15,6 +15,7 @@ import { MensagemDeErro } from '@/features/auth/components/mensagem-de-erro';
 import { ErroDeConta } from '@/features/auth/errors';
 import { guardarFotoDePerfil } from '@/features/auth/profile-photo';
 import { validarPerfil, type CamposDoPerfil, type ErrosDeCampo } from '@/features/auth/validation';
+import { registrarAviso } from '@/lib/log';
 import { colors, spacing, typography } from '@/theme';
 
 import { escolherFoto } from '../pick-photo';
@@ -43,7 +44,7 @@ export function EditProfileScreen() {
       if (resultado.tipo === 'escolhida') setFoto({ uri: resultado.uri, nova: true });
       else if (resultado.tipo === 'sem-permissao') setSemPermissao(origem);
     } catch (erro) {
-      console.warn('Não foi possível escolher a foto.', erro);
+      registrarAviso('Não foi possível escolher a foto.', erro);
       setErroGeral('Não deu para abrir as fotos agora. Tente de novo em instantes.');
     }
   };
@@ -65,7 +66,7 @@ export function EditProfileScreen() {
       if (erro instanceof ErroDeConta && erro.detalhes.campos) {
         setErros(erro.detalhes.campos);
       } else {
-        console.warn('Não foi possível salvar o perfil.', erro);
+        registrarAviso('Não foi possível salvar o perfil.', erro);
         setErroGeral('Não deu para salvar o perfil agora. Tente de novo em instantes.');
       }
       setSalvando(false);

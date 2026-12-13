@@ -148,7 +148,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 * **Animações e UI:** react-native-reanimated, @expo-google-fonts/caprasimo e @expo-google-fonts/baloo-2, react-native-svg (ícones ilustrados e logo), lucide-react-native (ícones de interface)  
 * **Foto de perfil (v1.2):** expo-image-picker volta ao MVP somente para o avatar. Não há foto de capa de receita nem de perfil de capa.  
 * **Sessão e conta:** expo-secure-store para guardar a sessão. O local onde a conta e a senha são armazenadas depende da decisão registrada na seção 8.  
-* **Atenção, fonte do nome do app:** a Super Water não está no Google Fonts. Ela deve ser empacotada como arquivo local via expo-font, **após conferir a licença de uso em apps**. O nome "Miolo" só aparece no logo e no cabeçalho, então pode ser exportado como imagem/SVG caso a licença não permita embutir a fonte.
+* **Fonte do nome do app:** a Super Water não está no Google Fonts e **não é carregada pelo app**. O nome "Miolo" só aparece no logo e no cabeçalho e vem exportado como SVG (ver [licenças](licencas.md#super-water)).
 
 # **6\. Fluxo de Telas (Arquitetura de Navegação)**
 
@@ -210,7 +210,7 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 
 # **8\. Pendências e Pontos de Atenção**
 
-* Conferir a licença da fonte Super Water para uso embarcado em aplicativo (seção 5).  
+* **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
 * **Decisão pendente, conta de usuário:** o app é offline-first e a sincronização em nuvem está fora do escopo. Definir se a conta é apenas local (perfil no aparelho, sem recuperação de senha de verdade) ou se exigirá um serviço de autenticação. A tela "Esqueci minha senha" e a recuperação de conta dependem dessa escolha.  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
