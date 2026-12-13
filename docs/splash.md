@@ -47,13 +47,13 @@ Depois disso, a tela fica parada até o fim do tempo mínimo e sai com um fade. 
 
 ## Quando algo falha
 
-- **Fonte falhou:** `erro` fica verdadeiro, o aviso vai para o `console.warn` e o app abre com a fonte do sistema. O lema só aparece depois que a fonte resolve.
+- **Fonte falhou:** `erro` fica verdadeiro, o aviso vai para o registrador (`registrarAviso`, em `src/lib/log.ts`) e o app abre com a fonte do sistema. O lema só aparece depois que a fonte resolve.
 - **Banco lento:** a splash sai em 4 s e a tela de carregamento do banco aparece por baixo até ele ficar pronto.
 - **Banco falhou:** o erro sobe para a tela de erro do Expo Router, que já substitui o layout, e a splash some junto.
 
 ## O nome "Miolo"
 
-O nome vem de um desenho em curvas, uma letra por caminho (`art/nome-miolo.tsx`, a partir de `assets/brand/splash/nome.svg`). O app não carrega a fonte Super Water, cuja licença ainda está pendente.
+O nome vem de um desenho em curvas, uma letra por caminho (`art/nome-miolo.tsx`, a partir de `assets/brand/splash/nome.svg`). O app não carrega a fonte Super Water; a situação da licença está em `docs/licencas.md`.
 
 ## Como testar
 
