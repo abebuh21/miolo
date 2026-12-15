@@ -1,3 +1,4 @@
+import { LIMITE_INGREDIENTES, LIMITE_PASSOS } from './limites';
 import {
   UNIDADES_INGREDIENTE,
   type Categoria,
@@ -172,10 +173,12 @@ export function deReceita(receita: Receita): FormReceita {
 }
 
 export function adicionarIngrediente(form: FormReceita): FormReceita {
+  if (form.ingredientes.length >= LIMITE_INGREDIENTES) return form;
   return { ...form, ingredientes: [...form.ingredientes, ingredienteVazio()] };
 }
 
 export function adicionarPasso(form: FormReceita): FormReceita {
+  if (form.passos.length >= LIMITE_PASSOS) return form;
   return { ...form, passos: [...form.passos, passoVazio()] };
 }
 

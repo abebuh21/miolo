@@ -11,6 +11,8 @@ import Animated, {
 import { spacing } from '@/theme';
 
 import { indiceDeDestino, type PassoForm } from '../../form-state';
+import { LIMITE_PASSOS } from '../../limites';
+import { ListError } from './field';
 import { AddButton, SectionHeading } from './list-parts';
 import { StepCard } from './step-card';
 
@@ -126,6 +128,7 @@ export function StepsSection({
   return (
     <View style={styles.section}>
       <SectionHeading titulo="Passo a passo" legenda="Mínimo de 1 passo" />
+      <ListError campo="passos" />
       {passos.map((passo, i) => (
         <DraggableStep
           key={passo.chave}
@@ -149,7 +152,11 @@ export function StepsSection({
           }}
         />
       ))}
-      <AddButton rotulo="Adicionar passo" onPress={onAdicionar} />
+      <AddButton
+        rotulo="Adicionar passo"
+        motivo={passos.length >= LIMITE_PASSOS ? `Máximo de ${LIMITE_PASSOS} passos` : undefined}
+        onPress={onAdicionar}
+      />
     </View>
   );
 }
