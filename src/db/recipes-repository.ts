@@ -16,6 +16,10 @@ import type {
 } from '@/features/recipes/types';
 import { validarReceita } from '@/features/recipes/validation';
 
+import { marcarSalvasAtualizadas } from './data-das-salvas';
+import { avisarEdicaoLocal } from './edicoes-locais';
+import { emTransacao, naFila } from './fila';
+
 type LinhaReceita = {
   id: number;
   titulo: string;
@@ -160,7 +164,7 @@ function exigirForaDaLixeira(linha: LinhaReceita): void {
   }
 }
 
-async function inserirItens(
+export async function inserirItens(
   db: SQLiteDatabase,
   receitaId: number,
   entrada: NovaReceita,
@@ -323,16 +327,16 @@ export async function criarReceita(
   entrada: NovaReceita,
   agora: Date = new Date(),
 ): Promise<Receita> {
-  let id = 0;
-  await db.withTransactionAsync(async () => {
-    id = await inserirReceita(db, entrada, {
+  const id = await emTransacao(db, () =>
+    inserirReceita(db, entrada, {
       origem: 'usuario',
       icone: entrada.categoria,
       salvaEm: agora.toISOString(),
       agora,
       usuarioId,
-    });
-  });
+    }),
+  );
+  avisarEdicaoLocal();
   return (await obterReceita(db, usuarioId, id))!;
 }
 
@@ -402,7 +406,7 @@ export async function atualizarReceita(
   entrada: AtualizacaoReceita,
   agora: Date = new Date(),
 ): Promise<Receita> {
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
     exigirValida(entrada);
 
@@ -428,22 +432,31 @@ export async function atualizarReceita(
     await db.runAsync('DELETE FROM steps WHERE receita_id = ?', [id]);
     await inserirItens(db, id, entrada);
   });
+  avisarEdicaoLocal();
   return (await obterReceita(db, usuarioId, id))!;
 }
 
-/** RF05. Salvar de novo mantém a data original. Não altera o conteúdo da receita. */
+/**
+ * RF05. Salvar de novo mantém a data original. Não altera o conteúdo da receita.
+ * `salvaEm` é a posição na lista (o "Desfazer" passa a data antiga); `agora`, quando a lista mudou.
+ */
 export async function salvarNativaEmMinhas(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  salvaEm: Date = new Date(),
   agora: Date = new Date(),
 ): Promise<void> {
-  await buscarNativa(db, usuarioId, id);
-  await db.runAsync(
-    `INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em) VALUES (?, ?, ?)
-     ON CONFLICT (usuario_id, receita_id) DO NOTHING`,
-    [usuarioId, id, agora.toISOString()],
-  );
+  await emTransacao(db, async () => {
+    await buscarNativa(db, usuarioId, id);
+    const { changes } = await db.runAsync(
+      `INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em) VALUES (?, ?, ?)
+       ON CONFLICT (usuario_id, receita_id) DO NOTHING`,
+      [usuarioId, id, salvaEm.toISOString()],
+    );
+    if (changes > 0) await marcarSalvasAtualizadas(db, usuarioId, agora);
+  });
+  avisarEdicaoLocal();
 }
 
 /** RN05: remover uma nativa de Minhas Receitas não a tira do catálogo. */
@@ -451,32 +464,52 @@ export async function removerDeMinhas(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  agora: Date = new Date(),
 ): Promise<void> {
-  await buscarNativa(db, usuarioId, id);
-  await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ? AND receita_id = ?', [
-    usuarioId,
-    id,
-  ]);
+  await emTransacao(db, async () => {
+    await buscarNativa(db, usuarioId, id);
+    const { changes } = await db.runAsync(
+      'DELETE FROM receitas_salvas WHERE usuario_id = ? AND receita_id = ?',
+      [usuarioId, id],
+    );
+    if (changes > 0) await marcarSalvasAtualizadas(db, usuarioId, agora);
+  });
+  avisarEdicaoLocal();
 }
 
+/** `atualizada_em` muda junto, para a sincronização perceber. O prazo conta por `excluida_em`. */
 export async function moverParaLixeira(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
   agora: Date,
 ): Promise<void> {
-  // Rejeitar quem já está na lixeira impede que o prazo de 30 dias recomece.
-  exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
-  await db.runAsync('UPDATE recipes SET excluida_em = ? WHERE id = ?', [agora.toISOString(), id]);
+  await naFila(db, async () => {
+    // Rejeitar quem já está na lixeira impede que o prazo de 30 dias recomece.
+    exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
+    await db.runAsync('UPDATE recipes SET excluida_em = ?, atualizada_em = ? WHERE id = ?', [
+      agora.toISOString(),
+      agora.toISOString(),
+      id,
+    ]);
+  });
+  avisarEdicaoLocal();
 }
 
 export async function restaurarDaLixeira(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  agora: Date = new Date(),
 ): Promise<void> {
-  exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
-  await db.runAsync('UPDATE recipes SET excluida_em = NULL WHERE id = ?', [id]);
+  await naFila(db, async () => {
+    exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
+    await db.runAsync('UPDATE recipes SET excluida_em = NULL, atualizada_em = ? WHERE id = ?', [
+      agora.toISOString(),
+      id,
+    ]);
+  });
+  avisarEdicaoLocal();
 }
 
 export async function listarLixeira(
@@ -521,10 +554,11 @@ export async function excluirDefinitivamente(
   id: number,
   agora: Date = new Date(),
 ): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
     await apagarDeVez(db, 'id = ?', [id], agora);
   });
+  avisarEdicaoLocal();
 }
 
 export async function esvaziarLixeira(
@@ -532,22 +566,17 @@ export async function esvaziarLixeira(
   usuarioId: number,
   agora: Date = new Date(),
 ): Promise<number> {
-  let apagadas = 0;
-  await db.withTransactionAsync(async () => {
-    apagadas = await apagarDeVez(
-      db,
-      'excluida_em IS NOT NULL AND usuario_id = ?',
-      [usuarioId],
-      agora,
-    );
-  });
+  const apagadas = await emTransacao(db, () =>
+    apagarDeVez(db, 'excluida_em IS NOT NULL AND usuario_id = ?', [usuarioId], agora),
+  );
+  if (apagadas > 0) avisarEdicaoLocal();
   return apagadas;
 }
 
 /** RF18: apaga, de todas as contas, o que passou do prazo; devolve quantas receitas saíram. */
 export async function limparLixeiraExpirada(db: SQLiteDatabase, agora: Date): Promise<number> {
   let apagadas = 0;
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     const naLixeira = await db.getAllAsync<{ id: number; excluida_em: string }>(
       "SELECT id, excluida_em FROM recipes WHERE excluida_em IS NOT NULL AND origem = 'usuario'",
     );
@@ -557,5 +586,6 @@ export async function limparLixeiraExpirada(db: SQLiteDatabase, agora: Date): Pr
       }
     }
   });
+  if (apagadas > 0) avisarEdicaoLocal();
   return apagadas;
 }

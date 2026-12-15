@@ -23,11 +23,12 @@ describe('migração das contas (V3)', () => {
       'sal',
       'foto_uri',
       'criado_em',
+      'firebase_uid',
     ]);
     expect(await colunas(db, 'recipes')).toEqual(
       expect.arrayContaining(['usuario_id', 'excluida_em']),
     );
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 4 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 6 });
   });
 
   it('cria os índices de e-mail e de (usuario_id, excluida_em)', async () => {

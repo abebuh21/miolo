@@ -30,6 +30,7 @@ erDiagram
     TEXT criada_em
     TEXT atualizada_em
     TEXT uuid UK "só do usuário; nulo nas nativas"
+    TEXT enviada_em "atualizada_em já confirmada na nuvem"
   }
   ingredients {
     INTEGER id PK
@@ -76,7 +77,21 @@ erDiagram
 
 Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em`, `(usuario_id, excluida_em)` e `slug` e `uuid` (únicos; vários nulos são permitidos); `exclusoes_pendentes` por `usuario_id`; `usuarios` por `email` (único); `ingredients` e `steps` por `receita_id, posicao`.
 
-`meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`. A sincronização (etapa 3 de [`nuvem.md`](nuvem.md)) vai usar também `sync.ultima.<usuario_id>`, com a marca da última sincronização de cada conta.
+`meta` guarda informações do próprio banco: `catalogo_versao`, `nuvem.adocao.<usuario_id>` (resposta sobre as receitas sem conta) e, para a [sincronização](nuvem.md#sincronização):
+
+| Chave | Valor |
+| :-- | :-- |
+| `salvas.atualizada.<usuario_id>` | quando a lista de salvas mudou |
+| `salvas.enviada.<usuario_id>` | a data acima, já confirmada na nuvem |
+| `sync.cursor.<usuario_id>` | maior `servidorAtualizadoEm` recebido (segundos e nanossegundos com zeros à esquerda) |
+| `sync.ultima.<usuario_id>` | quando o último ciclo completo terminou |
+| `sync.salvas.desconhecidas.<usuario_id>` | lista JSON de slugs da nuvem que este app não conhece |
+
+Excluir a conta apaga as chaves dela.
+
+### `enviada_em` (V6)
+
+O `atualizada_em` da última vez que a receita foi confirmada igual à da nuvem. Uma receita do usuário está **suja** (precisa subir) quando `atualizada_em` é diferente de `COALESCE(enviada_em, '')`. A migração deixa o campo vazio: tudo o que já existia sobe na primeira sincronização.
 
 ### `uuid` e exclusões pendentes (V4)
 
@@ -93,6 +108,9 @@ erDiagram
 | `src/db/init.ts` | O que roda na abertura: migrações, exemplo de desenvolvimento, catálogo e limpeza da lixeira |
 | `src/db/recipes-repository.ts` | Leitura e escrita de receitas (recebe o banco e o `usuarioId` como parâmetros) |
 | `src/db/users-repository.ts` | Contas: criar (a primeira adota as receitas sem dono), perfil, senha e excluir com tudo o que é dela |
+| `src/db/sync-repository.ts`, `sync-meta.ts` | O que a sincronização lê e grava |
+| `src/db/fila.ts` | Uma escrita por vez no banco |
+| `src/db/edicoes-locais.ts` | Aviso de que a pessoa mudou algo que sobe |
 | `src/db/testing/banco-em-memoria.ts` | SQLite real em memória para os testes |
 | `src/db/seed-catalogo.ts` | Grava o catálogo nativo quando a versão dele muda |
 | `src/db/seed-dev.ts` | Uma receita de usuário de exemplo, só em desenvolvimento e com o banco vazio |
@@ -109,10 +127,10 @@ erDiagram
 | `contarMinhasReceitas` | Mesmo critério da aba Minhas |
 | `contarDoUsuario` | Criadas, salvas do catálogo e na lixeira (perfil) |
 | `atualizarReceita` | Só do usuário (RN04) e fora da lixeira; valida; substitui ingredientes e passos |
-| `salvarNativaEmMinhas` | Só nativas (RF05); salvar de novo mantém a data |
-| `removerDeMinhas` | Só nativas; a receita continua no catálogo (RN05) |
-| `moverParaLixeira` | Só do usuário (RN04); não reinicia o prazo de quem já está lá |
-| `restaurarDaLixeira` | Só do usuário e que esteja na lixeira; volta para Minhas Receitas |
+| `salvarNativaEmMinhas` | Só nativas (RF05); salvar de novo mantém a data. Anota quando a lista mudou |
+| `removerDeMinhas` | Só nativas; a receita continua no catálogo (RN05). Anota quando a lista mudou |
+| `moverParaLixeira` | Só do usuário (RN04); não reinicia o prazo de quem já está lá. Grava `atualizada_em` |
+| `restaurarDaLixeira` | Só do usuário e que esteja na lixeira; volta para Minhas Receitas. Grava `atualizada_em` |
 | `listarLixeira` | Excluídas mais recentes primeiro |
 | `excluirDefinitivamente` | Só do que já está na lixeira (exclusão em duas etapas, RN05); anota em `exclusoes_pendentes` |
 | `esvaziarLixeira` | Apaga toda a lixeira, anota em `exclusoes_pendentes` e devolve a quantidade |
@@ -130,7 +148,7 @@ A busca por título ignora maiúsculas e acentos. A normalização é feita em J
 
 ### Transações
 
-Usamos `withTransactionAsync`. A alternativa `withExclusiveTransactionAsync` abre outra conexão (sem `PRAGMA foreign_keys`) e não funciona na web. Evite disparar várias escritas em paralelo: aguarde cada uma.
+Usamos `withTransactionAsync`. A alternativa `withExclusiveTransactionAsync` abre outra conexão (sem `PRAGMA foreign_keys`) e não funciona na web. Como a conexão é uma só, uma gravação feita durante a transação de outro entra nela, e duas transações juntas dão erro. Por isso toda escrita depois da abertura passa por `naFila` ou `emTransacao` (`fila.ts`). Quem está dentro da fila não pode chamar outra função que também entre nela: trava.
 
 ## Catálogo nativo
 

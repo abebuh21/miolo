@@ -30,6 +30,10 @@ service cloud.firestore {
         && textoAte(dados.atualizadoEm, 40);
     }
 
+    function uuidValido(id) {
+      return id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    }
+
     // Uma receita criada pela pessoa. Todas as chaves são obrigatórias; as que podem não ter
     // valor vão como `null`. Os tipos e opções repetem os CHECK do banco local.
     function chavesDaReceita() {
@@ -43,9 +47,9 @@ service cloud.firestore {
     function receitaValida(dados, id) {
       return dados.keys().hasOnly(chavesDaReceita())
         && dados.keys().hasAll(chavesDaReceita())
-        && id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        && uuidValido(id)
         && dados.uuid == id
-        && textoAte(dados.titulo, 120) && dados.titulo.size() > 0
+        && textoAte(dados.titulo, 60) && dados.titulo.size() > 0
         && dados.categoria in ['paes', 'tortas', 'bolos', 'doces', 'outros']
         && textoAte(dados.icone, 80)
         && (dados.nivel == null || dados.nivel in ['facil', 'medio', 'dificil'])
@@ -62,13 +66,38 @@ service cloud.firestore {
         && dados.servidorAtualizadoEm == request.time;
     }
 
+    // O que sobra de uma receita apagada de vez, para os outros aparelhos ficarem sabendo.
+    function chavesDaMarca() {
+      return ['uuid', 'apagada', 'apagadaEm', 'servidorAtualizadoEm'];
+    }
+
+    function marcaValida(dados, id) {
+      return dados.keys().hasOnly(chavesDaMarca())
+        && dados.keys().hasAll(chavesDaMarca())
+        && uuidValido(id)
+        && dados.uuid == id
+        && dados.apagada == true
+        && textoAte(dados.apagadaEm, 40)
+        && dados.servidorAtualizadoEm == request.time;
+    }
+
+    // A chave `apagada` diz qual dos dois documentos está sendo gravado.
+    function documentoDaReceitaValido(dados, id) {
+      return ('apagada' in dados && marcaValida(dados, id))
+        || (!('apagada' in dados) && receitaValida(dados, id));
+    }
+
     match /usuarios/{uid} {
       allow read, delete: if ehDono(uid);
       allow create, update: if ehDono(uid) && pessoaValida(request.resource.data);
 
       match /receitas/{uuid} {
         allow read, delete: if ehDono(uid);
-        allow create, update: if ehDono(uid) && receitaValida(request.resource.data, uuid);
+        allow create: if ehDono(uid) && documentoDaReceitaValido(request.resource.data, uuid);
+        // Uma marca nunca volta a ser receita: um aparelho desatualizado não a ressuscita.
+        allow update: if ehDono(uid)
+          && documentoDaReceitaValido(request.resource.data, uuid)
+          && (!resource.data.get('apagada', false) || 'apagada' in request.resource.data);
       }
     }
   }

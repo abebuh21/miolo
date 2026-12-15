@@ -13,7 +13,8 @@ import type { Usuario } from '@/db/users-repository';
 import { registrarAviso } from '@/lib/log';
 
 import { armazenamentoDeTentativas } from './attempts-store';
-import { criarAuthServiceLocal, type AuthService, type SessaoDoApp } from './auth-service';
+import type { AuthService, SessaoDoApp } from './auth-service';
+import { criarAuthService } from './criar-auth-service';
 import { criptoDoAparelho } from './device-crypto';
 import { LimiteDeTentativas } from './login-attempts';
 import { removerArquivo } from './profile-photo';
@@ -30,6 +31,8 @@ type AuthContexto = {
   /** Dono das receitas na tela: o usuário logado, ou o visitante. */
   usuarioId: number;
   servico: AuthService;
+  /** A conta é do Firebase: exige internet para entrar, cadastrar e mexer na senha. */
+  naNuvem: boolean;
   cadastrar: AuthService['cadastrar'];
   entrar: AuthService['entrar'];
   continuarSemConta: () => Promise<void>;
@@ -46,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [tentativas] = useState(() => new LimiteDeTentativas(armazenamentoDeTentativas));
   const servico = useMemo(
     () =>
-      criarAuthServiceLocal({
+      criarAuthService({
         db,
         sessao: armazenamentoDeSessao,
         cripto: criptoDoAparelho,
@@ -90,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       usuario,
       usuarioId: usuario?.id ?? USUARIO_VISITANTE,
       servico,
+      naNuvem: servico.recuperarSenha !== undefined,
       cadastrar: async (entrada) => {
         const novo = await servico.cadastrar(entrada);
         comUsuario(novo);

@@ -42,7 +42,9 @@ import {
   validarFormulario,
   type FormReceita,
 } from '../../form-state';
+import { LIMITE_INGREDIENTES } from '../../limites';
 import type { Receita } from '../../types';
+import { ListError } from './field';
 import { FormContext, type Alvo, type Bloco } from './form-context';
 import { FormFooter } from './form-footer';
 import { ETAPAS, ScreenHeader, StepSelector, type Etapa } from './form-header';
@@ -311,6 +313,7 @@ export function RecipeForm(props: RecipeFormProps) {
                   secoes.current.ingredientes = e.nativeEvent.layout.y;
                 }}>
                 <SectionHeading titulo="Ingredientes" legenda="Mínimo de 1 ingrediente" />
+                <ListError campo="ingredientes" />
                 {form.ingredientes.map((ingrediente, i) => (
                   <IngredientCard
                     key={ingrediente.chave}
@@ -325,6 +328,11 @@ export function RecipeForm(props: RecipeFormProps) {
                 ))}
                 <AddButton
                   rotulo="Adicionar ingrediente"
+                  motivo={
+                    form.ingredientes.length >= LIMITE_INGREDIENTES
+                      ? `Máximo de ${LIMITE_INGREDIENTES} ingredientes`
+                      : undefined
+                  }
                   onPress={() => setForm(adicionarIngrediente)}
                 />
               </View>

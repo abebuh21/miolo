@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import { campoDoIngrediente, type IngredienteForm } from '../../form-state';
+import { LIMITE_NOME_INGREDIENTE, LIMITE_SUBSTITUTO, maximoDoCampo } from '../../limites';
 import { RowErrors, TextField } from './field';
 import { ItemNumber, RemoveButton } from './list-parts';
 import { UnitSelect } from './unit-select';
@@ -44,6 +45,7 @@ export function IngredientCard({
         rotulo="Nome (obrigatório)"
         descricao={`Nome ${doIngrediente}, obrigatório`}
         placeholder="Ex.: Farinha de trigo"
+        maxLength={maximoDoCampo(LIMITE_NOME_INGREDIENTE, ingrediente.nome)}
         value={ingrediente.nome}
         onChangeText={(nome) => onMudar({ nome })}
       />
@@ -91,6 +93,7 @@ export function IngredientCard({
         opcional
         descricao={`Substituto testado ${doIngrediente}`}
         placeholder="Ex.: 1 col. de linhaça + 3 de água"
+        maxLength={maximoDoCampo(LIMITE_SUBSTITUTO, ingrediente.substituto)}
         value={ingrediente.substituto}
         onChangeText={(substituto) => onMudar({ substituto })}
       />

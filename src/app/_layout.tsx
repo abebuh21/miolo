@@ -10,9 +10,11 @@ import { DatabaseLoading } from '@/components/database-loading';
 import { ToastProvider } from '@/components/toast';
 import { NOME_DO_BANCO, prepararBanco } from '@/db/init';
 import { AuthProvider, SinalDaSessao, useAuth } from '@/features/auth/auth-provider';
+import { PerguntaDeAdocao } from '@/features/auth/components/pergunta-de-adocao';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { SinalDoBanco } from '@/features/splash/banco-pronto';
 import { useAppReady } from '@/features/splash/use-app-ready';
+import { SincronizacaoProvider } from '@/features/sync/sincronizacao-provider';
 import { colors, navigationTheme, typography } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,7 +29,7 @@ export const unstable_settings = {
 };
 
 function Rotas() {
-  const { carregando, sessao, usuario } = useAuth();
+  const { carregando, sessao, usuario, naNuvem } = useAuth();
   // A splash cobre este instante; sem a sessão não dá para saber para onde ir.
   if (carregando) return null;
 
@@ -48,6 +50,12 @@ function Rotas() {
           name="(auth)/cadastro"
           options={{ headerShown: false, title: 'Criar conta' }}
         />
+        <Stack.Protected guard={naNuvem}>
+          <Stack.Screen
+            name="(auth)/recuperar-senha"
+            options={{ headerShown: false, title: 'Recuperar senha' }}
+          />
+        </Stack.Protected>
       </Stack.Protected>
       <Stack.Protected guard={temSessao}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
@@ -114,7 +122,10 @@ export default function RootLayout() {
                 <SinalDoBanco onPronto={marcarBancoPronto} />
                 <AuthProvider>
                   <SinalDaSessao onPronta={marcarSessaoPronta} />
-                  <Rotas />
+                  <SincronizacaoProvider>
+                    <Rotas />
+                    <PerguntaDeAdocao />
+                  </SincronizacaoProvider>
                 </AuthProvider>
               </ToastProvider>
             </SQLiteProvider>

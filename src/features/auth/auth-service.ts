@@ -53,8 +53,8 @@ export type EntradaDeCadastro = {
 };
 
 /**
- * A conta é local: vive só neste aparelho. Esta interface existe para que uma conta em
- * servidor possa entrar no lugar da local sem mexer nas telas.
+ * A conta pode ser local (só neste aparelho) ou na nuvem (`auth-service-nuvem.ts`). As telas
+ * falam só com esta interface; os métodos opcionais existem apenas na nuvem.
  */
 export interface AuthService {
   cadastrar(entrada: EntradaDeCadastro): Promise<Usuario>;
@@ -71,6 +71,10 @@ export interface AuthService {
     novaSenha: string;
     confirmacao: string;
   }): Promise<void>;
+  /** Envia o link de nova senha. Termina igual com o e-mail cadastrado ou não. */
+  recuperarSenha?(email: string): Promise<void>;
+  reenviarVerificacaoDeEmail?(): Promise<void>;
+  emailVerificado?(): Promise<boolean>;
 }
 
 export type DependenciasDoAuth = {
@@ -96,10 +100,25 @@ const CREDENCIAL_DE_MENTIRA: Credencial = {
   senhaHash: `sha256$${ITERACOES_ATUAIS}$a8d6155e35c724857a1791631fad53e6622f4710d580bfa890707d4a72fdadf4`,
 };
 
-function lancarSeHouverErros(erros: ErrosDeCampo<string>): void {
+export function lancarSeHouverErros(erros: ErrosDeCampo<string>): void {
   const mensagens = Object.values(erros) as string[];
   if (mensagens.length > 0) {
     throw new ErroDeConta('VALIDACAO', mensagens[0], { campos: erros as Record<string, string> });
+  }
+}
+
+export async function exigirLiberado(
+  tentativas: LimiteDeTentativas,
+  email: string,
+  agora: Date,
+): Promise<void> {
+  const espera = await tentativas.segundosDeEspera(email, agora);
+  if (espera > 0) {
+    throw new ErroDeConta(
+      'BLOQUEADO',
+      `Muitas tentativas seguidas. Espere ${espera} segundos e tente de novo.`,
+      { segundosDeEspera: espera },
+    );
   }
 }
 
@@ -115,16 +134,7 @@ export function criarAuthServiceLocal(dependencias: DependenciasDoAuth): AuthSer
     return usuario;
   }
 
-  async function exigirSemEspera(email: string) {
-    const espera = await tentativas.segundosDeEspera(email, agora());
-    if (espera > 0) {
-      throw new ErroDeConta(
-        'BLOQUEADO',
-        `Muitas tentativas seguidas. Espere ${espera} segundos e tente de novo.`,
-        { segundosDeEspera: espera },
-      );
-    }
-  }
+  const exigirSemEspera = (email: string) => exigirLiberado(tentativas, email, agora());
 
   /** Confere a senha de quem está logado, contando o erro como tentativa. */
   async function exigirSenhaCerta(usuario: UsuarioComSenha, senha: string, campo: string) {
@@ -204,8 +214,8 @@ export function criarAuthServiceLocal(dependencias: DependenciasDoAuth): AuthSer
       if (guardada?.tipo === 'visitante') return { tipo: 'visitante' };
       if (guardada?.tipo === 'usuario') {
         const usuario = await obterUsuarioPorId(db, guardada.usuarioId);
-        if (usuario) return { tipo: 'usuario', usuario: semSenha(usuario) };
-        // Conta que não existe mais: a sessão guardada não vale nada.
+        if (usuario && !usuario.firebaseUid) return { tipo: 'usuario', usuario: semSenha(usuario) };
+        // Conta que não existe mais, ou que é da nuvem: a sessão guardada não vale aqui.
         await sessao.limpar();
       }
       return null;

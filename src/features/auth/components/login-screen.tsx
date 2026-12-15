@@ -16,7 +16,7 @@ import { AuthShell } from './auth-shell';
 import { MensagemDeErro } from './mensagem-de-erro';
 
 export function LoginScreen() {
-  const { entrar, continuarSemConta } = useAuth();
+  const { entrar, continuarSemConta, naNuvem } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<ErrosDeCampo<CamposDoLogin>>({});
@@ -93,10 +93,10 @@ export function LoginScreen() {
         />
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel="Esqueci minha senha"
-          onPress={() => setAviso(true)}
+          accessibilityLabel={naNuvem ? 'Esqueci a senha' : 'Esqueci minha senha'}
+          onPress={() => (naNuvem ? router.push('/recuperar-senha') : setAviso(true))}
           style={styles.esqueci}>
-          <Text style={styles.link}>Esqueci minha senha</Text>
+          <Text style={styles.link}>{naNuvem ? 'Esqueci a senha' : 'Esqueci minha senha'}</Text>
         </Pressable>
       </View>
 

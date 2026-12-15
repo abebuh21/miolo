@@ -9,6 +9,10 @@
 | Tema | Mudança |
 | :---- | :---- |
 | Conta na nuvem | Decidido: **conta na nuvem com Firebase** (plano Spark), entregue em etapas (issue #31). O app continua funcionando offline e sem conta. Desenho em [`nuvem.md`](nuvem.md). |
+| Login na nuvem | Cadastro, login, recuperação e troca de senha e exclusão de conta pelo Firebase Authentication, com sessão offline e pergunta antes de levar para a conta as receitas criadas sem conta (RF21). |
+| Sincronização | Na conta na nuvem, receitas, lixeira, exclusões definitivas e salvas do catálogo sincronizam entre aparelhos (RF22). |
+| Exclusão dos dados | Excluir a conta apaga também os dados da nuvem, e exige conexão (RF23). |
+| Tamanho das receitas | Os textos do formulário passam a ter tamanho máximo, e a receita aceita até 100 ingredientes e 100 passos (RF03). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
 
@@ -82,6 +86,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * Lista de Ingredientes: Nome (obrigatório), quantidade base, unidade de medida (g, ml, un, colher de sopa, colher de chá, xícara, pitada), indicador "Escala com o rendimento" e campo opcional "Substituto testado". Cada ingrediente tem um cabeçalho ("Ingrediente 1", "Ingrediente 2"…) com ícone de lixeira para removê-lo. A receita exige no mínimo 1 ingrediente (RN07).  
   * Lista de Passos (reordenável por arrastar): Título curto, instrução detalhada e duração opcional em minutos/segundos ("Sem timer" quando vazia). Cada passo também tem ícone de lixeira para removê-lo, com no mínimo 1 passo (RN07). Com um único ingrediente ou passo, o botão de remover fica desabilitado e a legenda "Mínimo de 1 ingrediente" / "Mínimo de 1 passo" explica o motivo.  
   * Ação principal: "Salvar em Minhas Receitas".  
+  * **Limites (v1.4):** título até 60 caracteres, unidade do rendimento 40, link do vídeo 500, nome e substituto do ingrediente 80, título do passo 80 e instrução 2000; no máximo 100 ingredientes e 100 passos. Receitas já gravadas acima disso não são cortadas: o app pede para encurtar quando forem editadas.  
 * **RF04 — Editar e Excluir Receitas:** O usuário pode editar qualquer campo ou excluir apenas as receitas criadas por ele mesmo.  
   * **Editar:** A tela "Editar receita" reaproveita o formulário do RF03 já preenchido, com o botão "Salvar alterações" e o aviso "As alterações valem só para esta receita. Receitas do catálogo não mudam."  
   * **Mover para a lixeira:** O botão "Mover para a lixeira" (na tela de edição) abre um modal de confirmação com o título "Mover para a lixeira?", um texto informando que a receita pode ser restaurada em até 30 dias e dois botões: "Mover para a lixeira" (ação destrutiva) e "Manter receita". A exclusão definitiva só acontece na Lixeira (RF18).  
@@ -103,6 +108,22 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * **Excluir de vez:** abre modal "Excluir de vez?" informando que a receita ficará apagada para sempre, com os botões "Excluir de vez" (destrutivo) e "Manter na lixeira".  
   * **Estado vazio:** "A lixeira está vazia", com texto de apoio e o botão "Voltar ao meu caderno".  
   * Após 30 dias, a receita é apagada automaticamente na próxima abertura do app.
+* **RF21 — Conta na nuvem (v1.4):** Com o serviço configurado, o cadastro e o login usam e-mail e senha no Firebase Authentication; sem configuração, vale a conta local.
+  * **Offline:** quem já entrou continua logado sem internet. Cadastro, login, recuperação e troca de senha e exclusão de conta exigem conexão e avisam quando não há.
+  * **Recuperar senha:** o link "Esqueci a senha" leva a uma tela que envia um link por e-mail, com a mesma resposta exista ou não a conta.
+  * **Confirmação de e-mail:** o link é enviado no cadastro e não bloqueia nada; o Perfil mostra um aviso, com "Reenviar link".
+  * **Receitas sem conta:** depois de entrar, o app pergunta uma vez se deve "Levar para a conta" ou "Deixar só no aparelho". Nada é levado nem apagado sem resposta.
+  * A senha não é guardada no aparelho.
+* **RF22 — Sincronização (v1.4):** Só para a conta na nuvem. O banco do aparelho continua sendo a base e tudo funciona offline.
+  * Sincronizam as receitas criadas pela pessoa (inclusive a lixeira), as exclusões definitivas e as receitas do catálogo salvas. Foto de perfil e catálogo não sobem.
+  * Automática, sem botão: roda ao abrir o app, ao voltar ao primeiro plano, 20 s depois da última edição e de novo depois de uma falha. Sem tempo real e sem segundo plano com o app fechado.
+  * Conflito: vale a versão mudada por último; no empate, a da nuvem. Uma receita excluída de vez não volta.
+  * O Perfil mostra o estado ("Sincronizado às 14:32", "Sincronizando...", "Sem conexão. Tentaremos de novo.", "Não foi possível sincronizar. Tentaremos de novo.") e quantas receitas ficaram só no aparelho por passarem dos limites.
+
+* **RF23 — Exclusão total dos dados (v1.4):** Excluir a conta na nuvem apaga, mediante a senha, as receitas (inclusive a lixeira), as marcas de exclusão e as salvas guardadas na nuvem, o usuário do serviço de login e a conta, as receitas e a foto no aparelho em uso.
+  * Exige conexão: sem ela, nada é apagado e o app explica por quê.
+  * Se a exclusão falhar no meio, a conta continua, o aparelho não perde nada e a nuvem é reposta na próxima sincronização.
+  * Outros aparelhos com a mesma conta saem dela e mantêm as receitas que já tinham.
 
 ## **2.2 Calculadora Proporcional e Cálculo Reverso**
 
@@ -219,7 +240,7 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 
 * **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
-* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. Até a etapa 2, a conta é só a local, sem recuperação de senha. Ver [`nuvem.md`](nuvem.md).  
+* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. O login na nuvem (RF21), a sincronização (RF22) e a exclusão dos dados (RF23) estão feitos; a conta local, sem recuperação de senha, vale quando o serviço não está configurado. Ver [`nuvem.md`](nuvem.md).  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
 * **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
 * **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  

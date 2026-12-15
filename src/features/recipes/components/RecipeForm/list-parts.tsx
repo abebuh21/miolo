@@ -53,17 +53,38 @@ export function RemoveButton({ rotulo, motivo, onPress }: RemoveButtonProps) {
   );
 }
 
-export function AddButton({ rotulo, onPress }: { rotulo: string; onPress: () => void }) {
+type AddButtonProps = {
+  rotulo: string;
+  /** Por que está desabilitado (limite da lista). */
+  motivo?: string;
+  onPress: () => void;
+};
+
+export function AddButton({ rotulo, motivo, onPress }: AddButtonProps) {
+  const disabled = Boolean(motivo);
+
   return (
-    <Pressable
-      role="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
-      <View aria-hidden>
-        <Plus size={22} strokeWidth={3.5} color={colors.textoMedio} />
-      </View>
-      <Text style={styles.addText}>{rotulo}</Text>
-    </Pressable>
+    <View style={styles.addGroup}>
+      <Pressable
+        role="button"
+        accessibilityLabel={rotulo}
+        accessibilityHint={motivo}
+        accessibilityState={{ disabled }}
+        aria-disabled={disabled}
+        disabled={disabled}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.add,
+          disabled && styles.addDisabled,
+          pressed && styles.pressed,
+        ]}>
+        <View aria-hidden>
+          <Plus size={22} strokeWidth={3.5} color={colors.textoMedio} />
+        </View>
+        <Text style={styles.addText}>{rotulo}</Text>
+      </Pressable>
+      {motivo ? <Text style={styles.addReason}>{motivo}</Text> : null}
+    </View>
   );
 }
 
@@ -125,6 +146,17 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: colors.caramelo,
     borderRadius: radius.chip,
+  },
+  addGroup: {
+    gap: spacing.xs,
+  },
+  addDisabled: {
+    opacity: 0.5,
+  },
+  addReason: {
+    ...typography.fieldHint,
+    textAlign: 'center',
+    color: colors.textoSuave,
   },
   addText: {
     ...typography.addButton,

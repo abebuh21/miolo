@@ -6,7 +6,7 @@
 type Saida = 'error' | 'warn' | 'debug';
 
 /** Nomes e códigos de erro são identificadores curtos; qualquer outra coisa fica de fora. */
-const IDENTIFICADOR = /^[\w.-]{1,60}$/;
+const IDENTIFICADOR = /^(auth\/)?[\w.-]{1,60}$/;
 
 function identificacao(erro: unknown): string[] {
   if (typeof erro !== 'object' || erro === null) return [];

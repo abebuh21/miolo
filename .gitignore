@@ -44,5 +44,9 @@ example
 /ios
 /android
 
+# Firebase: logs do emulador
+firebase-debug.log
+firestore-debug.log
+
 # prévia local dos e-mails (npm run emails)
 emails/.preview

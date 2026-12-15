@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   esvaziarLixeira,
@@ -10,7 +10,7 @@ import {
   restaurarDaLixeira,
 } from '@/db/recipes-repository';
 import { useAuth } from '@/features/auth/auth-provider';
-import { avisarMudancaDeReceitas } from '@/features/recipes/recipes-changes';
+import { aoMudarReceitas, avisarMudancaDeReceitas } from '@/features/recipes/recipes-changes';
 import type { ResumoReceita } from '@/features/recipes/types';
 import { registrarAviso } from '@/lib/log';
 
@@ -43,6 +43,15 @@ export function useTrash() {
         cancelada = true;
       };
     }, [carregar]),
+  );
+
+  // A sincronização pode mudar a lixeira com a tela aberta.
+  useEffect(
+    () =>
+      aoMudarReceitas(() => {
+        carregar().catch((erro) => registrarAviso('Não foi possível ler a lixeira.', erro));
+      }),
+    [carregar],
   );
 
   const recarregar = useCallback(() => {

@@ -2,6 +2,9 @@ const mockApp = { nome: 'app' };
 const mockInitializeApp = jest.fn(() => mockApp);
 const mockInitializeAuth = jest.fn(() => ({ nome: 'auth' }));
 const mockGetFirestore = jest.fn(() => ({ nome: 'firestore' }));
+const mockInitializeFirestore = jest.fn((_app: unknown, _opcoes: unknown) => ({
+  nome: 'firestore',
+}));
 const mockCarregados: string[] = [];
 
 jest.mock('firebase/app', () => {
@@ -18,7 +21,11 @@ jest.mock('firebase/auth', () => {
 });
 jest.mock('firebase/firestore', () => {
   mockCarregados.push('firestore');
-  return { getFirestore: mockGetFirestore };
+  return {
+    getFirestore: mockGetFirestore,
+    initializeFirestore: mockInitializeFirestore,
+    setLogLevel: jest.fn(),
+  };
 });
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -78,7 +85,28 @@ describe('com configuração', () => {
 
     expect(mockInitializeApp).toHaveBeenCalledTimes(1);
     expect(mockInitializeAuth).toHaveBeenCalledTimes(1);
-    expect(mockGetFirestore).toHaveBeenCalledTimes(1);
+    expect(mockInitializeFirestore).toHaveBeenCalledTimes(1);
+  });
+
+  it('o Firestore detecta quando precisa de long polling', async () => {
+    const { obterFirestore } = carregarCliente();
+
+    await obterFirestore();
+
+    expect(mockInitializeFirestore).toHaveBeenCalledWith(mockApp, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  });
+
+  it('com o Firestore já criado, usa o que existe', async () => {
+    mockInitializeFirestore.mockImplementationOnce(() => {
+      throw Object.assign(new Error('já criado'), { code: 'failed-precondition' });
+    });
+    const { obterFirestore } = carregarCliente();
+
+    await obterFirestore();
+
+    expect(mockGetFirestore).toHaveBeenCalledWith(mockApp);
   });
 
   it('o Auth guarda a sessão no AsyncStorage', async () => {
