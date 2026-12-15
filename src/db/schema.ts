@@ -132,3 +132,11 @@ CREATE UNIQUE INDEX idx_usuarios_firebase_uid ON usuarios (firebase_uid)
 DROP INDEX idx_usuarios_email;
 CREATE UNIQUE INDEX idx_usuarios_email ON usuarios (email) WHERE firebase_uid IS NULL;
 `;
+
+/**
+ * Sincronização (issue #31): `enviada_em` é o `atualizada_em` da última vez que a receita foi
+ * confirmada igual à da nuvem. Diferente dele, a receita ainda precisa subir.
+ */
+export const SCHEMA_V6 = `
+ALTER TABLE recipes ADD COLUMN enviada_em TEXT;
+`;

@@ -66,8 +66,11 @@ describe('migração da conta na nuvem (V5)', () => {
 
     await migrarBanco(db);
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 5 });
-    expect(await db.getAllAsync('SELECT * FROM recipes')).toEqual(antes);
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 6 });
+    // A V6 só acrescenta `enviada_em`, vazia.
+    expect(await db.getAllAsync('SELECT * FROM recipes')).toEqual(
+      antes.map((linha) => ({ ...(linha as object), enviada_em: null })),
+    );
     expect(await obterUsuarioPorId(db, 1)).toMatchObject({
       email: 'ana@exemplo.com',
       senhaHash: 'sha256$10000$abc',
