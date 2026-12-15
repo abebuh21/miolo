@@ -17,8 +17,10 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/perfil/editar` | `perfil/editar.tsx` | Nome e foto (só com conta) |
 | `/perfil/senha` | `perfil/senha.tsx` | Alterar senha (só com conta) |
 | `/lixeira` | `lixeira.tsx` | Lixeira (ver `lixeira.md`) |
+| `/termos` | `termos.tsx` | Termos de uso (com ou sem sessão) |
+| `/privacidade` | `privacidade.tsx` | Política de privacidade (com ou sem sessão) |
 
-O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
+O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 
 `/?aba=minhas` abre a Estante em Minhas Receitas, sem filtro. O formulário volta por aí depois de salvar ou de mover uma receita para a lixeira.
 

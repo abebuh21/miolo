@@ -28,6 +28,7 @@ A conta na nuvem (ver `docs/nuvem.md`) usa um projeto do Firebase. Sem configura
 | `npm run test:regras` | Testes das regras do Firestore no emulador (precisa de Java 21 ou mais novo) |
 | `npm run icones` | Regenera os componentes das ilustrações de receitas e de trocas |
 | `npm run logos` | Regenera os componentes da logo a partir de `assets/brand` |
+| `npm run gerar:legal` | Regenera as páginas públicas dos Termos e da Política em `docs/` |
 
 ## Criar e editar receitas
 
@@ -50,6 +51,12 @@ Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre 
 ## Conta, perfil e lixeira
 
 Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas criadas, a lixeira e as salvas do catálogo sincronizam entre aparelhos sozinhas, ao abrir o app, ao voltar a ele e pouco depois de editar. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Na nuvem, excluir precisa de internet: somem as receitas e as salvas no Firestore, o usuário no Firebase e os dados do aparelho em uso (outros aparelhos saem da conta e ficam com o que já tinham). Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+
+## Termos e Privacidade
+
+Os textos abrem dentro do app, com ou sem conta, e têm páginas públicas: [Política de privacidade](https://abebuh21.github.io/miolo/privacidade/) e [Termos de uso](https://abebuh21.github.io/miolo/termos/). Como mudá-los está em `docs/conta.md`.
+
+Para ligar o GitHub Pages (uma vez, à mão): no repositório, **Settings > Pages > Build and deployment > Source: Deploy from a branch**, escolha a branch `main` e a pasta `/docs` e salve. O arquivo `docs/.nojekyll` faz o Pages publicar os arquivos como estão, sem transformar os `.md` em páginas.
 
 ## Guia de trocas
 
@@ -95,4 +102,5 @@ Sugestões são bem-vindas por issue (ver `CONTRIBUTING.md`); vulnerabilidades, 
 ## Pendências importantes
 
 - Confirmar a licença do desenho do nome "Miolo" (fonte Super Water, que o app não carrega) antes de um uso comercial. Ver `docs/licencas.md`.
-- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). As quatro etapas estão feitas (ver `docs/nuvem.md`); os Termos de uso e a Política de Privacidade estão na [issue #32](https://github.com/abebuh21/miolo/issues/32).
+- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). As quatro etapas estão feitas (ver `docs/nuvem.md`).
+- Os Termos de uso e a Política de Privacidade precisam de revisão de quem entende de direito digital antes de publicar o app nas lojas.

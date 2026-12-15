@@ -1,12 +1,13 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { SENHA_NA_NUVEM } from '@/features/auth/password-hash';
+import { chaveDoAceite } from '@/features/legal';
 import { ErroDeDominio } from '@/features/recipes/errors';
 
 import { esquecerDataDasSalvas, marcarSalvasAtualizadas } from './data-das-salvas';
 import { avisarEdicaoLocal } from './edicoes-locais';
 import { emTransacao, naFila } from './fila';
-import { esquecerSincronizacao } from './sync-meta';
+import { apagarMeta, esquecerSincronizacao } from './sync-meta';
 
 export type Usuario = {
   id: number;
@@ -240,6 +241,7 @@ export async function excluirUsuario(db: SQLiteDatabase, id: number): Promise<vo
     await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ?', [id]);
     await esquecerDataDasSalvas(db, id);
     await esquecerSincronizacao(db, id);
+    await apagarMeta(db, chaveDoAceite(id));
     await db.runAsync('DELETE FROM exclusoes_pendentes WHERE usuario_id = ?', [id]);
     await db.runAsync('DELETE FROM usuarios WHERE id = ?', [id]);
   });

@@ -42,6 +42,18 @@ Com a nuvem configurada, as contas locais continuam no banco, com suas receitas,
 - Vários aparelhos na mesma conta só foram testados com a nuvem de mentira.
 - Se o usuário for apagado no Firebase e a limpeza no aparelho falhar em seguida, o app sai da conta, registra o erro e os dados locais ficam órfãos (invisíveis, sem serem apagados).
 
+## Termos de uso e Política de privacidade
+
+Os textos, a versão, a data, o e-mail de contato e as URLs públicas ficam em `src/features/legal/` (`termos.json`, `privacidade.json` e `meta.json`). As telas `/termos` e `/privacidade` e as páginas de `docs/` usam esses mesmos arquivos.
+
+Para mudar um texto:
+
+1. Edite o JSON.
+2. Aumente `versao` e atualize `dataDeAtualizacao` em `meta.json`.
+3. Rode `npm run gerar:legal` e inclua as páginas no commit. O `npm test` falha se elas ficarem para trás.
+
+Ao criar a conta na nuvem, a versão aceita é anotada só no aparelho, em `meta` (`legal.aceite.<id do usuário>`), e apagada junto com a conta. Quem já tinha conta não é perguntado de novo quando a versão muda.
+
 ## Conta local
 
 A conta local existe só neste aparelho e serve para organizar o caderno por pessoa. O link "Esqueci minha senha" explica que não há como recuperá-la e oferece criar outra. As seções "Senha", "Limites de segurança" e a regra de adoção em "Sem conta" falam dela.

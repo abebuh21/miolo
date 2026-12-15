@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { ConfirmModal } from '@/components/confirm-modal';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
+import { useAuth } from '@/features/auth/auth-provider';
 import { ErroDeConta } from '@/features/auth/errors';
 import { registrarAviso } from '@/lib/log';
 
@@ -17,6 +18,7 @@ export function DeleteAccountModal({ visivel, onCancelar, onExcluir }: Props) {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const { naNuvem } = useAuth();
 
   const cancelar = () => {
     setSenha('');
@@ -50,7 +52,9 @@ export function DeleteAccountModal({ visivel, onCancelar, onExcluir }: Props) {
       visivel={visivel}
       Icone={UserX}
       titulo="Excluir sua conta?"
-      mensagem="Isso apaga sua conta, todas as suas receitas, a lixeira e sua foto de perfil. Não dá para desfazer."
+      mensagem={`Isso apaga sua conta, todas as suas receitas, a lixeira e sua foto de perfil${
+        naNuvem ? ', inclusive a cópia na nuvem' : ''
+      }. Não dá para desfazer.`}
       rotuloConfirmar="Excluir minha conta"
       rotuloCancelar="Cancelar"
       onConfirmar={confirmar}
