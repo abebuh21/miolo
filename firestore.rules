@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Regras do Firestore do Miolo. Desenho dos dados: docs/nuvem.md.
+// O que não é liberado abaixo é negado, inclusive qualquer outra coleção.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Só quem entrou na conta, e só dentro do próprio `uid`.
+    function ehDono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function textoAte(valor, maximo) {
+      return valor is string && valor.size() <= maximo;
+    }
+
+    // Documento da pessoa: os slugs das receitas do catálogo que ela salvou.
+    // As regras não percorrem listas; por isso o tamanho de cada slug é conferido na lista
+    // juntada com vírgulas.
+    function salvasValidas(salvas) {
+      return salvas is list
+        && salvas.size() <= 200
+        && (salvas.size() == 0 || salvas.join(',').matches('^[^,]{1,80}(,[^,]{1,80})*$'));
+    }
+
+    function pessoaValida(dados) {
+      return dados.keys().hasOnly(['salvas', 'atualizadoEm'])
+        && dados.keys().hasAll(['salvas', 'atualizadoEm'])
+        && salvasValidas(dados.salvas)
+        && textoAte(dados.atualizadoEm, 40);
+    }
+
+    // Uma receita criada pela pessoa. Todas as chaves são obrigatórias; as que podem não ter
+    // valor vão como `null`. Os tipos e opções repetem os CHECK do banco local.
+    function chavesDaReceita() {
+      return ['uuid', 'titulo', 'categoria', 'icone', 'nivel', 'tempoTotalMin', 'rendimentoQtd',
+        'rendimentoUnidade', 'videoUrl', 'criadaEm', 'atualizadaEm', 'excluidaEm',
+        'ingredientes', 'passos', 'servidorAtualizadoEm'];
+    }
+
+    // O conteúdo de cada ingrediente e passo não é conferido aqui: as regras não percorrem
+    // listas. O app valida o que baixa antes de gravar no banco.
+    function receitaValida(dados, id) {
+      return dados.keys().hasOnly(chavesDaReceita())
+        && dados.keys().hasAll(chavesDaReceita())
+        && id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        && dados.uuid == id
+        && textoAte(dados.titulo, 120) && dados.titulo.size() > 0
+        && dados.categoria in ['paes', 'tortas', 'bolos', 'doces', 'outros']
+        && textoAte(dados.icone, 80)
+        && (dados.nivel == null || dados.nivel in ['facil', 'medio', 'dificil'])
+        && (dados.tempoTotalMin == null || (dados.tempoTotalMin is int && dados.tempoTotalMin > 0))
+        && dados.rendimentoQtd is number && dados.rendimentoQtd > 0
+        && textoAte(dados.rendimentoUnidade, 40) && dados.rendimentoUnidade.size() > 0
+        && (dados.videoUrl == null || textoAte(dados.videoUrl, 500))
+        && textoAte(dados.criadaEm, 40)
+        && textoAte(dados.atualizadaEm, 40)
+        && (dados.excluidaEm == null || textoAte(dados.excluidaEm, 40))
+        && dados.ingredientes is list && dados.ingredientes.size() <= 100
+        && dados.passos is list && dados.passos.size() <= 100
+        // A hora tem que ser a do servidor (`serverTimestamp()`), nunca a do aparelho.
+        && dados.servidorAtualizadoEm == request.time;
+    }
+
+    match /usuarios/{uid} {
+      allow read, delete: if ehDono(uid);
+      allow create, update: if ehDono(uid) && pessoaValida(request.resource.data);
+
+      match /receitas/{uuid} {
+        allow read, delete: if ehDono(uid);
+        allow create, update: if ehDono(uid) && receitaValida(request.resource.data, uuid);
+      }
+    }
+  }
+}

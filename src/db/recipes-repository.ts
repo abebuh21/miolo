@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { ErroDeDominio } from '@/features/recipes/errors';
@@ -210,8 +211,9 @@ export async function inserirReceita(
 
   const { lastInsertRowId } = await db.runAsync(
     `INSERT INTO recipes (titulo, categoria, icone, origem, slug, nivel, tempo_total_min,
-       rendimento_qtd, rendimento_unidade, video_url, salva_em, usuario_id, criada_em, atualizada_em)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       rendimento_qtd, rendimento_unidade, video_url, salva_em, usuario_id, criada_em,
+       atualizada_em, uuid)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       entrada.titulo.trim(),
       entrada.categoria,
@@ -227,6 +229,8 @@ export async function inserirReceita(
       dados.usuarioId ?? 0,
       agora,
       agora,
+      // O catálogo vem no app e não sobe para a nuvem: não precisa de `uuid`.
+      dados.origem === 'usuario' ? randomUUID() : null,
     ],
   );
 
@@ -488,23 +492,56 @@ export async function listarLixeira(
   return linhas.map(paraResumo);
 }
 
+/**
+ * Apaga de vez as receitas do usuário que casam com `condicao` e anota o `uuid` de cada uma em
+ * `exclusoes_pendentes`, para a sincronização avisar a nuvem. Não abre transação: quem chama
+ * abre, para as duas coisas valerem juntas. `condicao` é sempre um texto fixo deste arquivo.
+ */
+async function apagarDeVez(
+  db: SQLiteDatabase,
+  condicao: string,
+  parametros: number[],
+  agora: Date,
+): Promise<number> {
+  const filtro = `origem = 'usuario' AND ${condicao}`;
+  await db.runAsync(
+    `INSERT OR REPLACE INTO exclusoes_pendentes (uuid, usuario_id, excluida_em)
+       SELECT uuid, usuario_id, ? FROM recipes WHERE ${filtro} AND uuid IS NOT NULL`,
+    [agora.toISOString(), ...parametros],
+  );
+  // Ingredientes e passos saem junto (ON DELETE CASCADE).
+  const { changes } = await db.runAsync(`DELETE FROM recipes WHERE ${filtro}`, parametros);
+  return changes;
+}
+
 /** RN05: irreversível, e só para o que já está na lixeira. */
 export async function excluirDefinitivamente(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  agora: Date = new Date(),
 ): Promise<void> {
-  exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
-  // Ingredientes e passos saem junto (ON DELETE CASCADE).
-  await db.runAsync('DELETE FROM recipes WHERE id = ?', [id]);
+  await db.withTransactionAsync(async () => {
+    exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
+    await apagarDeVez(db, 'id = ?', [id], agora);
+  });
 }
 
-export async function esvaziarLixeira(db: SQLiteDatabase, usuarioId: number): Promise<number> {
-  const { changes } = await db.runAsync(
-    "DELETE FROM recipes WHERE excluida_em IS NOT NULL AND origem = 'usuario' AND usuario_id = ?",
-    [usuarioId],
-  );
-  return changes;
+export async function esvaziarLixeira(
+  db: SQLiteDatabase,
+  usuarioId: number,
+  agora: Date = new Date(),
+): Promise<number> {
+  let apagadas = 0;
+  await db.withTransactionAsync(async () => {
+    apagadas = await apagarDeVez(
+      db,
+      'excluida_em IS NOT NULL AND usuario_id = ?',
+      [usuarioId],
+      agora,
+    );
+  });
+  return apagadas;
 }
 
 /** RF18: apaga, de todas as contas, o que passou do prazo; devolve quantas receitas saíram. */
@@ -516,8 +553,7 @@ export async function limparLixeiraExpirada(db: SQLiteDatabase, agora: Date): Pr
     );
     for (const receita of naLixeira) {
       if (estaExpirada(receita.excluida_em, agora)) {
-        await db.runAsync('DELETE FROM recipes WHERE id = ?', [receita.id]);
-        apagadas++;
+        apagadas += await apagarDeVez(db, 'id = ?', [receita.id], agora);
       }
     }
   });

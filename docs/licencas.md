@@ -22,6 +22,7 @@ Lido do campo `license` de cada `node_modules/*/package.json`, para o que está 
 | `@expo-google-fonts/baloo-2` | MIT (pacote) e OFL-1.1 (fonte) |
 | `@expo-google-fonts/caprasimo` | MIT (pacote) e OFL-1.1 (fonte) |
 | `@expo/ui` | MIT |
+| `@react-native-async-storage/async-storage` | MIT |
 | `expo` | MIT |
 | `expo-audio` | MIT |
 | `expo-constants` | MIT |
@@ -44,6 +45,7 @@ Lido do campo `license` de cada `node_modules/*/package.json`, para o que está 
 | `expo-symbols` | MIT |
 | `expo-system-ui` | MIT |
 | `expo-web-browser` | MIT |
+| `firebase` | Apache-2.0 |
 | `lucide-react-native` | ISC |
 | `react` | MIT |
 | `react-native` | MIT |

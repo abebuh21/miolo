@@ -2,7 +2,13 @@
 
 **Projeto:** Miolo \- Caderno de Receitas e Modo Mão na Massa (App de Panificação e Culinária Caseira)  
 **Plataforma:** Mobile (Android / iOS via React Native & Expo Go)  
-**Versão:** 1.3 (MVP, alinhada ao design final no Figma)
+**Versão:** 1.4 (MVP, alinhada ao design final no Figma)
+
+## **Registro de alterações (v1.3 → v1.4)**
+
+| Tema | Mudança |
+| :---- | :---- |
+| Conta na nuvem | Decidido: **conta na nuvem com Firebase** (plano Spark), entregue em etapas (issue #31). O app continua funcionando offline e sem conta. Desenho em [`nuvem.md`](nuvem.md). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
 
@@ -60,6 +66,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 * **Incluído:** Catálogo local com receitas nativas (curadoria do app) e seção "Minhas Receitas" (receitas criadas pelo usuário ou salvas do catálogo), cadastro e edição com rendimento obrigatório e ícone de categoria, exclusão com lixeira de 30 dias, conta e perfil de usuário, escalonamento direto por rendimento, cálculo reverso por ingrediente disponível, checklist interativo de separação de ingredientes (mise en place), guia de substituições culinárias comuns e modo de execução passo a passo com timers sequenciais.  
 * **Fora do escopo (v1.0 a v1.2):** Execução simultânea de múltiplas receitas distintas, sugestão automática de substituições via IA, registro de histórico pós-fornada (carimbos/avaliações) e **foto de capa enviada pelo usuário** (substituída por ícones no MVP; candidata a versão futura). A foto de **perfil** entra na v1.2.
 * **Entra na v1.2:** conta de usuário (login, cadastro e perfil), lixeira com restauração e tela inicial animada. **Continua fora do escopo:** sincronização em nuvem.
+* **Passa a entrar (v1.4):** conta na nuvem com sincronização das receitas, em etapas (seção 8).
 
 # **2\. Requisitos Funcionais (RF)**
 
@@ -212,7 +219,7 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 
 * **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
-* **Decisão pendente, conta de usuário:** o app é offline-first e a sincronização em nuvem está fora do escopo. Definir se a conta é apenas local (perfil no aparelho, sem recuperação de senha de verdade) ou se exigirá um serviço de autenticação. A tela "Esqueci minha senha" e a recuperação de conta dependem dessa escolha.  
+* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. Até a etapa 2, a conta é só a local, sem recuperação de senha. Ver [`nuvem.md`](nuvem.md).  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
 * **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
 * **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  

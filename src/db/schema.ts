@@ -97,3 +97,23 @@ INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em)
 
 UPDATE recipes SET salva_em = NULL WHERE origem = 'nativa';
 `;
+
+/**
+ * Base da conta na nuvem (issue #31): `uuid` identifica a receita criada pelo usuário em
+ * qualquer aparelho (as do catálogo ficam sem) e `exclusoes_pendentes` guarda o que foi
+ * apagado de vez, até a sincronização avisar a nuvem. As receitas antigas ganham `uuid` em
+ * `migrations.ts`.
+ */
+export const SCHEMA_V4 = `
+ALTER TABLE recipes ADD COLUMN uuid TEXT;
+
+CREATE UNIQUE INDEX idx_recipes_uuid ON recipes (uuid) WHERE uuid IS NOT NULL;
+
+CREATE TABLE exclusoes_pendentes (
+  uuid TEXT PRIMARY KEY NOT NULL,
+  usuario_id INTEGER NOT NULL,
+  excluida_em TEXT NOT NULL
+);
+
+CREATE INDEX idx_exclusoes_usuario ON exclusoes_pendentes (usuario_id);
+`;

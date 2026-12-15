@@ -1,0 +1,190 @@
+# Conta na nuvem
+
+Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), 2. login, 3. sincronização, 4. fechamento (excluir a conta na nuvem, Termos, docs). Hoje o app **não faz nenhuma chamada de rede** ao Firebase; a conta continua a local de [`conta.md`](conta.md).
+
+## Decisões
+
+- Firebase no plano Spark, com Authentication (e-mail e senha) e Firestore, pelo SDK web (roda no Expo Go).
+- O SQLite continua sendo a base do app. Tudo funciona offline e sem conta.
+- Na nuvem, os dados são separados por usuário. Ninguém lê nem escreve fora do próprio `uid`.
+- Receitas do catálogo não sobem: vêm dentro do app. Sobem as criadas pela pessoa (inclusive as da lixeira) e os slugs do catálogo que ela salvou.
+- A foto de perfil fica só no aparelho nesta versão.
+- A chave do Firebase que vai no app é pública por desenho. Quem protege os dados são as [regras do Firestore](../firestore.rules).
+- Sem variáveis de ambiente, o app funciona como se o Firebase não existisse.
+
+## Configuração
+
+Copie `.env.example` para `.env` e preencha com a configuração do app Web do console. O `.env` está no `.gitignore` e nunca vai para o Git. Depois de mudá-lo, reinicie com `npx expo start --clear`: os valores entram no pacote na hora de montá-lo.
+
+`src/lib/firebase/`:
+
+| Arquivo | O que faz |
+| :-- | :-- |
+| `config.ts` | Lê as variáveis. `nuvemDisponivel()` diz se há configuração completa (`apiKey`, `authDomain`, `projectId`, `appId`) |
+| `cliente.ts` | `obterApp()`, `obterAuth()` e `obterFirestore()`, que carregam o SDK só na primeira chamada. Sem configuração, lançam `NuvemIndisponivelErro`. A sessão do Auth fica no `AsyncStorage` |
+| `tipos.d.ts` | Declara `getReactNativePersistence`, que falta nos tipos do SDK |
+
+### Versão do SDK
+
+O app usa o `firebase` 12. O 13 pede Node 24, e o CI usa o 22. O `package.json` fixa o `@grpc/grpc-js` em `~1.14.7` (`overrides`) porque a versão que o 12 puxa tem uma falha conhecida que reprovaria o `npm audit` do CI. Esse pacote só é usado pela versão Node do SDK e não vai no app. Ao atualizar o `firebase`, remova o `overrides`.
+
+## Modelo de dados no Firestore
+
+```text
+usuarios/{uid}                      salvas, atualizadoEm
+usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa
+```
+
+### `usuarios/{uid}`
+
+| Campo | Tipo | No aparelho |
+| :-- | :-- | :-- |
+| `salvas` | lista de slugs (até 200, cada um até 80 caracteres) | `receitas_salvas` + `recipes.slug` |
+| `atualizadoEm` | texto ISO | ainda não existe (ver [perguntas em aberto](#riscos-e-perguntas-em-aberto)) |
+
+### `usuarios/{uid}/receitas/{uuid}`
+
+| Campo | Tipo e limite | Coluna local |
+| :-- | :-- | :-- |
+| `uuid` | texto, igual ao id do documento | `recipes.uuid` |
+| `titulo` | texto, 1 a 120 | `titulo` |
+| `categoria` | `paes`, `tortas`, `bolos`, `doces`, `outros` | `categoria` |
+| `icone` | texto, até 80 | `icone` |
+| `nivel` | `facil`, `medio`, `dificil` ou `null` | `nivel` |
+| `tempoTotalMin` | inteiro maior que 0 ou `null` | `tempo_total_min` |
+| `rendimentoQtd` | número maior que 0 | `rendimento_qtd` |
+| `rendimentoUnidade` | texto, 1 a 40 | `rendimento_unidade` |
+| `videoUrl` | texto até 500 ou `null` | `video_url` |
+| `criadaEm` | texto ISO | `criada_em` |
+| `atualizadaEm` | texto ISO | `atualizada_em` |
+| `excluidaEm` | texto ISO ou `null` (preenchido: lixeira) | `excluida_em` |
+| `ingredientes` | lista de até 100: `nome`, `quantidade`, `unidade`, `escala`, `substituto` | `ingredients` |
+| `passos` | lista de até 100: `titulo`, `instrucao`, `duracaoSeg` | `steps` |
+| `servidorAtualizadoEm` | `serverTimestamp()` | nenhuma |
+
+A ordem das listas é a `posicao`. Não sobem: `id`, `origem` (é sempre `usuario`), `slug`, `usuario_id` (o dono é o caminho) e `salva_em`, que nas receitas da pessoa é igual a `criada_em` e é refeito ao baixar.
+
+## Sincronização (etapa 3)
+
+### Quando
+
+Ao abrir o app, ao voltar ao primeiro plano e algum tempo depois de editar (juntando várias edições numa só subida). **Sem ouvintes em tempo real** nesta versão, para economizar a cota.
+
+### Subir
+
+- O que subir sai do SQLite: receitas com `atualizada_em` posterior à última sincronização e as linhas de `exclusoes_pendentes`. No React Native o SDK web não guarda a fila de escrita em disco, então ela se perde se o app fechar; a fila que vale é a do banco local.
+- Em lotes de até 500 operações.
+- Uma linha de `exclusoes_pendentes` só é apagada depois de o servidor confirmar.
+
+### Baixar
+
+Só o que mudou: documentos com `servidorAtualizadoEm` maior que o da última sincronização. A marca fica em `meta`, na chave `sync.ultima.<usuario_id>`, e guarda o maior `servidorAtualizadoEm` já recebido (hora do servidor, nunca a do aparelho).
+
+O que vem da nuvem é conferido antes de gravar (tipos, limites e `validarReceita`), porque as regras não olham dentro das listas.
+
+### Conflito
+
+Vale o `atualizadaEm` mais recente. A decisão é desempatar pelo `uuid`; como duas versões da mesma receita têm o mesmo `uuid`, a proposta é: empatando o horário, **vale a da nuvem**, e o `uuid` só ordena o processamento de receitas diferentes. Confirmar na etapa 3.
+
+### Exclusão definitiva
+
+Excluir da lixeira, esvaziá-la e a limpeza dos 30 dias gravam `uuid`, dono e hora em `exclusoes_pendentes`, na mesma transação. Excluir a conta local e atualizar o catálogo não gravam nada (excluir a conta apaga também o que ela tinha pendente). Linhas com `usuario_id = 0` são de quem usava sem conta e são ignoradas.
+
+**Ponto a resolver antes da etapa 3:** se a sincronização simplesmente apagar o documento na nuvem, os outros aparelhos não ficam sabendo, porque a busca pelo que mudou não devolve documentos apagados. Proposta: no lugar da receita, gravar uma **marca de exclusão** (`uuid`, data da exclusão e `servidorAtualizadoEm`). Isso pede uma mudança nas regras, que hoje só aceitam a receita completa.
+
+### Receitas salvas do catálogo
+
+Um documento só (`usuarios/{uid}`), com a lista inteira. A lista mais recente substitui a outra. Slug que este app não conhece é ignorado, sem apagá-lo da nuvem.
+
+### Antes de sincronizar, mudar no app
+
+- `moverParaLixeira` e `restaurarDaLixeira` **não atualizam `atualizada_em`** hoje. Sem isso, a sincronização não percebe a mudança nem resolve o conflito dela.
+- O formulário **não limita o tamanho dos textos**. Uma receita acima dos limites da tabela seria recusada pelas regras. É preciso limitar os campos e decidir o que fazer com receitas antigas maiores.
+
+## Conta local e UID (etapa 2)
+
+- Migração nova com `usuarios.firebase_uid`: liga a conta do aparelho ao `uid` do Firebase.
+- A senha local não vai para o Firebase: a pessoa cria (ou usa) uma senha da conta na nuvem.
+- No primeiro login num aparelho que já tem receitas locais sem ligação, o app **pergunta** se quer levá-las para a conta. Se não quiser, elas continuam só no aparelho. Nada é levado nem apagado sem resposta.
+
+## Relógio do aparelho errado
+
+`atualizadaEm` vem do relógio do aparelho. Um relógio adiantado faz aquela versão vencer conflitos que não deveria; um atrasado, perder. O download não é afetado, porque usa a hora do servidor. O prazo de 30 dias da lixeira também segue o aparelho: um relógio adiantado apaga antes, e essa exclusão subiria para a nuvem. Para a versão 1 o risco é aceito; uma melhoria é não subir a exclusão automática de uma receita que mudou na nuvem depois de ter ido para a lixeira.
+
+## Cotas do plano Spark
+
+Leituras, gravações, exclusões e armazenamento têm limites, e há um tamanho máximo por documento. **Confira os valores atuais na [página de preços do Firebase](https://firebase.google.com/pricing)** antes da etapa 3. O desenho economiza: sem ouvintes em tempo real, baixa só o que mudou e usa um documento por receita.
+
+## O que sai do aparelho
+
+Para a Política de Privacidade ([issue #32](https://github.com/abebuh21/miolo/issues/32)). Só com conta na nuvem, a partir das etapas 2 e 3:
+
+- e-mail e senha, para o Firebase Authentication;
+- as receitas criadas pela pessoa: título, categoria, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira;
+- os slugs das receitas do catálogo salvas;
+- dados técnicos que o Google coleta ao atender o serviço (conferir nos termos do Firebase).
+
+Não sai: foto de perfil, nome, receitas do catálogo, o hash da senha local e o controle de tentativas de login. Sem conta, nada sai.
+
+## Regras do Firestore
+
+Ficam em [`firestore.rules`](../firestore.rules), e `firebase.json` aponta para elas. Publique pelo console (Firestore > Regras), colando o conteúdo.
+
+O que elas **não** conferem, porque as regras não percorrem listas: o conteúdo de cada ingrediente e passo (tipos e tamanho dos textos). O app confere ao baixar. O tamanho de cada slug é conferido na lista juntada por vírgulas, então um texto com vírgulas passaria em pedaços.
+
+### Casos para testar à mão
+
+As regras **não têm teste automático** e ainda não foram executadas. No console, Firestore > Regras > **Playground de regras**. "Dono" é uma simulação autenticada com o mesmo `uid` do caminho (use um `uid` inventado, como `uid-de-teste`). Id de exemplo: `11111111-1111-4111-8111-111111111111`.
+
+Receita válida para as gravações (`servidorAtualizadoEm` é do tipo timestamp e precisa ser igual ao horário da requisição simulada):
+
+```json
+{
+  "uuid": "11111111-1111-4111-8111-111111111111",
+  "titulo": "Pão de teste",
+  "categoria": "paes",
+  "icone": "paes",
+  "nivel": null,
+  "tempoTotalMin": null,
+  "rendimentoQtd": 1,
+  "rendimentoUnidade": "pão",
+  "videoUrl": null,
+  "criadaEm": "2026-01-01T00:00:00.000Z",
+  "atualizadaEm": "2026-01-01T00:00:00.000Z",
+  "excluidaEm": null,
+  "ingredientes": [],
+  "passos": [],
+  "servidorAtualizadoEm": "(timestamp)"
+}
+```
+
+| # | Simulação | Esperado |
+| :-- | :-- | :-- |
+| 1 | Dono cria `usuarios/uid-de-teste/receitas/<id>` com a receita válida | permite |
+| 2 | Dono lê e apaga esse documento | permite |
+| 3 | Outro usuário lê, cria ou apaga no mesmo caminho | nega |
+| 4 | Sem autenticação, lê ou cria | nega |
+| 5 | Dono cria com um campo extra (`"admin": true`) | nega |
+| 6 | Dono cria sem um dos campos | nega |
+| 7 | Título com 121 caracteres ou mais | nega |
+| 8 | Id do documento diferente do campo `uuid` | nega |
+| 9 | Id que não é um UUID (e `uuid` igual a ele) | nega |
+| 10 | `categoria` fora da lista, `rendimentoQtd` 0 ou `nivel` inventado | nega |
+| 11 | `servidorAtualizadoEm` como texto ou com outro horário | nega |
+| 12 | `ingredientes` com 101 itens | nega |
+| 13 | Dono grava `usuarios/uid-de-teste` com `{ "salvas": ["pao-de-leite-macio"], "atualizadoEm": "2026-01-01T00:00:00.000Z" }` | permite |
+| 14 | O mesmo com `"salvas": []` | permite |
+| 15 | Slug com 81 caracteres, um número na lista ou um campo a mais | nega |
+| 16 | Qualquer outro caminho (`outra/coisa`), mesmo autenticado | nega |
+
+Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso; confira-o na etapa 3, gravando pelo app com `serverTimestamp()`.
+
+## Riscos e perguntas em aberto
+
+- **Marca de exclusão:** ver [exclusão definitiva](#exclusão-definitiva). Precisa de decisão antes da etapa 3.
+- **Lista de salvas:** não há no aparelho a data da última mudança (tirar uma receita apaga a linha). A etapa 3 precisa guardá-la, por exemplo em `meta`.
+- **Duas listas de salvas mudadas offline:** como a lista inteira substitui a outra, uma das mudanças se perde.
+- **Nome da pessoa:** o modelo não o leva para a nuvem. Num aparelho novo, o perfil vem sem nome. Decidir na etapa 2.
+- **Excluir a conta (etapa 4):** apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.
+- **Uso indevido:** sem App Check (fora do escopo), alguém com a chave pública pode criar contas e gastar a cota dentro do próprio `uid`.
+- **Firestore no React Native:** o SDK web foi feito para navegador. Testar na etapa 3 em aparelho real, com rede instável.

@@ -29,6 +29,7 @@ erDiagram
     TEXT excluida_em "ISO; preenchido = lixeira"
     TEXT criada_em
     TEXT atualizada_em
+    TEXT uuid UK "só do usuário; nulo nas nativas"
   }
   ingredients {
     INTEGER id PK
@@ -66,11 +67,22 @@ erDiagram
     TEXT chave PK
     TEXT valor
   }
+  exclusoes_pendentes {
+    TEXT uuid PK
+    INTEGER usuario_id
+    TEXT excluida_em
+  }
 ```
 
-Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em`, `(usuario_id, excluida_em)` e `slug` (único; vários nulos são permitidos); `usuarios` por `email` (único); `ingredients` e `steps` por `receita_id, posicao`.
+Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em`, `(usuario_id, excluida_em)` e `slug` e `uuid` (únicos; vários nulos são permitidos); `exclusoes_pendentes` por `usuario_id`; `usuarios` por `email` (único); `ingredients` e `steps` por `receita_id, posicao`.
 
-`meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`.
+`meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`. A sincronização (etapa 3 de [`nuvem.md`](nuvem.md)) vai usar também `sync.ultima.<usuario_id>`, com a marca da última sincronização de cada conta.
+
+### `uuid` e exclusões pendentes (V4)
+
+`recipes.uuid` identifica a receita criada pelo usuário em qualquer aparelho. A migração preenche o das receitas que já existiam e `inserirReceita` cria o das novas; as do catálogo ficam sem.
+
+`exclusoes_pendentes` guarda o que foi apagado de vez, até a nuvem ser avisada. Ganha uma linha, na mesma transação, ao excluir definitivamente, ao esvaziar a lixeira e na limpeza dos 30 dias. Mover para a lixeira, restaurar, atualizar o catálogo e excluir a conta não gravam (excluir a conta apaga também as pendências dela).
 
 ## Onde está cada coisa
 
@@ -102,9 +114,9 @@ erDiagram
 | `moverParaLixeira` | Só do usuário (RN04); não reinicia o prazo de quem já está lá |
 | `restaurarDaLixeira` | Só do usuário e que esteja na lixeira; volta para Minhas Receitas |
 | `listarLixeira` | Excluídas mais recentes primeiro |
-| `excluirDefinitivamente` | Só do que já está na lixeira (exclusão em duas etapas, RN05) |
-| `esvaziarLixeira` | Apaga toda a lixeira e devolve a quantidade |
-| `limparLixeiraExpirada` | Apaga o que completou 30 dias (RF18) e devolve a quantidade. Roda a cada abertura |
+| `excluirDefinitivamente` | Só do que já está na lixeira (exclusão em duas etapas, RN05); anota em `exclusoes_pendentes` |
+| `esvaziarLixeira` | Apaga toda a lixeira, anota em `exclusoes_pendentes` e devolve a quantidade |
+| `limparLixeiraExpirada` | Apaga o que completou 30 dias (RF18), anota em `exclusoes_pendentes` e devolve a quantidade. Roda a cada abertura |
 
 O próprio banco também impede que uma receita nativa receba `excluida_em`.
 
@@ -152,11 +164,11 @@ Uma receita nova também precisa de `assets/icons/receitas/<slug>.svg` e de `npm
 
 A versão do banco fica em `PRAGMA user_version`. Cada migração roda uma única vez, dentro de uma transação.
 
-1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V4`:
+1. Em `src/db/schema.ts`, exporte o SQL novo, por exemplo `SCHEMA_V5`:
    ```ts
-   export const SCHEMA_V4 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
+   export const SCHEMA_V5 = `ALTER TABLE recipes ADD COLUMN notas TEXT;`;
    ```
-2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista: `const MIGRACOES = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];`
+2. Em `src/db/migrations.ts`, acrescente ao **fim** da lista `MIGRACOES`: `{ sql: SCHEMA_V5 }`. O que o SQL não faz (como gerar os `uuid` na V4) vai em `preencher`, que roda na mesma transação.
 3. Atualize os tipos, o repositório e este documento.
 
 Nunca edite nem reordene uma migração que já chegou à `main`: quem já tem o banco não vai executá-la de novo. Durante o desenvolvimento, para recomeçar do zero, apague os dados do app no aparelho.

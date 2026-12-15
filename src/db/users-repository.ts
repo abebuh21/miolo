@@ -139,6 +139,7 @@ export async function excluirUsuario(db: SQLiteDatabase, id: number): Promise<vo
     await exigirUsuario(db, id);
     await db.runAsync("DELETE FROM recipes WHERE usuario_id = ? AND origem = 'usuario'", [id]);
     await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ?', [id]);
+    await db.runAsync('DELETE FROM exclusoes_pendentes WHERE usuario_id = ?', [id]);
     await db.runAsync('DELETE FROM usuarios WHERE id = ?', [id]);
   });
 }
