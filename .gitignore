@@ -50,3 +50,6 @@ firestore-debug.log
 
 # prévia local dos e-mails (npm run emails)
 emails/.preview
+
+# Firebase: cache local do deploy do Hosting
+.firebase/
