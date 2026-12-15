@@ -78,7 +78,7 @@ describe('migração da base da nuvem (V4)', () => {
     expect((await receitas(db)).map(({ uuid, ...resto }) => resto)).toEqual(antes);
     expect(await tudoDasOutrasTabelas(db)).toEqual(outrasAntes);
     expect(await db.getAllAsync('SELECT * FROM exclusoes_pendentes')).toEqual([]);
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 4 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 5 });
   });
 
   it('rodar de novo não duplica nem muda os uuids', async () => {

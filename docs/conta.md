@@ -2,13 +2,49 @@
 
 ## O que é a conta
 
-A conta do Miolo é **local**: existe só neste aparelho, dentro do banco SQLite. Não há servidor, nuvem nem sincronização. Ela serve para organizar o caderno por pessoa (cada conta enxerga só as próprias receitas), e não para guardar nada na internet. Por isso:
+Há dois modos, e o app escolhe um ao abrir (`criarAuthService`, em `criar-auth-service.ts`):
 
-- não existe "recuperar senha por e-mail": o Miolo não consegue enviar e-mail. O link "Esqueci minha senha" explica isso e oferece criar uma conta nova;
-- trocar de aparelho não leva a conta junto;
-- apagar os dados do app, ou desinstalá-lo, apaga a conta e as receitas (no iOS, um backup do iCloud pode trazê-las de volta).
+| | Conta local | Conta na nuvem |
+| :-- | :-- | :-- |
+| Quando | sem configuração do Firebase (sem `.env`) | com a configuração completa ([`nuvem.md`](nuvem.md)) |
+| Quem confere a senha | o próprio aparelho (hash no SQLite) | Firebase Authentication |
+| Recuperar a senha | não existe | link por e-mail |
+| Internet | nunca | para cadastrar, entrar, recuperar ou trocar a senha e excluir a conta |
 
-Tudo passa pela interface `AuthService` (`src/features/auth/auth-service.ts`): `cadastrar`, `entrar`, `sair`, `usuarioAtual`, `excluirConta` (mais `continuarSemConta`, `sessaoAtual`, `atualizarPerfil` e `alterarSenha`). A implementação local é `criarAuthServiceLocal`; uma conta em servidor poderia entrar no lugar sem mexer nas telas.
+Nos dois, as receitas ficam só no SQLite do aparelho (a sincronização é a etapa 3), então trocar de aparelho não leva as receitas, e desinstalar o app as apaga. Na conta local, apaga a conta também. No iOS, um backup do iCloud pode trazê-las de volta.
+
+Tudo passa pela interface `AuthService` (`src/features/auth/auth-service.ts`): `cadastrar`, `entrar`, `sair`, `usuarioAtual`, `excluirConta`, `continuarSemConta`, `sessaoAtual`, `atualizarPerfil` e `alterarSenha`. As implementações são `criarAuthServiceLocal` e `criarAuthServiceNuvem`; só a da nuvem tem `recuperarSenha`, `reenviarVerificacaoDeEmail` e `emailVerificado`.
+
+## Conta na nuvem
+
+O serviço fala com o Firebase por uma interface pequena, `ProvedorDeLogin`, implementada em `firebase-login.ts` (nos testes, `testing/login-falso.ts`). Para cada conta existe um usuário no SQLite, ligado pelo `firebase_uid`, sem senha: `senha_hash` recebe o marcador `nuvem`, com que nenhuma senha confere.
+
+- **Entrar** procura o usuário do aparelho pelo `uid` e cria se faltar. Uma conta local antiga com o mesmo e-mail **não** é ligada a ela.
+- **Sessão offline:** ao abrir, o app confere com o Firebase (que restaura a pessoa do `AsyncStorage`) se ela continua logada. Sem internet, ou se o Firebase demorar mais de 4 s, vale a sessão do aparelho. Se ele disser que não há ninguém (conta apagada ou acesso revogado), o app volta ao login.
+- **Sem internet**, cadastrar, entrar, recuperar ou trocar a senha e excluir a conta mostram "Sem conexão. Tente de novo quando estiver online." e não gravam nada. Editar o perfil funciona; o nome pode não chegar à nuvem.
+- **Recuperar senha** responde sempre igual, exista ou não a conta.
+- **Confirmação de e-mail:** o link vai no cadastro e não bloqueia nada. O perfil avisa enquanto não for confirmado e deixa reenviar.
+- **Erros** do Firebase viram mensagens em português (`traduzir-erro-firebase.ts`). No log entra só o código (`auth/...`), nunca e-mail, senha ou `uid`.
+- **Receitas do modo sem conta:** depois de entrar, se houver, o app pergunta "Levar suas receitas para a conta?". "Levar" passa para a conta as receitas (lixeira junto) e as salvas do catálogo; "Deixar só no aparelho" não muda nada. A resposta fica em `meta` (`nuvem.adocao.<id do usuário>`) e a pergunta não volta. A contagem é só das receitas fora da lixeira; o voltar do Android adia a pergunta para a próxima abertura.
+- **Sair** não apaga receitas. **Excluir a conta** pede a senha, apaga o usuário no Firebase e depois a conta, as receitas e a foto no aparelho.
+
+### O que fica no aparelho e o que vai para o Firebase
+
+Vai: e-mail, senha e nome (`displayName`). Fica só no aparelho: receitas, foto de perfil, controle de tentativas e a resposta sobre as receitas do modo sem conta. A sessão do Firebase (tokens) fica no `AsyncStorage`, que não é criptografado.
+
+### Contas locais antigas
+
+Com a nuvem configurada, as contas locais continuam no banco, com suas receitas, mas **não dá para entrar nelas**, e uma sessão aberta numa delas é encerrada. Nada é apagado nem migrado; sem a configuração, elas voltam a funcionar (e as da nuvem é que ficam de fora).
+
+### Limitações
+
+- Não dá para trocar o e-mail, não há login com Google ou Apple e a foto não vai para a nuvem.
+- Vários aparelhos na mesma conta não foram testados, e nenhum recebe as receitas do outro.
+- Se o usuário for apagado no Firebase e a limpeza no aparelho falhar em seguida, o app sai da conta, registra o erro e os dados locais ficam órfãos (invisíveis, sem serem apagados).
+
+## Conta local
+
+A conta local existe só neste aparelho e serve para organizar o caderno por pessoa. O link "Esqueci minha senha" explica que não há como recuperá-la e oferece criar outra. As seções "Senha", "Limites de segurança" e a regra de adoção em "Sem conta" falam dela.
 
 ## Senha
 
@@ -26,7 +62,7 @@ Em desenvolvimento, cada conta de senha no aparelho vai para o terminal do `npx 
 
 ## Limite de tentativas
 
-5 erros seguidos bloqueiam aquele e-mail, exista ou não a conta. A espera cresce a cada rodada: 30 s, 1 min, 5 min, 15 min, e fica em 15 min. Passado o bloqueio, são mais 5 erros até o próximo. Um acerto zera tudo daquele e-mail. O mesmo limite vale para a senha pedida em "Alterar senha" e "Excluir conta".
+5 erros seguidos bloqueiam aquele e-mail, exista ou não a conta. A espera cresce a cada rodada: 30 s, 1 min, 5 min, 15 min, e fica em 15 min. Passado o bloqueio, são mais 5 erros até o próximo. Um acerto zera tudo daquele e-mail. O mesmo limite vale para a senha pedida em "Alterar senha" e "Excluir conta". Na nuvem ele é conferido antes de chamar o Firebase (que tem o próprio limite) e conta só credencial recusada.
 
 O estado fica no `expo-secure-store`, na chave `miolo.tentativas` (`login-attempts.ts` e `attempts-store.ts`), então fechar o app não zera. Guarda-se o e-mail em minúsculas, as falhas, a rodada e até quando está bloqueado, nunca a senha. Cabem no máximo 20 e-mails (menos se forem muito longos). Quando enche, sai primeiro um já liberado, o de menos rodadas e falhas e, no empate, o mais antigo, para que errar em e-mails inventados não apague a contagem de outro. Estado corrompido vale como "sem registro".
 
@@ -39,7 +75,7 @@ A proteção é de conveniência, não forte:
 - o banco não é criptografado: quem tem o aparelho desbloqueado e acesso aos arquivos do app pode ler ou apagar as receitas sem senha nenhuma;
 - a espera entre tentativas segue o relógio do aparelho: **adiantar o relógio a burla**.
 
-A senha nunca vai para log, para o estado persistido nem para o SQLite em texto. Só o id do usuário vai para a sessão. Em produção, o registrador (`src/lib/log.ts`) imprime apenas o contexto e o nome/código do erro.
+A senha nunca vai para log, para o estado persistido nem para o SQLite em texto. Só o id local do usuário vai para a sessão do app. Em produção, o registrador (`src/lib/log.ts`) imprime apenas o contexto e o nome/código do erro.
 
 ## Backup e plataformas
 
@@ -60,11 +96,11 @@ Ao abrir o app, `AuthProvider` lê a sessão. A splash só sai depois disso (`Si
 | "Continuar sem conta" | Estante, sem perfil |
 | nenhuma, ou conta que não existe mais | Login |
 
-A proteção das rotas é do `Stack.Protected` em `src/app/_layout.tsx`: sem sessão só existem `login` e `cadastro`; com sessão, só o resto. Sair apaga a sessão e **não apaga receitas**.
+A proteção das rotas é do `Stack.Protected` em `src/app/_layout.tsx`: sem sessão só existem `login`, `cadastro` e, na nuvem, `recuperar-senha`; com sessão, só o resto. Sair apaga a sessão e **não apaga receitas**.
 
 ## Sem conta (RN08)
 
-"Continuar sem conta" deixa usar o caderno sem cadastro. As receitas ficam com `usuario_id = 0`. O perfil mostra só o convite para entrar e o atalho da lixeira. Quando a **primeira** conta do aparelho é criada, ela adota o que já existia com `usuario_id = 0` (receitas criadas e receitas do catálogo salvas). As contas seguintes começam vazias.
+"Continuar sem conta" deixa usar o caderno sem cadastro. As receitas ficam com `usuario_id = 0`. O perfil mostra só o convite para entrar e o atalho da lixeira. Na conta local, quando a **primeira** conta do aparelho é criada, ela adota o que já existia com `usuario_id = 0` (receitas criadas e receitas do catálogo salvas), e as seguintes começam vazias. Na nuvem, nada é levado sem resposta (ver acima).
 
 ## Dados
 
@@ -73,6 +109,8 @@ Migração V3 (`SCHEMA_V3`, as anteriores não mudaram):
 - `usuarios`: `id`, `nome`, `email` (único, sempre em minúsculas, garantido por `CHECK` e por índice), `senha_hash`, `sal`, `foto_uri`, `criado_em`;
 - `recipes.usuario_id` (padrão 0), com índice em `(usuario_id, excluida_em)`;
 - `receitas_salvas (usuario_id, receita_id, salva_em)`: quais receitas do catálogo cada conta salvou. Receitas do catálogo são de todos, então o "salvar" não pode morar na linha da receita. A migração copia o `salva_em` que já existia para `usuario_id = 0`.
+
+Migração V5 (`SCHEMA_V5`): `usuarios.firebase_uid`, único quando preenchido. O índice único de `email` passa a valer só para contas locais (`firebase_uid IS NULL`), para uma conta da nuvem conviver com a local antiga de mesmo e-mail.
 
 Excluir a conta (`excluirUsuario`) apaga, numa transação, as receitas do usuário (com ingredientes e passos, por `ON DELETE CASCADE`), a lixeira dele, as receitas salvas e a conta; depois o serviço apaga a foto do disco e a sessão.
 
@@ -92,6 +130,8 @@ Só em "Editar perfil" > "Alterar foto". A permissão (galeria ou câmera) é pe
 6. **Foto:** Perfil > "Editar perfil" > "Alterar foto": escolha, negue a permissão (veja a explicação) e remova.
 7. **Excluir conta:** Perfil > "Excluir conta", errar e acertar a senha; confira que entrar de novo com esse e-mail falha.
 8. **Logs de produção:** `npx expo start --no-dev` não mostra logs no terminal; leia no aparelho com `adb logcat`.
+
+A conta na nuvem é testada com um Firebase de mentira (`auth-service-nuvem.test.ts`); `firebase-login.ts` não tem teste automático, então precisa do roteiro manual com um projeto real.
 
 ## Acessibilidade
 

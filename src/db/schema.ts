@@ -117,3 +117,18 @@ CREATE TABLE exclusoes_pendentes (
 
 CREATE INDEX idx_exclusoes_usuario ON exclusoes_pendentes (usuario_id);
 `;
+
+/**
+ * Conta na nuvem (issue #31): `firebase_uid` liga o usuário do aparelho ao do Firebase. O e-mail
+ * continua único só entre as contas locais, porque a conta na nuvem não se liga sozinha a uma
+ * conta local antiga de mesmo e-mail: as duas ficam lado a lado.
+ */
+export const SCHEMA_V5 = `
+ALTER TABLE usuarios ADD COLUMN firebase_uid TEXT;
+
+CREATE UNIQUE INDEX idx_usuarios_firebase_uid ON usuarios (firebase_uid)
+  WHERE firebase_uid IS NOT NULL;
+
+DROP INDEX idx_usuarios_email;
+CREATE UNIQUE INDEX idx_usuarios_email ON usuarios (email) WHERE firebase_uid IS NULL;
+`;

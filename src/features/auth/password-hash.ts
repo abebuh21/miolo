@@ -17,6 +17,8 @@ export type CriptoDoAparelho = {
 export const ITERACOES_ATUAIS = 10_000;
 /** Acima disso o hash guardado vale como inválido, para um banco adulterado não travar o app. */
 export const MAX_ITERACOES = 100_000;
+/** No lugar do hash, nas contas da nuvem. Não é um hash, então nenhuma senha confere com ele. */
+export const SENHA_NA_NUVEM = 'nuvem';
 const BYTES_DO_SAL = 16;
 const PREFIXO = 'sha256';
 

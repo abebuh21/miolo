@@ -5,6 +5,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { migrarBanco } from '@/db/migrations';
 import { bancoEmMemoria } from '@/db/testing/banco-em-memoria';
+import { criarUsuarioDaNuvem } from '@/db/users-repository';
 
 import {
   criarAuthServiceLocal,
@@ -393,5 +394,29 @@ describe('excluir a conta', () => {
 
   it('sem sessão não há o que excluir', async () => {
     await expect(servico.excluirConta('qualquer')).rejects.toMatchObject({ codigo: 'SEM_SESSAO' });
+  });
+});
+
+describe('contas da nuvem com a nuvem desligada', () => {
+  beforeEach(async () => {
+    await criarUsuarioDaNuvem(db, {
+      nome: 'Bia',
+      email: 'bia@exemplo.com',
+      firebaseUid: 'uid-de-teste',
+    });
+  });
+
+  it('o login local nunca as aceita', async () => {
+    expect(await tentar('bia@exemplo.com', 'nuvem')).toMatchObject({
+      codigo: 'CREDENCIAIS_INVALIDAS',
+    });
+  });
+
+  it('uma sessão guardada delas não vale', async () => {
+    const conta = await db.getFirstAsync<{ id: number }>('SELECT id FROM usuarios');
+    guardada = { tipo: 'usuario', usuarioId: conta!.id };
+
+    expect(await criarServico().sessaoAtual()).toBeNull();
+    expect(guardada).toBeNull();
   });
 });
