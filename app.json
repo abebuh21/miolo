@@ -43,15 +43,22 @@
         "expo-image-picker",
         {
           "photosPermission": "O Miolo usa suas fotos só para a foto de perfil.",
-          "cameraPermission": "O Miolo usa a câmera só para a foto de perfil."
+          "cameraPermission": "O Miolo usa a câmera só para a foto de perfil.",
+          "microphonePermission": false
         }
       ],
       "expo-sqlite",
-      "expo-audio"
+      ["expo-audio", { "recordAudioAndroid": false, "enableBackgroundPlayback": false }]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "15834279-a21a-47ab-b4ae-94202746d63b"
+      }
+    },
+    "owner": "meltamboril"
   }
 }
