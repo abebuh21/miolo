@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { SENHA_NA_NUVEM } from '@/features/auth/password-hash';
 import { ErroDeDominio } from '@/features/recipes/errors';
 
 export type Usuario = {
@@ -11,7 +12,12 @@ export type Usuario = {
 };
 
 /** Só o repositório e o serviço de conta enxergam o hash e o sal. */
-export type UsuarioComSenha = Usuario & { senhaHash: string; sal: string };
+export type UsuarioComSenha = Usuario & {
+  senhaHash: string;
+  sal: string;
+  /** Preenchido nas contas da nuvem. */
+  firebaseUid: string | null;
+};
 
 type LinhaUsuario = {
   id: number;
@@ -21,6 +27,7 @@ type LinhaUsuario = {
   sal: string;
   foto_uri: string | null;
   criado_em: string;
+  firebase_uid: string | null;
 };
 
 export type NovoUsuario = { nome: string; email: string; senhaHash: string; sal: string };
@@ -34,22 +41,30 @@ function paraUsuario(linha: LinhaUsuario): UsuarioComSenha {
     criadoEm: linha.criado_em,
     senhaHash: linha.senha_hash,
     sal: linha.sal,
+    firebaseUid: linha.firebase_uid,
   };
 }
 
-export function semSenha({ senhaHash: _h, sal: _s, ...usuario }: UsuarioComSenha): Usuario {
+export function semSenha({
+  senhaHash: _h,
+  sal: _s,
+  firebaseUid: _u,
+  ...usuario
+}: UsuarioComSenha): Usuario {
   return usuario;
 }
 
 export const normalizarEmail = (email: string) => email.trim().toLowerCase();
 
+/** Só contas locais: as da nuvem entram pelo Firebase e são achadas pelo `uid`. */
 export async function obterUsuarioPorEmail(
   db: SQLiteDatabase,
   email: string,
 ): Promise<UsuarioComSenha | null> {
-  const linha = await db.getFirstAsync<LinhaUsuario>('SELECT * FROM usuarios WHERE email = ?', [
-    normalizarEmail(email),
-  ]);
+  const linha = await db.getFirstAsync<LinhaUsuario>(
+    'SELECT * FROM usuarios WHERE email = ? AND firebase_uid IS NULL',
+    [normalizarEmail(email)],
+  );
   return linha ? paraUsuario(linha) : null;
 }
 
@@ -98,6 +113,67 @@ export async function criarUsuario(
   });
 
   return semSenha((await obterUsuarioPorId(db, id))!);
+}
+
+export async function obterUsuarioPorFirebaseUid(
+  db: SQLiteDatabase,
+  firebaseUid: string,
+): Promise<UsuarioComSenha | null> {
+  const linha = await db.getFirstAsync<LinhaUsuario>(
+    'SELECT * FROM usuarios WHERE firebase_uid = ?',
+    [firebaseUid],
+  );
+  return linha ? paraUsuario(linha) : null;
+}
+
+/** Usuário do aparelho ligado a uma conta da nuvem. A senha fica só no Firebase. */
+export async function criarUsuarioDaNuvem(
+  db: SQLiteDatabase,
+  novo: { nome: string; email: string; firebaseUid: string },
+  agora: Date = new Date(),
+): Promise<Usuario> {
+  const resultado = await db.runAsync(
+    `INSERT INTO usuarios (nome, email, senha_hash, sal, firebase_uid, criado_em)
+     VALUES (?, ?, ?, '', ?, ?)`,
+    [
+      novo.nome.trim(),
+      normalizarEmail(novo.email),
+      SENHA_NA_NUVEM,
+      novo.firebaseUid,
+      agora.toISOString(),
+    ],
+  );
+  return semSenha((await obterUsuarioPorId(db, resultado.lastInsertRowId))!);
+}
+
+/** Receitas criadas sem conta, fora da lixeira. */
+export async function contarReceitasDoVisitante(db: SQLiteDatabase): Promise<number> {
+  const linha = await db.getFirstAsync<{ total: number }>(
+    `SELECT COUNT(*) AS total FROM recipes
+     WHERE usuario_id = 0 AND origem = 'usuario' AND excluida_em IS NULL`,
+  );
+  return linha?.total ?? 0;
+}
+
+/** Passa para a conta tudo o que era do visitante: receitas, lixeira e salvas do catálogo. */
+export async function adotarReceitasDoVisitante(
+  db: SQLiteDatabase,
+  usuarioId: number,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await exigirUsuario(db, usuarioId);
+    await db.runAsync(
+      "UPDATE recipes SET usuario_id = ? WHERE usuario_id = 0 AND origem = 'usuario'",
+      [usuarioId],
+    );
+    // A conta pode já ter salvo a mesma receita do catálogo.
+    await db.runAsync(
+      `INSERT OR IGNORE INTO receitas_salvas (usuario_id, receita_id, salva_em)
+       SELECT ?, receita_id, salva_em FROM receitas_salvas WHERE usuario_id = 0`,
+      [usuarioId],
+    );
+    await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = 0');
+  });
 }
 
 async function exigirUsuario(db: SQLiteDatabase, id: number): Promise<void> {
