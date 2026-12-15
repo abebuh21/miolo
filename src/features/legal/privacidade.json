@@ -1,0 +1,94 @@
+{
+  "titulo": "Política de privacidade",
+  "descricao": "Como o Miolo, um caderno de receitas para celular, trata os seus dados.",
+  "secoes": [
+    {
+      "titulo": "1. Quem somos",
+      "paragrafos": [
+        "O Miolo é um caderno de receitas para celular, um projeto pessoal de Mel Barbosa Mello, que é a responsável (controladora) pelos dados tratados por ele. Contato: meltamboril@gmail.com."
+      ]
+    },
+    {
+      "titulo": "2. Resumo",
+      "paragrafos": [],
+      "itens": [
+        "Sem conta, tudo fica só no seu aparelho e nada é enviado a nós nem a terceiros.",
+        "Com conta, usamos o Firebase, do Google, para o login e para guardar uma cópia das suas receitas, para você acessá-las de outros aparelhos.",
+        "Não há anúncios nem ferramentas de análise de uso, e não vendemos seus dados. Para o app funcionar, os dados da conta passam pelo Google (Firebase).",
+        "Você pode excluir a conta e todos os dados que ela tem na nuvem a qualquer momento, no Perfil."
+      ]
+    },
+    {
+      "titulo": "3. O que fica no seu aparelho",
+      "paragrafos": [
+        "Sem conta, todos os seus dados ficam só no aparelho. Com conta, continuam só no aparelho a foto de perfil e o controle de tentativas de login. A foto de perfil nunca é enviada."
+      ]
+    },
+    {
+      "titulo": "4. O que enviamos quando você cria uma conta",
+      "paragrafos": [],
+      "itens": [
+        "Para criar a conta e entrar: e-mail, senha e nome, enviados ao Firebase Authentication. A senha vai direto ao Firebase; o Miolo não a guarda no aparelho. O Firebase também registra o identificador da conta, as datas de criação e de acesso e se o e-mail foi confirmado.",
+        "Para a cópia na nuvem (Cloud Firestore): as receitas que você criou (título, categoria, ícone, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira); um registro mínimo das receitas excluídas de vez (identificador e data); e a lista das receitas do catálogo que você salvou.",
+        "Dados técnicos: ao atender o serviço, o Google trata informações como o endereço IP e dados do aparelho, conforme os termos do Firebase."
+      ]
+    },
+    {
+      "titulo": "5. Para que usamos",
+      "paragrafos": [
+        "Para criar e proteger a sua conta, manter você conectada, sincronizar as receitas entre os seus aparelhos, enviar o e-mail de confirmação e o de redefinição de senha e mostrar o seu nome no app. Não usamos os dados para outra finalidade."
+      ]
+    },
+    {
+      "titulo": "6. Base legal (LGPD)",
+      "paragrafos": [
+        "Tratamos esses dados porque são necessários para prestar o serviço que você pediu ao criar a conta (Lei 13.709/2018, art. 7º, V). O uso sem conta não envia dados."
+      ]
+    },
+    {
+      "titulo": "7. Com quem compartilhamos",
+      "paragrafos": [
+        "Só com o Google (Firebase), que trata os dados em nosso nome para o app funcionar. Não vendemos dados nem os damos a anunciantes. O Google pode tratar dados fora do Brasil, conforme os termos do Firebase. Podemos divulgar dados se uma lei ou uma ordem judicial exigir."
+      ]
+    },
+    {
+      "titulo": "8. Por quanto tempo guardamos",
+      "paragrafos": [
+        "No aparelho, até você apagar os dados ou desinstalar o app. No iPhone, o controle de tentativas de login (com o e-mail usado) e a identificação da sessão ficam no cofre do sistema, que pode mantê-los mesmo depois da desinstalação.",
+        "Na nuvem, enquanto a conta existir. Excluir a conta apaga o seu usuário e a cópia das receitas na nuvem. Cópias de segurança do provedor podem permanecer por um período limitado, fora do nosso controle.",
+        "Receitas na lixeira ficam 30 dias; passado o prazo, são apagadas de vez automaticamente na próxima abertura do app ou da Lixeira. O registro mínimo da exclusão fica na nuvem até a conta ser excluída."
+      ]
+    },
+    {
+      "titulo": "9. Seus direitos",
+      "paragrafos": [
+        "Pela LGPD (art. 18) você pode pedir: confirmação de que tratamos seus dados, acesso a eles, correção, anonimização, bloqueio ou eliminação, portabilidade, informação sobre com quem compartilhamos e a revogação do consentimento.",
+        "Você mesma pode mudar o nome e excluir a conta no Perfil. Para o resto, escreva para meltamboril@gmail.com; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD)."
+      ]
+    },
+    {
+      "titulo": "10. Segurança",
+      "paragrafos": [
+        "A comunicação com o Firebase é criptografada. As regras de acesso impedem que outras pessoas que usam o app leiam ou alterem os seus dados na nuvem; quem administra o projeto e o Google têm acesso técnico a eles. Com conta na nuvem, a senha não fica no aparelho, e há limite de tentativas de login. Nenhum sistema é totalmente seguro; se houver um incidente que possa afetar você, comunicaremos conforme a lei. Proteja o seu aparelho com bloqueio de tela, porque os dados locais ficam nele."
+      ]
+    },
+    {
+      "titulo": "11. Crianças e adolescentes",
+      "paragrafos": [
+        "O Miolo não é direcionado a crianças. Se você tem menos de 18 anos, use o app com o conhecimento e o acompanhamento de um responsável."
+      ]
+    },
+    {
+      "titulo": "12. Mudanças",
+      "paragrafos": [
+        "Podemos atualizar esta política. A versão e a data ficam no topo, e mudanças importantes serão avisadas no app."
+      ]
+    },
+    {
+      "titulo": "13. Contato",
+      "paragrafos": [
+        "meltamboril@gmail.com"
+      ]
+    }
+  ]
+}

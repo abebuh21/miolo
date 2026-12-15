@@ -1,0 +1,72 @@
+{
+  "titulo": "Termos de uso",
+  "descricao": "As regras para usar o Miolo, um caderno de receitas para celular.",
+  "secoes": [
+    {
+      "titulo": "1. Sobre o Miolo",
+      "paragrafos": [
+        "O Miolo é um caderno de receitas gratuito, um projeto pessoal de Mel Barbosa Mello. Ao criar uma conta ou usar o app, você concorda com estes termos e com a Política de privacidade. Quem usa o app sem conta usa só o armazenamento do próprio aparelho, e vale o que se aplica a esse uso."
+      ]
+    },
+    {
+      "titulo": "2. Sua conta",
+      "paragrafos": [
+        "Informe dados verdadeiros, mantenha a senha em segredo e avise se achar que alguém acessou sua conta. Você é responsável pelo que acontece com ela. A conta é pessoal. Menores de 18 anos devem usar com o conhecimento de um responsável. Você pode excluir a conta a qualquer momento, no Perfil."
+      ]
+    },
+    {
+      "titulo": "3. Suas receitas",
+      "paragrafos": [
+        "As receitas que você cria são suas. Você nos dá apenas a permissão necessária para guardá-las, copiá-las entre os seus aparelhos e mostrá-las a você. Não mostramos as suas receitas a outras pessoas, porque o app não tem compartilhamento. Não coloque no app conteúdo que viole direitos de terceiros ou a lei; a responsabilidade por ele é sua. As receitas do catálogo do Miolo são para uso pessoal."
+      ]
+    },
+    {
+      "titulo": "4. Uso adequado",
+      "paragrafos": [
+        "Não tente acessar dados de outras pessoas, burlar limites ou a segurança do app, sobrecarregar o serviço nem criar contas por meios automatizados. Podemos suspender ou excluir contas que façam isso."
+      ]
+    },
+    {
+      "titulo": "5. Cozinhe com segurança",
+      "paragrafos": [
+        "Tempos, temperaturas e quantidades são orientações, e o resultado depende do forno, dos ingredientes e do preparo. Confira alergias e intolerâncias, higiene e a temperatura dos alimentos. O app não substitui a orientação de um nutricionista ou de outro profissional de saúde."
+      ]
+    },
+    {
+      "titulo": "6. Disponibilidade",
+      "paragrafos": [
+        "O Miolo é gratuito e oferecido como está. Pode ter falhas, mudar, esbarrar nos limites dos serviços gratuitos que usa ou ser encerrado. Quando possível, avisaremos com antecedência. O app guarda uma cópia das suas receitas no aparelho, e a nuvem é uma comodidade: para as receitas insubstituíveis, mantenha também uma cópia sua (por exemplo, uma foto ou anotação), porque ainda não há exportação."
+      ]
+    },
+    {
+      "titulo": "7. Propriedade intelectual",
+      "paragrafos": [
+        "O nome, o desenho, os textos, as receitas do catálogo e o código do Miolo pertencem a Mel Barbosa Mello. O código está público para consulta, mas não pode ser reutilizado sem autorização, conforme o arquivo LICENSE. Fontes e outros materiais de terceiros seguem as suas próprias licenças."
+      ]
+    },
+    {
+      "titulo": "8. Responsabilidade",
+      "paragrafos": [
+        "Na medida permitida pela lei, não respondemos por perdas indiretas, por perda de dados causada por falha do aparelho ou de serviços de terceiros, nem pelo resultado das receitas. Nada nestes termos limita direitos que a lei garante a você, inclusive os do consumidor."
+      ]
+    },
+    {
+      "titulo": "9. Privacidade",
+      "paragrafos": [
+        "O tratamento dos seus dados está na Política de privacidade."
+      ]
+    },
+    {
+      "titulo": "10. Mudanças",
+      "paragrafos": [
+        "Podemos atualizar estes termos. A versão e a data ficam no topo, e mudanças importantes serão avisadas no app. Se continuar usando depois do aviso, vale a nova versão; se discordar, exclua a conta."
+      ]
+    },
+    {
+      "titulo": "11. Lei e contato",
+      "paragrafos": [
+        "Valem as leis do Brasil. Em caso de problema, escreva para meltamboril@gmail.com para tentarmos resolver antes de qualquer outra medida. Se for preciso levar a questão à Justiça, vale o foro da comarca do seu domicílio."
+      ]
+    }
+  ]
+}
