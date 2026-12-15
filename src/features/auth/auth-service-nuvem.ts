@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { naFila } from '@/db/fila';
+import { gravarMeta } from '@/db/sync-meta';
 import {
   atualizarPerfil as gravarPerfil,
   criarUsuarioDaNuvem,
@@ -11,6 +13,7 @@ import {
   type Usuario,
   type UsuarioComSenha,
 } from '@/db/users-repository';
+import { VERSAO, chaveDoAceite } from '@/features/legal';
 import type { ArmazenamentoNaNuvem } from '@/features/sync/nuvem';
 import { CODIGOS_DE_REDE } from '@/lib/firebase/codigos';
 import { registrarAviso, registrarErro } from '@/lib/log';
@@ -200,7 +203,13 @@ export function criarAuthServiceNuvem(dependencias: DependenciasDoAuthNaNuvem): 
       } catch (erro) {
         registrarAviso('Não foi possível enviar a confirmação de e-mail.', somenteCodigo(erro));
       }
-      return abrirSessao(conta.uid, email, nome);
+      const usuario = await abrirSessao(conta.uid, email, nome);
+      try {
+        await naFila(db, () => gravarMeta(db, chaveDoAceite(usuario.id), VERSAO));
+      } catch (erro) {
+        registrarAviso('Não foi possível anotar o aceite dos termos.', erro);
+      }
+      return usuario;
     },
 
     async entrar({ email, senha }) {

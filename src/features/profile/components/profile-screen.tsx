@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronRight, LogOut, Trash2, UserX } from 'lucide-react-native';
+import { ChevronRight, FileText, LogOut, ShieldCheck, Trash2, UserX } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -30,6 +30,7 @@ function Linha({
   detalhe,
   contador,
   destrutiva,
+  link,
   onPress,
 }: {
   Icone: typeof Trash2;
@@ -37,11 +38,13 @@ function Linha({
   detalhe?: string;
   contador?: number;
   destrutiva?: boolean;
+  /** Abre um texto, em vez de fazer uma ação. */
+  link?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={link ? 'link' : 'button'}
       accessibilityLabel={
         contador ? `${rotulo}, ${contador} ${contador === 1 ? 'receita' : 'receitas'}` : rotulo
       }
@@ -65,8 +68,22 @@ function Linha({
   );
 }
 
+function TextosLegais() {
+  return (
+    <View style={styles.cartao}>
+      <Linha Icone={FileText} rotulo="Termos de uso" link onPress={() => router.push('/termos')} />
+      <Linha
+        Icone={ShieldCheck}
+        rotulo="Política de privacidade"
+        link
+        onPress={() => router.push('/privacidade')}
+      />
+    </View>
+  );
+}
+
 export function ProfileScreen() {
-  const { usuario, sair, excluirConta } = useAuth();
+  const { usuario, sair, excluirConta, naNuvem } = useAuth();
   const { contagem, falhou } = useContagem();
   const [confirmandoSaida, setConfirmandoSaida] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
@@ -103,6 +120,7 @@ export function ProfileScreen() {
             onPress={irParaLixeira}
           />
         </View>
+        <TextosLegais />
       </Pagina>
     );
   }
@@ -153,8 +171,16 @@ export function ProfileScreen() {
           onPress={irParaLixeira}
         />
         <Linha Icone={LogOut} rotulo="Sair da conta" onPress={() => setConfirmandoSaida(true)} />
-        <Linha Icone={UserX} rotulo="Excluir conta" destrutiva onPress={() => setExcluindo(true)} />
+        <Linha
+          Icone={UserX}
+          rotulo="Excluir conta"
+          detalhe={naNuvem ? 'Apaga também a cópia na nuvem' : undefined}
+          destrutiva
+          onPress={() => setExcluindo(true)}
+        />
       </View>
+
+      <TextosLegais />
 
       <ConfirmModal
         visivel={confirmandoSaida}
