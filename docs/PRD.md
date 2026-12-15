@@ -11,6 +11,7 @@
 | Conta na nuvem | Decidido: **conta na nuvem com Firebase** (plano Spark), entregue em etapas (issue #31). O app continua funcionando offline e sem conta. Desenho em [`nuvem.md`](nuvem.md). |
 | Login na nuvem | Cadastro, login, recuperação e troca de senha e exclusão de conta pelo Firebase Authentication, com sessão offline e pergunta antes de levar para a conta as receitas criadas sem conta (RF21). |
 | Sincronização | Na conta na nuvem, receitas, lixeira, exclusões definitivas e salvas do catálogo sincronizam entre aparelhos (RF22). |
+| Exclusão dos dados | Excluir a conta apaga também os dados da nuvem, e exige conexão (RF23). |
 | Tamanho das receitas | Os textos do formulário passam a ter tamanho máximo, e a receita aceita até 100 ingredientes e 100 passos (RF03). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
@@ -118,6 +119,11 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * Automática, sem botão: roda ao abrir o app, ao voltar ao primeiro plano, 20 s depois da última edição e de novo depois de uma falha. Sem tempo real e sem segundo plano com o app fechado.
   * Conflito: vale a versão mudada por último; no empate, a da nuvem. Uma receita excluída de vez não volta.
   * O Perfil mostra o estado ("Sincronizado às 14:32", "Sincronizando...", "Sem conexão. Tentaremos de novo.", "Não foi possível sincronizar. Tentaremos de novo.") e quantas receitas ficaram só no aparelho por passarem dos limites.
+
+* **RF23 — Exclusão total dos dados (v1.4):** Excluir a conta na nuvem apaga, mediante a senha, as receitas (inclusive a lixeira), as marcas de exclusão e as salvas guardadas na nuvem, o usuário do serviço de login e a conta, as receitas e a foto no aparelho em uso.
+  * Exige conexão: sem ela, nada é apagado e o app explica por quê.
+  * Se a exclusão falhar no meio, a conta continua, o aparelho não perde nada e a nuvem é reposta na próxima sincronização.
+  * Outros aparelhos com a mesma conta saem dela e mantêm as receitas que já tinham.
 
 ## **2.2 Calculadora Proporcional e Cálculo Reverso**
 
@@ -234,7 +240,7 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 
 * **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
-* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. O login na nuvem (RF21) e a sincronização (RF22) estão feitos; a conta local, sem recuperação de senha, vale quando o serviço não está configurado. Ver [`nuvem.md`](nuvem.md).  
+* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. O login na nuvem (RF21), a sincronização (RF22) e a exclusão dos dados (RF23) estão feitos; a conta local, sem recuperação de senha, vale quando o serviço não está configurado. Ver [`nuvem.md`](nuvem.md).  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
 * **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
 * **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  
