@@ -69,6 +69,12 @@ describe('em produção', () => {
     expect(saidas.warn.mock.calls).toEqual([['ctx', 'Error', 'ERR_SECURESTORE']]);
   });
 
+  it('mostra o código dos erros do Firebase Authentication', () => {
+    registrarErro('ctx', { code: 'auth/internal-error' });
+
+    expect(saidas.error.mock.calls).toEqual([['ctx', 'auth/internal-error']]);
+  });
+
   it.each([
     ['um texto', 'ana@exemplo.com'],
     ['um número', 42],
