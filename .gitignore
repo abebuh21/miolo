@@ -43,3 +43,6 @@ example
 # generated native folders
 /ios
 /android
+
+# prévia local dos e-mails (npm run emails)
+emails/.preview

@@ -58,7 +58,9 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "icones": "node scripts/gerar-icones.mjs",
-    "logos": "node scripts/gerar-logos.mjs"
+    "logos": "node scripts/gerar-logos.mjs",
+    "emails": "node emails/build.mjs",
+    "emails:conferir": "node emails/build.mjs --check"
   },
   "overrides": {
     "@grpc/grpc-js": "~1.14.7"
