@@ -32,7 +32,7 @@ O app usa o `firebase` 12. O 13 pede Node 24, e o CI usa o 22. O `package.json` 
 
 ```text
 usuarios/{uid}                      salvas, atualizadoEm
-usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa
+usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa, ou a marca de que foi apagada
 ```
 
 ### `usuarios/{uid}`
@@ -40,14 +40,14 @@ usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa
 | Campo | Tipo | No aparelho |
 | :-- | :-- | :-- |
 | `salvas` | lista de slugs (até 200, cada um até 80 caracteres) | `receitas_salvas` + `recipes.slug` |
-| `atualizadoEm` | texto ISO | ainda não existe (ver [perguntas em aberto](#riscos-e-perguntas-em-aberto)) |
+| `atualizadoEm` | texto ISO | `meta`, chave `salvas.atualizada.<usuario_id>` |
 
 ### `usuarios/{uid}/receitas/{uuid}`
 
 | Campo | Tipo e limite | Coluna local |
 | :-- | :-- | :-- |
 | `uuid` | texto, igual ao id do documento | `recipes.uuid` |
-| `titulo` | texto, 1 a 120 | `titulo` |
+| `titulo` | texto, 1 a 60 | `titulo` |
 | `categoria` | `paes`, `tortas`, `bolos`, `doces`, `outros` | `categoria` |
 | `icone` | texto, até 80 | `icone` |
 | `nivel` | `facil`, `medio`, `dificil` ou `null` | `nivel` |
@@ -62,7 +62,20 @@ usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa
 | `passos` | lista de até 100: `titulo`, `instrucao`, `duracaoSeg` | `steps` |
 | `servidorAtualizadoEm` | `serverTimestamp()` | nenhuma |
 
+Os tamanhos de texto e de lista estão em `src/features/recipes/limites.ts` (ver [limites](#limites-de-tamanho)).
+
 A ordem das listas é a `posicao`. Não sobem: `id`, `origem` (é sempre `usuario`), `slug`, `usuario_id` (o dono é o caminho) e `salva_em`, que nas receitas da pessoa é igual a `criada_em` e é refeito ao baixar.
+
+### Marca de exclusão
+
+No mesmo caminho, no lugar da receita apagada de vez, com exatamente estes campos:
+
+| Campo | Tipo e limite | No aparelho |
+| :-- | :-- | :-- |
+| `uuid` | texto, igual ao id do documento | `exclusoes_pendentes.uuid` |
+| `apagada` | sempre `true` | nenhuma |
+| `apagadaEm` | texto até 40 | `exclusoes_pendentes.excluida_em` |
+| `servidorAtualizadoEm` | `serverTimestamp()` | nenhuma |
 
 ## Sincronização (etapa 3)
 
@@ -90,16 +103,32 @@ Vale o `atualizadaEm` mais recente. A decisão é desempatar pelo `uuid`; como d
 
 Excluir da lixeira, esvaziá-la e a limpeza dos 30 dias gravam `uuid`, dono e hora em `exclusoes_pendentes`, na mesma transação. Excluir a conta local e atualizar o catálogo não gravam nada (excluir a conta apaga também o que ela tinha pendente). Linhas com `usuario_id = 0` são de quem usava sem conta e são ignoradas.
 
-**Ponto a resolver antes da etapa 3:** se a sincronização simplesmente apagar o documento na nuvem, os outros aparelhos não ficam sabendo, porque a busca pelo que mudou não devolve documentos apagados. Proposta: no lugar da receita, gravar uma **marca de exclusão** (`uuid`, data da exclusão e `servidorAtualizadoEm`). Isso pede uma mudança nas regras, que hoje só aceitam a receita completa.
+**Decidido:** a sincronização não apaga o documento; grava no lugar dele a [marca de exclusão](#marca-de-exclusão). Se apagasse, os outros aparelhos não ficariam sabendo, porque a busca pelo que mudou não devolve documentos apagados.
+
+- A marca é gravada com `set` **sem** `merge`. Com `merge` ou `update`, os campos da receita continuariam no documento e as regras recusariam.
+- Uma marca nunca volta a ser receita: as regras só aceitam trocá-la por outra marca, o que impede um aparelho desatualizado de ressuscitar a receita.
+- O dono ainda pode apagar o documento (a etapa 4 precisa disso). Fora da exclusão da conta, o app não deve apagar: apagada a marca, o mesmo `uuid` aceitaria uma receita de novo.
+- As marcas ficam na nuvem para sempre. São pequenas; limpá-las é uma melhoria futura.
 
 ### Receitas salvas do catálogo
 
 Um documento só (`usuarios/{uid}`), com a lista inteira. A lista mais recente substitui a outra. Slug que este app não conhece é ignorado, sem apagá-lo da nuvem.
 
-### Antes de sincronizar, mudar no app
+## Preparo no aparelho (feito)
 
-- `moverParaLixeira` e `restaurarDaLixeira` **não atualizam `atualizada_em`** hoje. Sem isso, a sincronização não percebe a mudança nem resolve o conflito dela.
-- O formulário **não limita o tamanho dos textos**. Uma receita acima dos limites da tabela seria recusada pelas regras. É preciso limitar os campos e decidir o que fazer com receitas antigas maiores.
+### Datas na lixeira
+
+Mover e restaurar gravam `atualizada_em`, para a sincronização perceber a mudança e resolver o conflito. O prazo de 30 dias continua contando por `excluida_em`. Nenhuma tela mostra nem ordena por `atualizada_em`.
+
+### Limites de tamanho
+
+`src/features/recipes/limites.ts` é o único lugar. Os de título (60), unidade do rendimento (40), link (500), ingredientes (100) e passos (100) repetem as regras; nome do ingrediente (80), substituto (80), título do passo (80) e instrução (2000) só o app confere. O formulário limita os campos e desabilita o botão de adicionar no 100º item, e `validarReceita` recusa o que passar, em todo caminho que grava receita.
+
+Receitas antigas acima dos limites não são cortadas nem apagadas: continuam funcionando, e o erro só aparece quando a pessoa edita e salva. Na etapa 3, **não subir** o que `receitaCabeNaNuvem` recusar (`motivosParaNaoSubir` diz por quê). Ela confere só tamanhos.
+
+### Data das salvas
+
+Salvar ou tirar uma receita do catálogo, e levar as salvas do visitante para uma conta, gravam a hora em `meta` (`salvas.atualizada.<usuario_id>`), na mesma transação; `obterDataDasSalvas` a lê. `null` quer dizer que a lista não mudou desde que o app passou a anotar. Uma receita que sai do catálogo numa atualização do app não muda a data.
 
 ## Conta local e UID (etapa 2, feita)
 
@@ -176,7 +205,7 @@ Receita válida para as gravações (`servidorAtualizadoEm` é do tipo timestamp
 | 4 | Sem autenticação, lê ou cria | nega |
 | 5 | Dono cria com um campo extra (`"admin": true`) | nega |
 | 6 | Dono cria sem um dos campos | nega |
-| 7 | Título com 121 caracteres ou mais | nega |
+| 7 | Título com 61 caracteres ou mais | nega |
 | 8 | Id do documento diferente do campo `uuid` | nega |
 | 9 | Id que não é um UUID (e `uuid` igual a ele) | nega |
 | 10 | `categoria` fora da lista, `rendimentoQtd` 0 ou `nivel` inventado | nega |
@@ -186,13 +215,32 @@ Receita válida para as gravações (`servidorAtualizadoEm` é do tipo timestamp
 | 14 | O mesmo com `"salvas": []` | permite |
 | 15 | Slug com 81 caracteres, um número na lista ou um campo a mais | nega |
 | 16 | Qualquer outro caminho (`outra/coisa`), mesmo autenticado | nega |
+| 17 | Dono cria a marca válida (abaixo) | permite |
+| 18 | A marca com um campo a mais (`"titulo": "x"`) | nega |
+| 19 | A marca sem `apagadaEm` | nega |
+| 20 | A marca com `"apagada": false` | nega |
+| 21 | Dono atualiza um documento que é receita, gravando a marca | permite |
+| 22 | Dono atualiza um documento que é marca, gravando a receita válida | nega |
+| 23 | Dono atualiza um documento que é marca, gravando outra marca | permite |
+| 24 | Outro usuário cria ou atualiza a marca | nega |
+
+Marca válida:
+
+```json
+{
+  "uuid": "11111111-1111-4111-8111-111111111111",
+  "apagada": true,
+  "apagadaEm": "2026-01-01T00:00:00.000Z",
+  "servidorAtualizadoEm": "(timestamp)"
+}
+```
+
+Os casos 21 a 23 são de **atualização**, e o Playground usa o que está gravado no banco: crie antes o documento em Firestore > Dados (o console ignora as regras), com `apagada: true` para os casos 22 e 23 e sem esse campo para o 21. Apague-o depois.
 
 Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso; confira-o na etapa 3, gravando pelo app com `serverTimestamp()`.
 
 ## Riscos e perguntas em aberto
 
-- **Marca de exclusão:** ver [exclusão definitiva](#exclusão-definitiva). Precisa de decisão antes da etapa 3.
-- **Lista de salvas:** não há no aparelho a data da última mudança (tirar uma receita apaga a linha). A etapa 3 precisa guardá-la, por exemplo em `meta`.
 - **Duas listas de salvas mudadas offline:** como a lista inteira substitui a outra, uma das mudanças se perde.
 - **Nome da pessoa:** decidido na etapa 2: vai no `displayName` do Authentication. O nome mudado sem internet não é reenviado depois.
 - **Excluir a conta (etapa 4):** falta apagar os dados do Firestore. Apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.

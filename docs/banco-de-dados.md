@@ -76,7 +76,7 @@ erDiagram
 
 Índices: `recipes` por `origem`, `categoria`, `salva_em`, `excluida_em`, `(usuario_id, excluida_em)` e `slug` e `uuid` (únicos; vários nulos são permitidos); `exclusoes_pendentes` por `usuario_id`; `usuarios` por `email` (único); `ingredients` e `steps` por `receita_id, posicao`.
 
-`meta` guarda informações do próprio banco. Hoje há uma chave: `catalogo_versao`. A sincronização (etapa 3 de [`nuvem.md`](nuvem.md)) vai usar também `sync.ultima.<usuario_id>`, com a marca da última sincronização de cada conta.
+`meta` guarda informações do próprio banco. Hoje há `catalogo_versao`, `nuvem.adocao.<usuario_id>` (resposta sobre as receitas sem conta) e `salvas.atualizada.<usuario_id>` (quando a lista de salvas mudou). A sincronização (etapa 3 de [`nuvem.md`](nuvem.md)) vai usar também `sync.ultima.<usuario_id>`, com a marca da última sincronização de cada conta.
 
 ### `uuid` e exclusões pendentes (V4)
 
@@ -109,10 +109,10 @@ erDiagram
 | `contarMinhasReceitas` | Mesmo critério da aba Minhas |
 | `contarDoUsuario` | Criadas, salvas do catálogo e na lixeira (perfil) |
 | `atualizarReceita` | Só do usuário (RN04) e fora da lixeira; valida; substitui ingredientes e passos |
-| `salvarNativaEmMinhas` | Só nativas (RF05); salvar de novo mantém a data |
-| `removerDeMinhas` | Só nativas; a receita continua no catálogo (RN05) |
-| `moverParaLixeira` | Só do usuário (RN04); não reinicia o prazo de quem já está lá |
-| `restaurarDaLixeira` | Só do usuário e que esteja na lixeira; volta para Minhas Receitas |
+| `salvarNativaEmMinhas` | Só nativas (RF05); salvar de novo mantém a data. Anota quando a lista mudou |
+| `removerDeMinhas` | Só nativas; a receita continua no catálogo (RN05). Anota quando a lista mudou |
+| `moverParaLixeira` | Só do usuário (RN04); não reinicia o prazo de quem já está lá. Grava `atualizada_em` |
+| `restaurarDaLixeira` | Só do usuário e que esteja na lixeira; volta para Minhas Receitas. Grava `atualizada_em` |
 | `listarLixeira` | Excluídas mais recentes primeiro |
 | `excluirDefinitivamente` | Só do que já está na lixeira (exclusão em duas etapas, RN05); anota em `exclusoes_pendentes` |
 | `esvaziarLixeira` | Apaga toda a lixeira, anota em `exclusoes_pendentes` e devolve a quantidade |

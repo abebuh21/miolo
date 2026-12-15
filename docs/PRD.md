@@ -10,6 +10,7 @@
 | :---- | :---- |
 | Conta na nuvem | Decidido: **conta na nuvem com Firebase** (plano Spark), entregue em etapas (issue #31). O app continua funcionando offline e sem conta. Desenho em [`nuvem.md`](nuvem.md). |
 | Login na nuvem | Cadastro, login, recuperação e troca de senha e exclusão de conta pelo Firebase Authentication, com sessão offline e pergunta antes de levar para a conta as receitas criadas sem conta (RF21). |
+| Tamanho das receitas | Os textos do formulário passam a ter tamanho máximo, e a receita aceita até 100 ingredientes e 100 passos (RF03). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
 
@@ -83,6 +84,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * Lista de Ingredientes: Nome (obrigatório), quantidade base, unidade de medida (g, ml, un, colher de sopa, colher de chá, xícara, pitada), indicador "Escala com o rendimento" e campo opcional "Substituto testado". Cada ingrediente tem um cabeçalho ("Ingrediente 1", "Ingrediente 2"…) com ícone de lixeira para removê-lo. A receita exige no mínimo 1 ingrediente (RN07).  
   * Lista de Passos (reordenável por arrastar): Título curto, instrução detalhada e duração opcional em minutos/segundos ("Sem timer" quando vazia). Cada passo também tem ícone de lixeira para removê-lo, com no mínimo 1 passo (RN07). Com um único ingrediente ou passo, o botão de remover fica desabilitado e a legenda "Mínimo de 1 ingrediente" / "Mínimo de 1 passo" explica o motivo.  
   * Ação principal: "Salvar em Minhas Receitas".  
+  * **Limites (v1.4):** título até 60 caracteres, unidade do rendimento 40, link do vídeo 500, nome e substituto do ingrediente 80, título do passo 80 e instrução 2000; no máximo 100 ingredientes e 100 passos. Receitas já gravadas acima disso não são cortadas: o app pede para encurtar quando forem editadas.  
 * **RF04 — Editar e Excluir Receitas:** O usuário pode editar qualquer campo ou excluir apenas as receitas criadas por ele mesmo.  
   * **Editar:** A tela "Editar receita" reaproveita o formulário do RF03 já preenchido, com o botão "Salvar alterações" e o aviso "As alterações valem só para esta receita. Receitas do catálogo não mudam."  
   * **Mover para a lixeira:** O botão "Mover para a lixeira" (na tela de edição) abre um modal de confirmação com o título "Mover para a lixeira?", um texto informando que a receita pode ser restaurada em até 30 dias e dois botões: "Mover para a lixeira" (ação destrutiva) e "Manter receita". A exclusão definitiva só acontece na Lixeira (RF18).  
