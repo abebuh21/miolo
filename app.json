@@ -9,15 +9,12 @@
     "userInterfaceStyle": "light",
     "platforms": ["ios", "android"],
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.miolo.app"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#F7D6CE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
