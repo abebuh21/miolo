@@ -62,6 +62,8 @@
     "test:regras": "firebase emulators:exec --only firestore --project demo-miolo \"jest --config jest.regras.config.js --runInBand\"",
     "icones": "node scripts/gerar-icones.mjs",
     "logos": "node scripts/gerar-logos.mjs",
+    "emails": "node emails/build.mjs",
+    "emails:conferir": "node emails/build.mjs --check",
     "gerar:legal": "node scripts/gerar-paginas-legais.mjs"
   },
   "overrides": {

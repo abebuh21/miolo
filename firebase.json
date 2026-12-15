@@ -12,5 +12,9 @@
       "enabled": false
     },
     "singleProjectMode": true
+  },
+  "hosting": {
+    "public": "emails/hosting",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
   }
 }

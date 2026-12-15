@@ -6,6 +6,9 @@ import { CadastroScreen } from '@/features/auth/components/cadastro-screen';
 import { LoginScreen } from '@/features/auth/components/login-screen';
 import { ProfileScreen } from '@/features/profile/components/profile-screen';
 
+// A primeira renderização, sem cache, passa dos 5 s padrão.
+jest.setTimeout(30_000);
+
 const mockPush = jest.fn();
 let mockAuth: Record<string, unknown>;
 
