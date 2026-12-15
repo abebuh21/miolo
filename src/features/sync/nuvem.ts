@@ -31,7 +31,14 @@ export interface ArmazenamentoNaNuvem {
   gravarPessoa(uid: string, pessoa: PessoaNaNuvem): Promise<void>;
   /** Tudo ou nada. Só termina depois de o servidor confirmar. */
   gravarLote(uid: string, itens: Gravacao[]): Promise<void>;
+  /**
+   * Apaga receitas e marcas, em páginas, e por último o documento da pessoa. Repetir não dá erro.
+   * `antesDeApagar` roda uma vez, antes da primeira exclusão: se não rodou, nada foi apagado.
+   */
+  apagarTudo(uid: string, antesDeApagar?: () => Promise<void>): Promise<void>;
 }
+
+export const DOCUMENTOS_POR_EXCLUSAO = 400;
 
 /** Falha da nuvem, só com o código (`unavailable`, `permission-denied`, ...). */
 export class ErroDaNuvem extends Error {

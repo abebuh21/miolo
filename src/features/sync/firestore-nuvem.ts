@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * A nuvem de verdade. O SDK só é carregado quando usado, como em `cliente.ts`. Sem teste
- * automático: a verificação é no aparelho.
+ * A nuvem de verdade. O SDK só é carregado quando usado, como em `cliente.ts`. O teste usa um SDK
+ * de mentira: o comportamento real se confere no aparelho.
  */
 import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 
 import { obterAuth, obterFirestore } from '@/lib/firebase/cliente';
 
 import {
+  DOCUMENTOS_POR_EXCLUSAO,
   ErroDaNuvem,
   horarioDoTexto,
   TAMANHO_DA_PAGINA,
@@ -50,7 +51,13 @@ export function criarNuvemDoFirestore(): ArmazenamentoNaNuvem {
     async uidLogado() {
       const auth = await obterAuth();
       await auth.authStateReady();
-      return auth.currentUser?.uid ?? null;
+      const usuario = auth.currentUser;
+      // Só chamam com conta da nuvem: ninguém aqui quer dizer que o SDK já saiu dela.
+      if (!usuario) throw new ErroDaNuvem('auth/no-current-user');
+      // O token guardado vale por até 1 h depois de a conta ser excluída em outro aparelho;
+      // perguntar ao servidor evita regravar dados de uma conta que não existe mais.
+      await comPrazo(usuario.reload());
+      return usuario.uid;
     },
 
     async lerReceitas(uid, desde, proxima) {
@@ -110,6 +117,31 @@ export function criarNuvemDoFirestore(): ArmazenamentoNaNuvem {
         });
       }
       await comPrazo(lote.commit());
+    },
+
+    async apagarTudo(uid, antesDeApagar) {
+      const db = await banco();
+      const { collection, deleteDoc, doc, getDocsFromServer, limit, query, writeBatch } = sdk();
+      const receitas = query(
+        collection(db, 'usuarios', uid, 'receitas'),
+        limit(DOCUMENTOS_POR_EXCLUSAO),
+      );
+      let avisado = false;
+      const avisar = async () => {
+        if (!avisado) await antesDeApagar?.();
+        avisado = true;
+      };
+
+      for (;;) {
+        const { docs } = await comPrazo(getDocsFromServer(receitas));
+        if (docs.length === 0) break;
+        await avisar();
+        const lote = writeBatch(db);
+        for (const documento of docs) lote.delete(documento.ref);
+        await comPrazo(lote.commit());
+      }
+      await avisar();
+      await comPrazo(deleteDoc(doc(db, 'usuarios', uid)));
     },
   };
 }

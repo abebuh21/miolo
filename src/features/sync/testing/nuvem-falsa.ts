@@ -9,7 +9,15 @@ import {
   type PessoaNaNuvem,
 } from '../nuvem';
 
-type Operacao = 'lerReceitas' | 'lerPessoa' | 'gravarPessoa' | 'gravarLote';
+type Operacao =
+  | 'lerReceitas'
+  | 'lerPessoa'
+  | 'gravarPessoa'
+  | 'gravarLote'
+  // As três de `apagarTudo`: cada página é uma leitura e um lote.
+  | 'lerParaApagar'
+  | 'apagarLote'
+  | 'apagarPessoa';
 type Guardado = { dados: Record<string, unknown>; horario: string };
 type Falha = { operacao: Operacao; code: string; depois: number; vezes: number };
 
@@ -19,7 +27,7 @@ const copiar = <T>(valor: T): T => JSON.parse(JSON.stringify(valor)) as T;
  * Firestore em memória: relógio próprio e crescente, o mesmo horário para um lote, paginação,
  * lote tudo ou nada e as regras de `firestore.rules` que importam para o motor.
  */
-export function criarNuvemFalsa({ tamanhoDaPagina = 300 } = {}) {
+export function criarNuvemFalsa({ tamanhoDaPagina = 300, porExclusao = 400 } = {}) {
   const receitas = new Map<string, Map<string, Guardado>>();
   const pessoas = new Map<string, Record<string, unknown>>();
   const falhas: Falha[] = [];
@@ -37,6 +45,8 @@ export function criarNuvemFalsa({ tamanhoDaPagina = 300 } = {}) {
     /** Uma entrada por gravação confirmada: os `uuid` do lote, ou `pessoa`. */
     escritas: [] as string[][],
     leituras: 0,
+    /** Quantos documentos saíram em cada lote de exclusão. */
+    exclusoes: [] as number[],
     /** Chamado antes de cada lote, para simular algo acontecendo durante o envio. */
     antesDeGravar: undefined as undefined | (() => Promise<void>),
     /** O próximo lote cai depois de metade das gravações, sem nada ficar valendo. */
@@ -134,6 +144,26 @@ export function criarNuvemFalsa({ tamanhoDaPagina = 300 } = {}) {
       }
       receitas.set(uid, depois);
       nuvem.escritas.push(itens.map((item) => item.uuid));
+    },
+
+    async apagarTudo(uid, antesDeApagar) {
+      let avisado = false;
+      const avisar = async () => {
+        if (!avisado) await antesDeApagar?.();
+        avisado = true;
+      };
+      for (;;) {
+        chamar('lerParaApagar', uid);
+        const pagina = [...doUsuario(uid).keys()].slice(0, porExclusao);
+        if (pagina.length === 0) break;
+        await avisar();
+        chamar('apagarLote', uid);
+        for (const id of pagina) doUsuario(uid).delete(id);
+        nuvem.exclusoes.push(pagina.length);
+      }
+      await avisar();
+      chamar('apagarPessoa', uid);
+      pessoas.delete(uid);
     },
   };
 
