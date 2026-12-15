@@ -16,6 +16,8 @@ import type {
 } from '@/features/recipes/types';
 import { validarReceita } from '@/features/recipes/validation';
 
+import { marcarSalvasAtualizadas } from './data-das-salvas';
+
 type LinhaReceita = {
   id: number;
   titulo: string;
@@ -431,19 +433,38 @@ export async function atualizarReceita(
   return (await obterReceita(db, usuarioId, id))!;
 }
 
-/** RF05. Salvar de novo mantém a data original. Não altera o conteúdo da receita. */
+let filaDasSalvas: Promise<unknown> = Promise.resolve();
+
+/**
+ * Uma mudança nas salvas por vez: o expo-sqlite não aceita duas transações ao mesmo tempo, e
+ * a pessoa pode tocar em dois marcadores em seguida.
+ */
+function mudarSalvas(db: SQLiteDatabase, mudanca: () => Promise<void>): Promise<void> {
+  const vez = filaDasSalvas.then(() => db.withTransactionAsync(mudanca));
+  filaDasSalvas = vez.catch(() => {});
+  return vez;
+}
+
+/**
+ * RF05. Salvar de novo mantém a data original. Não altera o conteúdo da receita.
+ * `salvaEm` é a posição na lista (o "Desfazer" passa a data antiga); `agora`, quando a lista mudou.
+ */
 export async function salvarNativaEmMinhas(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  salvaEm: Date = new Date(),
   agora: Date = new Date(),
 ): Promise<void> {
-  await buscarNativa(db, usuarioId, id);
-  await db.runAsync(
-    `INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em) VALUES (?, ?, ?)
-     ON CONFLICT (usuario_id, receita_id) DO NOTHING`,
-    [usuarioId, id, agora.toISOString()],
-  );
+  await mudarSalvas(db, async () => {
+    await buscarNativa(db, usuarioId, id);
+    const { changes } = await db.runAsync(
+      `INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em) VALUES (?, ?, ?)
+       ON CONFLICT (usuario_id, receita_id) DO NOTHING`,
+      [usuarioId, id, salvaEm.toISOString()],
+    );
+    if (changes > 0) await marcarSalvasAtualizadas(db, usuarioId, agora);
+  });
 }
 
 /** RN05: remover uma nativa de Minhas Receitas não a tira do catálogo. */
@@ -451,14 +472,19 @@ export async function removerDeMinhas(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  agora: Date = new Date(),
 ): Promise<void> {
-  await buscarNativa(db, usuarioId, id);
-  await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ? AND receita_id = ?', [
-    usuarioId,
-    id,
-  ]);
+  await mudarSalvas(db, async () => {
+    await buscarNativa(db, usuarioId, id);
+    const { changes } = await db.runAsync(
+      'DELETE FROM receitas_salvas WHERE usuario_id = ? AND receita_id = ?',
+      [usuarioId, id],
+    );
+    if (changes > 0) await marcarSalvasAtualizadas(db, usuarioId, agora);
+  });
 }
 
+/** `atualizada_em` muda junto, para a sincronização perceber. O prazo conta por `excluida_em`. */
 export async function moverParaLixeira(
   db: SQLiteDatabase,
   usuarioId: number,
@@ -467,16 +493,24 @@ export async function moverParaLixeira(
 ): Promise<void> {
   // Rejeitar quem já está na lixeira impede que o prazo de 30 dias recomece.
   exigirForaDaLixeira(await buscarDoUsuario(db, usuarioId, id));
-  await db.runAsync('UPDATE recipes SET excluida_em = ? WHERE id = ?', [agora.toISOString(), id]);
+  await db.runAsync('UPDATE recipes SET excluida_em = ?, atualizada_em = ? WHERE id = ?', [
+    agora.toISOString(),
+    agora.toISOString(),
+    id,
+  ]);
 }
 
 export async function restaurarDaLixeira(
   db: SQLiteDatabase,
   usuarioId: number,
   id: number,
+  agora: Date = new Date(),
 ): Promise<void> {
   exigirNaLixeira(await buscarDoUsuario(db, usuarioId, id));
-  await db.runAsync('UPDATE recipes SET excluida_em = NULL WHERE id = ?', [id]);
+  await db.runAsync('UPDATE recipes SET excluida_em = NULL, atualizada_em = ? WHERE id = ?', [
+    agora.toISOString(),
+    id,
+  ]);
 }
 
 export async function listarLixeira(

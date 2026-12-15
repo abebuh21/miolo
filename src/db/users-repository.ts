@@ -3,6 +3,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { SENHA_NA_NUVEM } from '@/features/auth/password-hash';
 import { ErroDeDominio } from '@/features/recipes/errors';
 
+import { esquecerDataDasSalvas, marcarSalvasAtualizadas } from './data-das-salvas';
+
 export type Usuario = {
   id: number;
   nome: string;
@@ -108,7 +110,14 @@ export async function criarUsuario(
         "UPDATE recipes SET usuario_id = ? WHERE usuario_id = 0 AND origem = 'usuario'",
         [id],
       );
-      await db.runAsync('UPDATE receitas_salvas SET usuario_id = ? WHERE usuario_id = 0', [id]);
+      const salvas = await db.runAsync(
+        'UPDATE receitas_salvas SET usuario_id = ? WHERE usuario_id = 0',
+        [id],
+      );
+      if (salvas.changes > 0) {
+        await marcarSalvasAtualizadas(db, id, agora);
+        await esquecerDataDasSalvas(db, 0);
+      }
     }
   });
 
@@ -159,6 +168,7 @@ export async function contarReceitasDoVisitante(db: SQLiteDatabase): Promise<num
 export async function adotarReceitasDoVisitante(
   db: SQLiteDatabase,
   usuarioId: number,
+  agora: Date = new Date(),
 ): Promise<void> {
   await db.withTransactionAsync(async () => {
     await exigirUsuario(db, usuarioId);
@@ -167,12 +177,15 @@ export async function adotarReceitasDoVisitante(
       [usuarioId],
     );
     // A conta pode já ter salvo a mesma receita do catálogo.
-    await db.runAsync(
+    const novas = await db.runAsync(
       `INSERT OR IGNORE INTO receitas_salvas (usuario_id, receita_id, salva_em)
        SELECT ?, receita_id, salva_em FROM receitas_salvas WHERE usuario_id = 0`,
       [usuarioId],
     );
-    await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = 0');
+    if (novas.changes > 0) await marcarSalvasAtualizadas(db, usuarioId, agora);
+    const tiradas = await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = 0');
+    // O visitante não sincroniza: sem salvas, a data dele não quer dizer mais nada.
+    if (tiradas.changes > 0) await esquecerDataDasSalvas(db, 0);
   });
 }
 
@@ -215,6 +228,7 @@ export async function excluirUsuario(db: SQLiteDatabase, id: number): Promise<vo
     await exigirUsuario(db, id);
     await db.runAsync("DELETE FROM recipes WHERE usuario_id = ? AND origem = 'usuario'", [id]);
     await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ?', [id]);
+    await esquecerDataDasSalvas(db, id);
     await db.runAsync('DELETE FROM exclusoes_pendentes WHERE usuario_id = ?', [id]);
     await db.runAsync('DELETE FROM usuarios WHERE id = ?', [id]);
   });
