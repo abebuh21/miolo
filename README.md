@@ -13,6 +13,10 @@ npx expo start
 
 Abra com o app Expo Go (Android/iOS) lendo o QR code.
 
+### Variáveis de ambiente (opcionais)
+
+A conta na nuvem (em construção, ver `docs/nuvem.md`) usa um projeto do Firebase. Sem configuração, o app funciona normalmente, só com o banco do aparelho. Para configurar, copie `.env.example` para `.env` e preencha as 6 variáveis `EXPO_PUBLIC_FIREBASE_*` com a configuração do app Web do console. O `.env` **nunca vai para o Git**. Depois de mudá-lo, rode `npx expo start --clear`.
+
 ## Scripts
 
 | Comando | O que faz |
@@ -72,10 +76,11 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
+- `src/lib/firebase`: configuração e acesso ao Firebase, carregado só quando usado. Ver `docs/nuvem.md`
 - `src/lib`: utilitários do app, como o registrador de erros (em produção, só o contexto e o nome do erro)
 - `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
-- `docs/PRD.md`: requisitos (v1.3)
+- `docs/PRD.md`: requisitos (v1.4)
 - `docs/design`: links e notas do design
 
 ## Fluxo de trabalho
@@ -89,4 +94,4 @@ Sugestões são bem-vindas por issue (ver `CONTRIBUTING.md`); vulnerabilidades, 
 ## Pendências importantes
 
 - Confirmar a licença do desenho do nome "Miolo" (fonte Super Water, que o app não carrega) antes de um uso comercial. Ver `docs/licencas.md`.
-- Decidir onde a conta de usuário vive (local ou serviço de autenticação). Ver PRD, seção 8.
+- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Hoje a conta ainda é só local. Ver `docs/nuvem.md`.
