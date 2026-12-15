@@ -87,6 +87,23 @@ function lerPessoa(dados: Record<string, unknown>): PessoaNaNuvem | null {
 }
 
 const ciclos = new WeakMap<SQLiteDatabase, Promise<unknown>>();
+const pausadas = new WeakMap<SQLiteDatabase, Set<number>>();
+
+const estaPausada = (db: SQLiteDatabase, usuarioId: number) =>
+  pausadas.get(db)?.has(usuarioId) ?? false;
+
+/**
+ * Nenhum ciclo da conta começa até retomar, e o que está rodando é cancelado. Só termina depois
+ * de ele sair, para nada ser gravado na nuvem em seguida.
+ */
+export async function pausarSincronizacao(db: SQLiteDatabase, usuarioId: number): Promise<void> {
+  pausadas.set(db, (pausadas.get(db) ?? new Set()).add(usuarioId));
+  await ciclos.get(db);
+}
+
+export function retomarSincronizacao(db: SQLiteDatabase, usuarioId: number): void {
+  pausadas.get(db)?.delete(usuarioId);
+}
 
 /**
  * `null`: não há conta da nuvem logada para este usuário, ou o ciclo foi cancelado. Um ciclo por
@@ -108,7 +125,7 @@ async function executarCiclo({
   agora = () => new Date(),
   cancelado = () => false,
 }: OpcoesDaSincronizacao): Promise<ResumoDaSincronizacao | null> {
-  if (usuarioLocal <= 0) return null;
+  if (usuarioLocal <= 0 || estaPausada(db, usuarioLocal)) return null;
   const uid = await obterUidDaConta(db, usuarioLocal);
   if (!uid || (await nuvem.uidLogado()) !== uid) return null;
 
@@ -119,7 +136,7 @@ async function executarCiclo({
     resumo.ignoradas += 1;
   };
   const seguir = () => {
-    if (cancelado()) throw new Cancelada();
+    if (cancelado() || estaPausada(db, usuarioLocal)) throw new Cancelada();
   };
   let mudou = false;
 
