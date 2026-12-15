@@ -27,7 +27,7 @@ type EmptyNotebookProps = {
 
 export function EmptyNotebook({ onExplorar, onCriar }: EmptyNotebookProps) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, styles.notebook]}>
       <View style={styles.illustration} aria-hidden>
         <NotebookIllustration />
       </View>
@@ -129,10 +129,15 @@ const styles = StyleSheet.create({
     gap: spacing.xxl,
     paddingTop: spacing.xxxl,
   },
+  notebook: {
+    paddingTop: spacing.md,
+  },
   illustration: {
-    width: '100%',
-    maxWidth: 240,
-    aspectRatio: 240 / 200,
+    // Medidas fixas: com largura em % e aspectRatio, a altura sobra acima e abaixo do desenho.
+    width: 240,
+    height: 200,
+    // Compensa a margem vazia embaixo do desenho.
+    marginBottom: -spacing.sm,
   },
   message: {
     alignItems: 'center',
