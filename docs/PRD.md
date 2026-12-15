@@ -12,6 +12,7 @@
 | Login na nuvem | Cadastro, login, recuperação e troca de senha e exclusão de conta pelo Firebase Authentication, com sessão offline e pergunta antes de levar para a conta as receitas criadas sem conta (RF21). |
 | Sincronização | Na conta na nuvem, receitas, lixeira, exclusões definitivas e salvas do catálogo sincronizam entre aparelhos (RF22). |
 | Exclusão dos dados | Excluir a conta apaga também os dados da nuvem, e exige conexão (RF23). |
+| Documentos legais | Termos de uso e Política de privacidade dentro do app e em páginas públicas (RF24). |
 | Tamanho das receitas | Os textos do formulário passam a ter tamanho máximo, e a receita aceita até 100 ingredientes e 100 passos (RF03). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
@@ -124,6 +125,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * Exige conexão: sem ela, nada é apagado e o app explica por quê.
   * Se a exclusão falhar no meio, a conta continua, o aparelho não perde nada e a nuvem é reposta na próxima sincronização.
   * Outros aparelhos com a mesma conta saem dela e mantêm as receitas que já tinham.
+* **RF24 — Termos de uso e Política de privacidade (v1.4):** Os dois textos abrem dentro do app, com ou sem sessão, a partir do Login, do Cadastro (inclusive da linha de aceite) e do Perfil, com versão, data e e-mail de contato. Há páginas públicas geradas dos mesmos textos. Ao criar a conta na nuvem, a versão aceita é anotada só no aparelho.
 
 ## **2.2 Calculadora Proporcional e Cálculo Reverso**
 
@@ -245,6 +247,6 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 * **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
 * **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  
 * **Ligação do prompt/protótipo:** no Figma, a tela C6 não tem link vindo do C3 (que mostra o passo 2 de 6); ela é alcançada ao concluir o último passo. A implementação deve fazer essa ligação.  
-* Definir o texto exato dos Termos de uso e da Política de privacidade exibidos no Cadastro.  
+* Revisar com quem entende de direito digital os Termos de uso e a Política de privacidade (RF24) antes de publicar nas lojas.  
 * Acessibilidade: confirmar contraste do texto creme sobre o fundo Morango no splash e oferecer a versão sem animação (RF15).  
 * Criar variante "desabilitado" nos componentes Card Ingrediente e Card de Passo.

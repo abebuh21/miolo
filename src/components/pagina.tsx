@@ -6,7 +6,15 @@ import { CabecalhoComVoltar } from '@/components/cabecalho-com-voltar';
 import { colors, layout, spacing } from '@/theme';
 
 /** Tela secundária: cabeçalho com voltar e conteúdo que rola e sobe com o teclado. */
-export function Pagina({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Pagina({
+  titulo,
+  onVoltar,
+  children,
+}: {
+  titulo: string;
+  onVoltar?: () => void;
+  children: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -24,7 +32,7 @@ export function Pagina({ titulo, children }: { titulo: string; children: ReactNo
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag">
         <View style={styles.coluna}>
-          <CabecalhoComVoltar titulo={titulo} />
+          <CabecalhoComVoltar titulo={titulo} onVoltar={onVoltar} />
           {children}
         </View>
       </ScrollView>

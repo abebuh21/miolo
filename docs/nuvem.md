@@ -1,6 +1,6 @@
 # Conta na nuvem
 
-Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), **3. sincronização** (feita), **4. fechamento** (feita: a exclusão da conta apaga os dados na nuvem e as regras têm teste automático; os Termos ficam na [issue #32](https://github.com/abebuh21/miolo/issues/32)). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); as receitas e as salvas de quem está logado [sincronizam](#sincronização) com o Firestore. Sem conta, sem configuração ou com conta local, nada sai do aparelho.
+Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), **3. sincronização** (feita), **4. fechamento** (feita: a exclusão da conta apaga os dados na nuvem e as regras têm teste automático; os [Termos e a Política](conta.md#termos-de-uso-e-política-de-privacidade) vieram depois). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); as receitas e as salvas de quem está logado [sincronizam](#sincronização) com o Firestore. Sem conta, sem configuração ou com conta local, nada sai do aparelho.
 
 ## Decisões
 
@@ -190,7 +190,7 @@ Leituras, gravações, exclusões e armazenamento têm limites, e há um tamanho
 
 ## O que sai do aparelho
 
-Para a Política de Privacidade ([issue #32](https://github.com/abebuh21/miolo/issues/32)). Só com conta na nuvem. Desde a etapa 2:
+A [Política de Privacidade](https://abebuh21.github.io/miolo/privacidade/) descreve esta lista: se ela mudar, mude também o texto (ver [`conta.md`](conta.md#termos-de-uso-e-política-de-privacidade)). Só com conta na nuvem. Desde a etapa 2:
 
 - e-mail, senha e nome, para o Firebase Authentication;
 - dados técnicos que o Google coleta ao atender o serviço (conferir nos termos do Firebase).

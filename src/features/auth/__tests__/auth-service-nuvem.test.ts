@@ -2,8 +2,10 @@
  * @jest-environment node
  */
 import { migrarBanco } from '@/db/migrations';
+import { lerMeta } from '@/db/sync-meta';
 import { bancoEmMemoria } from '@/db/testing/banco-em-memoria';
 import { criarUsuario } from '@/db/users-repository';
+import { VERSAO, chaveDoAceite } from '@/features/legal';
 
 import { receitasAOferecer, responderAdocao } from '../adocao';
 import type { ArmazenamentoDeSessao, AuthService, SessaoGuardada } from '../auth-service';
@@ -94,6 +96,20 @@ describe('cadastro', () => {
     expect(guardada).toEqual({ tipo: 'usuario', usuarioId: usuario.id });
     expect(firebase.conta(EMAIL)).toMatchObject({ nome: 'Ana' });
     expect(firebase.chamadas).toContain('enviarVerificacaoDeEmail');
+  });
+
+  it('anota no aparelho a versão dos textos aceitos', async () => {
+    const { id } = await servico.cadastrar(CADASTRO);
+
+    await expect(lerMeta(db, chaveDoAceite(id))).resolves.toBe(VERSAO);
+  });
+
+  it('sem conta, não anota aceite', async () => {
+    await servico.continuarSemConta();
+
+    await expect(
+      db.getAllAsync("SELECT * FROM meta WHERE chave LIKE 'legal.%'"),
+    ).resolves.toEqual([]);
   });
 
   it('não guarda a senha no aparelho', async () => {

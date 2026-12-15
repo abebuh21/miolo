@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View, TextInput } from 'react-native';
 
 import { Botao } from '@/components/form/botao';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
+import { LinksLegais } from '@/features/legal/components/links-legais';
 import { registrarAviso } from '@/lib/log';
 import { colors, spacing, typography } from '@/theme';
 
@@ -62,6 +63,8 @@ export function CadastroScreen() {
       setCarregando(false);
     }
   };
+
+  const alternarAceite = () => setAceitouTermos((atual) => !atual);
 
   return (
     <AuthShell tom="folha" titulo="Criar conta" onVoltar={voltarParaLogin}>
@@ -126,20 +129,41 @@ export function CadastroScreen() {
         onSubmitEditing={enviar}
       />
 
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: aceitouTermos }}
-        accessibilityLabel="Li e aceito os Termos de uso e a Política de privacidade"
-        onPress={() => setAceitouTermos((atual) => !atual)}
-        style={styles.termos}>
-        <View style={[styles.caixa, aceitouTermos && styles.caixaMarcada]} aria-hidden>
-          {aceitouTermos && <Check size={18} strokeWidth={3.5} color={colors.papel} />}
+      <View style={styles.termos}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: aceitouTermos }}
+          accessibilityLabel="Li e aceito os Termos de uso e a Política de privacidade"
+          onPress={alternarAceite}
+          style={styles.alvoDaCaixa}>
+          <View style={[styles.caixa, aceitouTermos && styles.caixaMarcada]} aria-hidden>
+            {aceitouTermos && <Check size={18} strokeWidth={3.5} color={colors.papel} />}
+          </View>
+        </Pressable>
+        <View style={styles.frase}>
+          {/* O leitor de tela já ouve a frase inteira no rótulo da caixa. */}
+          <Text style={styles.termosTexto} onPress={alternarAceite} aria-hidden>
+            Li e aceito os
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Termos de uso"
+            onPress={() => router.push('/termos')}
+            style={styles.linkDoAceite}>
+            <Text style={[styles.termosTexto, styles.destaque]}>Termos de uso</Text>
+          </Pressable>
+          <Text style={styles.termosTexto} onPress={alternarAceite} aria-hidden>
+            e a
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Política de privacidade"
+            onPress={() => router.push('/privacidade')}
+            style={styles.linkDoAceite}>
+            <Text style={[styles.termosTexto, styles.destaque]}>Política de privacidade</Text>
+          </Pressable>
         </View>
-        <Text style={styles.termosTexto}>
-          Li e aceito os <Text style={styles.destaque}>Termos de uso</Text> e a{' '}
-          <Text style={styles.destaque}>Política de privacidade</Text>.
-        </Text>
-      </Pressable>
+      </View>
 
       {naNuvem ? (
         <Text style={styles.nota}>Para criar a conta você precisa estar online.</Text>
@@ -166,6 +190,8 @@ export function CadastroScreen() {
         </Pressable>
       </View>
 
+      <LinksLegais />
+
       <Image
         source={require('@/assets/auth/assinatura.svg')}
         style={styles.assinatura}
@@ -188,8 +214,26 @@ const styles = StyleSheet.create({
   termos: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
+  },
+  alvoDaCaixa: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  frase: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.xs,
+  },
+  linkDoAceite: {
+    minWidth: 44,
     minHeight: 44,
+    justifyContent: 'center',
+    flexShrink: 1,
   },
   caixa: {
     width: 28,
@@ -207,10 +251,10 @@ const styles = StyleSheet.create({
   },
   termosTexto: {
     ...typography.fieldHint,
-    flex: 1,
     color: colors.textoMedio,
   },
   destaque: {
+    textDecorationLine: 'underline',
     color: colors.morangoDoce,
   },
   rodape: {

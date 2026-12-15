@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View, TextInput } from 'react-native';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { Botao } from '@/components/form/botao';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
+import { LinksLegais } from '@/features/legal/components/links-legais';
 import { registrarAviso } from '@/lib/log';
 import { colors, spacing, typography } from '@/theme';
 
@@ -121,6 +122,8 @@ export function LoginScreen() {
           <Text style={styles.link}>Criar conta</Text>
         </Pressable>
       </View>
+
+      <LinksLegais />
 
       <ConfirmModal
         visivel={aviso}

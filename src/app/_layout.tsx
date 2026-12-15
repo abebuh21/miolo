@@ -102,6 +102,12 @@ function Rotas() {
           />
         </Stack.Protected>
       </Stack.Protected>
+      {/* Abrem com ou sem sessão. Ficam por último para não virarem a tela inicial. */}
+      <Stack.Screen name="termos" options={{ headerShown: false, title: 'Termos de uso' }} />
+      <Stack.Screen
+        name="privacidade"
+        options={{ headerShown: false, title: 'Política de privacidade' }}
+      />
     </Stack>
   );
 }

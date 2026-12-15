@@ -61,7 +61,8 @@
     "test": "jest",
     "test:regras": "firebase emulators:exec --only firestore --project demo-miolo \"jest --config jest.regras.config.js --runInBand\"",
     "icones": "node scripts/gerar-icones.mjs",
-    "logos": "node scripts/gerar-logos.mjs"
+    "logos": "node scripts/gerar-logos.mjs",
+    "gerar:legal": "node scripts/gerar-paginas-legais.mjs"
   },
   "overrides": {
     "@grpc/grpc-js": "~1.14.7"
@@ -69,6 +70,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/assets/(.*)$": "<rootDir>/assets/$1"
+    },
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/regras/"
