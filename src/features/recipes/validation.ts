@@ -1,3 +1,4 @@
+import { motivosParaNaoSubir } from './limites';
 import { CATEGORIAS, NIVEIS, UNIDADES_INGREDIENTE, type NovaReceita } from './types';
 
 export type ErroDeValidacao = {
@@ -99,5 +100,6 @@ export function validarReceita(entrada: NovaReceita): ErroDeValidacao[] {
     }
   });
 
-  return erros;
+  // Por último: num campo com dois problemas, a tela mostra o primeiro.
+  return [...erros, ...motivosParaNaoSubir(entrada)];
 }
