@@ -1,4 +1,5 @@
 /** Quando rodar a sincronização. Um ciclo por vez; o que chega durante um vira um ciclo extra. */
+import { CODIGOS_DE_REDE, CODIGOS_DE_SESSAO_ENCERRADA } from '@/lib/firebase/codigos';
 import { registrarAviso } from '@/lib/log';
 
 import type { ResumoDaSincronizacao } from './sincronizar';
@@ -7,9 +8,8 @@ export const ESPERA_APOS_EDITAR_MS = 20_000;
 export const INTERVALO_NO_PRIMEIRO_PLANO_MS = 60_000;
 export const ESPERAS_APOS_FALHA_MS = [2, 4, 8, 15].map((minutos) => minutos * 60_000);
 
-const CODIGOS_DE_REDE = ['unavailable', 'deadline-exceeded', 'auth/network-request-failed'];
 /** Repetir sozinho não resolve: só o próximo gatilho tenta de novo. */
-const CODIGOS_DE_ACESSO = ['permission-denied', 'unauthenticated'];
+const SEM_PERMISSAO = 'permission-denied';
 
 export type EstadoDaSincronizacao = {
   situacao: 'ociosa' | 'sincronizando' | 'semConexao' | 'erro';
@@ -31,6 +31,8 @@ export type DependenciasDoAgendador = {
   aoVoltarAoPrimeiroPlano: (ouvinte: () => void) => () => void;
   aoEditar: (ouvinte: () => void) => () => void;
   aoMudarEstado: (estado: EstadoDaSincronizacao) => void;
+  /** A conta não vale mais: o agendador já parou. */
+  aoEncerrarSessao: () => void;
   agora?: () => number;
 };
 
@@ -52,6 +54,13 @@ export function criarAgendador(dependencias: DependenciasDoAgendador) {
     if (parado) return;
     estado = { ...estado, ...mudanca };
     aoMudarEstado(estado);
+  }
+
+  function parar() {
+    parado = true;
+    clearTimeout(esperaDaEdicao);
+    clearTimeout(novaTentativa);
+    desinscrever.forEach((deixar) => deixar());
   }
 
   async function rodar(): Promise<void> {
@@ -85,8 +94,13 @@ export function criarAgendador(dependencias: DependenciasDoAgendador) {
           code: typeof code === 'string' ? code : 'desconhecido',
         });
         const texto = typeof code === 'string' ? code : '';
+        if (CODIGOS_DE_SESSAO_ENCERRADA.includes(texto)) {
+          parar();
+          dependencias.aoEncerrarSessao();
+          break;
+        }
         publicar({ situacao: CODIGOS_DE_REDE.includes(texto) ? 'semConexao' : 'erro' });
-        if (!CODIGOS_DE_ACESSO.includes(texto)) {
+        if (texto !== SEM_PERMISSAO) {
           const ultimaEspera = ESPERAS_APOS_FALHA_MS.length - 1;
           const espera = ESPERAS_APOS_FALHA_MS[Math.min(falhasSeguidas, ultimaEspera)];
           falhasSeguidas += 1;
@@ -117,11 +131,6 @@ export function criarAgendador(dependencias: DependenciasDoAgendador) {
     },
 
     /** Saiu da conta: nada mais é agendado e o ciclo em andamento é interrompido. */
-    parar() {
-      parado = true;
-      clearTimeout(esperaDaEdicao);
-      clearTimeout(novaTentativa);
-      desinscrever.forEach((deixar) => deixar());
-    },
+    parar,
   };
 }

@@ -14,6 +14,7 @@ function montar() {
   let voltar = () => {};
   let editar = () => {};
   const deixarDeOuvir = jest.fn();
+  const aoEncerrarSessao = jest.fn();
   let estado: EstadoDaSincronizacao = ESTADO_INICIAL;
   const agendador = criarAgendador({
     executar,
@@ -21,11 +22,13 @@ function montar() {
     aoVoltarAoPrimeiroPlano: (ouvinte) => ((voltar = ouvinte), deixarDeOuvir),
     aoEditar: (ouvinte) => ((editar = ouvinte), deixarDeOuvir),
     aoMudarEstado: (novo) => (estado = novo),
+    aoEncerrarSessao,
   });
   return {
     agendador,
     executar,
     deixarDeOuvir,
+    aoEncerrarSessao,
     voltar: () => voltar(),
     editar: () => editar(),
     estado: () => estado,
@@ -213,4 +216,24 @@ it('a nuvem fica verde só quando está tudo sincronizado', () => {
   expect(tom({ foraDoLimite: 1 })).toBe('ruim');
   expect(tom({ situacao: 'sincronizando' })).toBe('neutra');
   expect(tom({ ultima: null })).toBe('neutra');
+});
+
+it.each([
+  'auth/user-not-found',
+  'auth/user-token-expired',
+  'auth/user-disabled',
+  'auth/no-current-user',
+  'unauthenticated',
+])('com a conta encerrada (%s), avisa uma vez e não tenta de novo', async (codigo) => {
+  const { agendador, executar, editar, voltar, aoEncerrarSessao } = montar();
+  executar.mockRejectedValue(falha(codigo));
+
+  agendador.iniciar();
+  await passar(0);
+  editar();
+  voltar();
+  await passar(60 * MINUTO);
+
+  expect(executar).toHaveBeenCalledTimes(1);
+  expect(aoEncerrarSessao).toHaveBeenCalledTimes(1);
 });
