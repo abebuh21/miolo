@@ -70,7 +70,7 @@ Só no desenvolvimento:
 
 ## Modelo inicial do Expo
 
-O projeto nasceu do modelo do Expo, e alguns arquivos ainda vêm dele (por exemplo, `scripts/reset-project.js` e `assets/expo.icon`). Eles são distribuídos sob a licença abaixo:
+O projeto nasceu do modelo do Expo, e alguns arquivos ainda vêm dele (por exemplo, `scripts/reset-project.js`). Eles são distribuídos sob a licença abaixo:
 
 ```
 The MIT License (MIT)
