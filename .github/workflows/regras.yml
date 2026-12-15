@@ -1,0 +1,37 @@
+name: Regras do Firestore
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# O CI só lê o código.
+permissions:
+  contents: read
+
+# Um push novo cancela a execução anterior da mesma branch ou PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regras:
+    runs-on: ubuntu-latest
+    steps:
+      # Ações presas ao SHA do commit: uma tag pode ser movida, o SHA não. O Dependabot atualiza.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      # O emulador do Firestore pede Java 21 ou mais novo.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emuladores-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      # Roda no projeto de mentira `demo-miolo`: sem login, sem segredos.
+      - run: npm run test:regras

@@ -20,13 +20,13 @@ Tudo passa pela interface `AuthService` (`src/features/auth/auth-service.ts`): `
 O serviço fala com o Firebase por uma interface pequena, `ProvedorDeLogin`, implementada em `firebase-login.ts` (nos testes, `testing/login-falso.ts`). Para cada conta existe um usuário no SQLite, ligado pelo `firebase_uid`, sem senha: `senha_hash` recebe o marcador `nuvem`, com que nenhuma senha confere.
 
 - **Entrar** procura o usuário do aparelho pelo `uid` e cria se faltar. Uma conta local antiga com o mesmo e-mail **não** é ligada a ela.
-- **Sessão offline:** ao abrir, o app confere com o Firebase (que restaura a pessoa do `AsyncStorage`) se ela continua logada. Sem internet, ou se o Firebase demorar mais de 4 s, vale a sessão do aparelho. Se ele disser que não há ninguém (conta apagada ou acesso revogado), o app volta ao login.
-- **Sem internet**, cadastrar, entrar, recuperar ou trocar a senha e excluir a conta mostram "Sem conexão. Tente de novo quando estiver online." e não gravam nada. Editar o perfil funciona; o nome pode não chegar à nuvem.
+- **Sessão offline:** ao abrir, o app confere com o Firebase (que restaura a pessoa do `AsyncStorage`) se ela continua logada. Sem internet, ou se o Firebase demorar mais de 4 s, vale a sessão do aparelho. Se ele disser que não há ninguém (conta apagada ou acesso revogado), o app volta ao login. Com o app aberto, isso é conferido antes de cada sincronização.
+- **Sem internet**, cadastrar, entrar, recuperar ou trocar a senha mostram "Sem conexão. Tente de novo quando estiver online." e não gravam nada. Excluir a conta mostra "Para excluir a conta você precisa estar online, para apagar também os dados da nuvem." e não apaga nada. Editar o perfil funciona; o nome pode não chegar à nuvem.
 - **Recuperar senha** responde sempre igual, exista ou não a conta.
 - **Confirmação de e-mail:** o link vai no cadastro e não bloqueia nada. O perfil avisa enquanto não for confirmado e deixa reenviar.
 - **Erros** do Firebase viram mensagens em português (`traduzir-erro-firebase.ts`). No log entra só o código (`auth/...`), nunca e-mail, senha ou `uid`.
 - **Receitas do modo sem conta:** depois de entrar, se houver, o app pergunta "Levar suas receitas para a conta?". "Levar" passa para a conta as receitas (lixeira junto) e as salvas do catálogo; "Deixar só no aparelho" não muda nada. A resposta fica em `meta` (`nuvem.adocao.<id do usuário>`) e a pergunta não volta. A contagem é só das receitas fora da lixeira; o voltar do Android adia a pergunta para a próxima abertura.
-- **Sair** não apaga receitas. **Excluir a conta** pede a senha, apaga o usuário no Firebase e depois a conta, as receitas e a foto no aparelho.
+- **Sair** não apaga receitas. **Excluir a conta** pede a senha e precisa de internet: apaga as receitas e as salvas no Firestore, o usuário no Firebase e depois a conta, as receitas e a foto no aparelho. Receitas já baixadas em outros aparelhos ficam neles. A ordem, as falhas e o que é apagado estão em [`nuvem.md`](nuvem.md#exclusão-da-conta).
 
 ### O que fica no aparelho e o que vai para o Firebase
 
@@ -40,7 +40,6 @@ Com a nuvem configurada, as contas locais continuam no banco, com suas receitas,
 
 - Não dá para trocar o e-mail, não há login com Google ou Apple e a foto não vai para a nuvem.
 - Vários aparelhos na mesma conta só foram testados com a nuvem de mentira.
-- Excluir a conta ainda não apaga o que está no Firestore (etapa 4).
 - Se o usuário for apagado no Firebase e a limpeza no aparelho falhar em seguida, o app sai da conta, registra o erro e os dados locais ficam órfãos (invisíveis, sem serem apagados).
 
 ## Conta local
@@ -132,7 +131,7 @@ Só em "Editar perfil" > "Alterar foto". A permissão (galeria ou câmera) é pe
 7. **Excluir conta:** Perfil > "Excluir conta", errar e acertar a senha; confira que entrar de novo com esse e-mail falha.
 8. **Logs de produção:** `npx expo start --no-dev` não mostra logs no terminal; leia no aparelho com `adb logcat`.
 
-A conta na nuvem é testada com um Firebase de mentira (`auth-service-nuvem.test.ts`); `firebase-login.ts` não tem teste automático, então precisa do roteiro manual com um projeto real.
+A conta na nuvem é testada com um Firebase de mentira (`auth-service-nuvem.test.ts` e `exclusao-de-conta.test.ts`), e as regras do Firestore no emulador (`npm run test:regras`, ver [`nuvem.md`](nuvem.md#teste-automático)); `firebase-login.ts` não tem teste automático, então precisa do roteiro manual com um projeto real.
 
 ## Acessibilidade
 

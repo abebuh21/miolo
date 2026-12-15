@@ -11,6 +11,8 @@ import {
   type Usuario,
   type UsuarioComSenha,
 } from '@/db/users-repository';
+import type { ArmazenamentoNaNuvem } from '@/features/sync/nuvem';
+import { CODIGOS_DE_REDE } from '@/lib/firebase/codigos';
 import { registrarAviso, registrarErro } from '@/lib/log';
 
 import {
@@ -40,6 +42,15 @@ export type DependenciasDoAuthNaNuvem = {
   provedor: ProvedorDeLogin;
   tentativas: LimiteDeTentativas;
   removerArquivo: (uri: string) => Promise<void>;
+  /** Os dados da pessoa na nuvem, para apagá-los junto com a conta. */
+  nuvem: Pick<ArmazenamentoNaNuvem, 'apagarTudo'>;
+  sincronizacao: {
+    /** Só termina quando não houver mais ciclo da conta rodando. */
+    pausar: (usuarioId: number) => Promise<void>;
+    retomar: (usuarioId: number) => void;
+    /** Faz o próximo ciclo repor na nuvem tudo o que está no aparelho. */
+    reiniciar: (usuarioId: number) => Promise<void>;
+  };
   agora?: () => Date;
   esperaMaximaMs?: number;
 };
@@ -55,11 +66,25 @@ function traduzir(erro: unknown): ErroDeConta {
   return traduzido;
 }
 
+const SEM_CONEXAO_PARA_EXCLUIR =
+  'Para excluir a conta você precisa estar online, para apagar também os dados da nuvem.';
+
+/** `apagou`: parte da nuvem pode já ter sido apagada. */
+function falhaNaExclusao(erro: unknown, apagou: boolean): ErroDeConta {
+  const codigo = codigoDoFirebase(erro) ?? '';
+  if (codigo === 'auth/requires-recent-login') return traduzir(erro);
+  registrarAviso('Não foi possível excluir a conta.', somenteCodigo(erro));
+  if (!apagou && CODIGOS_DE_REDE.includes(codigo)) {
+    return new ErroDeConta('SEM_CONEXAO', SEM_CONEXAO_PARA_EXCLUIR);
+  }
+  return new ErroDeConta('FALHA', 'Não foi possível excluir a conta. Tente de novo.');
+}
+
 const comCampo = (erro: ErroDeConta, campo: string) =>
   new ErroDeConta(erro.codigo, erro.message, { campos: { [campo]: erro.message } });
 
 export function criarAuthServiceNuvem(dependencias: DependenciasDoAuthNaNuvem): AuthService {
-  const { db, sessao, provedor, tentativas, removerArquivo } = dependencias;
+  const { db, sessao, provedor, tentativas, removerArquivo, nuvem, sincronizacao } = dependencias;
   const agora = () => dependencias.agora?.() ?? new Date();
   const esperaMaxima = dependencias.esperaMaximaMs ?? ESPERA_MAXIMA_MS;
 
@@ -225,13 +250,28 @@ export function criarAuthServiceNuvem(dependencias: DependenciasDoAuthNaNuvem): 
 
     async excluirConta(senha) {
       const usuario = await usuarioLogado();
-      await exigirSenhaCerta(usuario.email, senha, 'senha');
-
-      // TODO(nuvem-etapa-4): apagar os dados da pessoa no Firestore antes de apagar a conta.
       try {
+        await exigirSenhaCerta(usuario.email, senha, 'senha');
+      } catch (erro) {
+        if (erro instanceof ErroDeConta && erro.codigo === 'SEM_CONEXAO') {
+          throw new ErroDeConta('SEM_CONEXAO', SEM_CONEXAO_PARA_EXCLUIR);
+        }
+        throw erro;
+      }
+
+      // A nuvem vai primeiro: sem a conta, ninguém mais consegue apagar os dados de lá.
+      await sincronizacao.pausar(usuario.id);
+      let apagou = false;
+      try {
+        await nuvem.apagarTudo(usuario.firebaseUid!, async () => {
+          // Antes de apagar, e não só se falhar: o app pode ser fechado no meio.
+          await sincronizacao.reiniciar(usuario.id);
+          apagou = true;
+        });
         await provedor.excluir();
       } catch (erro) {
-        throw traduzir(erro);
+        sincronizacao.retomar(usuario.id);
+        throw falhaNaExclusao(erro, apagou);
       }
       // A conta já não existe: falhar daqui para baixo não pode dizer que a exclusão não deu certo.
       try {

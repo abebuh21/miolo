@@ -63,6 +63,9 @@ function criarServico() {
     removerArquivo: async (uri) => {
       removidos.push(uri);
     },
+    // A nuvem e a pausa são testadas em `exclusao-de-conta.test.ts`.
+    nuvem: { apagarTudo: async () => {} },
+    sincronizacao: { pausar: async () => {}, retomar: () => {}, reiniciar: async () => {} },
     esperaMaximaMs: 20,
   });
 }

@@ -233,6 +233,26 @@ export async function removerExclusaoConfirmada(
   });
 }
 
+/**
+ * A nuvem ficou incompleta (ou vai ficar): esquece o que já foi confirmado, para o próximo ciclo
+ * baixar tudo e repor o que faltar.
+ */
+export async function reiniciarSincronizacao(
+  db: SQLiteDatabase,
+  usuarioId: number,
+): Promise<void> {
+  const chaves = chavesDeSincronizacao(usuarioId);
+  await emTransacao(db, async () => {
+    await apagarMeta(db, chaves.cursor);
+    await apagarMeta(db, chaves.salvasEnviada);
+    await apagarMeta(db, chaves.salvasDesconhecidas);
+    await db.runAsync(
+      "UPDATE recipes SET enviada_em = NULL WHERE usuario_id = ? AND origem = 'usuario'",
+      [usuarioId],
+    );
+  });
+}
+
 export const obterCursor = (db: SQLiteDatabase, usuarioId: number) =>
   lerMeta(db, chavesDeSincronizacao(usuarioId).cursor);
 

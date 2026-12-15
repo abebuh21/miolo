@@ -1,6 +1,6 @@
 # Conta na nuvem
 
-Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), **3. sincronização** (feita), 4. fechamento (excluir os dados na nuvem, Termos, docs). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); as receitas e as salvas de quem está logado [sincronizam](#sincronização) com o Firestore. Sem conta, sem configuração ou com conta local, nada sai do aparelho.
+Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), **3. sincronização** (feita), **4. fechamento** (feita: a exclusão da conta apaga os dados na nuvem e as regras têm teste automático; os Termos ficam na [issue #32](https://github.com/abebuh21/miolo/issues/32)). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); as receitas e as salvas de quem está logado [sincronizam](#sincronização) com o Firestore. Sem conta, sem configuração ou com conta local, nada sai do aparelho.
 
 ## Decisões
 
@@ -112,7 +112,7 @@ Um ciclo por vez: o que chega durante um vira um único ciclo extra. Sair ou exc
 
 ### Falhas
 
-Um erro interrompe o ciclo sem estragar nada: cada gravação local é uma transação, e cursor e `enviada_em` só avançam depois de confirmados. Depois de uma falha (sem rede ou outra), tenta de novo em 2, 4, 8 e depois a cada 15 min, com o app aberto. Só `permission-denied` e `unauthenticated` não são repetidos sozinhos, porque insistir não resolve: o próximo gatilho tenta uma vez.
+Um erro interrompe o ciclo sem estragar nada: cada gravação local é uma transação, e cursor e `enviada_em` só avançam depois de confirmados. Depois de uma falha (sem rede ou outra), tenta de novo em 2, 4, 8 e depois a cada 15 min, com o app aberto. Só `permission-denied` não é repetido sozinho, porque insistir não resolve: o próximo gatilho tenta uma vez. Conta que não vale mais não é repetida: ver [conta excluída em outro aparelho](#conta-excluída-em-outro-aparelho).
 
 O SDK sem cache em disco não recusa uma gravação feita sem internet, só fica esperando. Por isso há um prazo de 20 s, e as leituras vão sempre ao servidor (nunca ao cache, que devolveria uma lista vazia).
 
@@ -126,8 +126,30 @@ A sincronização não apaga o documento; grava no lugar dele a [marca de exclus
 
 - A marca é gravada com `set` **sem** `merge`. Com `merge` ou `update`, os campos da receita continuariam no documento e as regras recusariam.
 - Uma marca nunca volta a ser receita: as regras só aceitam trocá-la por outra marca, o que impede um aparelho desatualizado de ressuscitar a receita.
-- O dono ainda pode apagar o documento (a etapa 4 precisa disso). Fora da exclusão da conta, o app não deve apagar: apagada a marca, o mesmo `uuid` aceitaria uma receita de novo.
+- O dono pode apagar o documento, e só a [exclusão da conta](#exclusão-da-conta) faz isso. Fora dela o app não deve apagar: apagada a marca, o mesmo `uuid` aceitaria uma receita de novo.
 - As marcas ficam na nuvem **para sempre**. São pequenas; limpá-las é uma melhoria futura.
+
+## Exclusão da conta
+
+`excluirConta`, em `auth-service-nuvem.ts`, apaga a nuvem **antes** da conta: sem a conta, ninguém mais consegue apagar os dados de lá. A ordem:
+
+1. Confere a sessão e pede a senha de novo (senha errada conta como tentativa).
+2. Pausa a sincronização da conta e espera o ciclo em andamento sair (`pausarSincronizacao`, em `sincronizar.ts`).
+3. `apagarTudo`: receitas e marcas em páginas de 400 (uma leitura no servidor e um lote por página) e, por último, `usuarios/{uid}`.
+4. Apaga o usuário do Authentication.
+5. Apaga os dados do aparelho, a foto e a sessão.
+
+| Falha | O que acontece |
+| :-- | :-- |
+| Sem internet antes de apagar qualquer coisa | Nada muda. Mensagem: "Para excluir a conta você precisa estar online, para apagar também os dados da nuvem." |
+| No meio do passo 3, ou no passo 4 | A conta continua e o aparelho não perde nada. Mensagem: "Não foi possível excluir a conta. Tente de novo." (ou a que pede a senha outra vez, se o Firebase exigir login recente). A sincronização volta e repõe a nuvem |
+| Depois do passo 4 | A conta já não existe: o erro é registrado e o app sai |
+
+Para a nuvem ser reposta, `reiniciarSincronizacao` esquece o cursor, a marca das salvas enviadas, os slugs desconhecidos e o `enviada_em` das receitas. Isso é gravado **antes** da primeira exclusão, para valer mesmo que o app seja fechado no meio.
+
+### Conta excluída em outro aparelho
+
+Antes de cada ciclo, o app pergunta ao Authentication se a conta ainda existe (o token guardado valeria por até 1 h, e o aparelho regravaria dados de uma conta apagada). Se não existir, estiver desativada ou com o acesso revogado, o agendador para e o app sai da conta. As receitas continuam no banco do aparelho. Nada é apagado nele.
 
 ## Preparo no aparelho (feito)
 
@@ -152,7 +174,7 @@ Salvar ou tirar uma receita do catálogo, e levar as salvas do visitante para um
 - Contas locais antigas não são ligadas por e-mail, migradas nem apagadas; ficam inacessíveis enquanto a nuvem estiver configurada.
 - No primeiro acesso num aparelho com receitas do modo sem conta, o app **pergunta** se quer levá-las. Receitas de contas locais antigas não entram nessa pergunta.
 - O nome vai para o `displayName` do Firebase Authentication; a foto fica no aparelho.
-- Excluir a conta apaga o usuário do Authentication e os dados do aparelho. **Pendente para a etapa 4** (`TODO(nuvem-etapa-4)` em `auth-service-nuvem.ts`): apagar antes os dados do Firestore. **Enquanto isso, o que já sincronizou continua na nuvem, sem dono.**
+- Excluir a conta: ver [exclusão da conta](#exclusão-da-conta).
 
 ### No console do Firebase
 
@@ -181,15 +203,29 @@ Desde a etapa 3:
 
 Não sai: foto de perfil, receitas do catálogo, o hash da senha local e o controle de tentativas de login. Sem conta, nada sai.
 
+### O que é apagado ao excluir a conta
+
+- no Firestore: todas as receitas (as da lixeira também), as marcas de exclusão e o documento com as salvas;
+- no Firebase Authentication: o usuário (e-mail, senha e nome);
+- no aparelho em que a exclusão é feita: a conta, as receitas, a lixeira, as salvas e a foto de perfil.
+
+Não é apagado pelo app: as receitas que já estavam em **outros aparelhos** (ficam no banco deles, e o app sai da conta) e as receitas do modo sem conta. O Google pode manter registros e cópias de segurança do serviço por prazos próprios, que o app não controla nem promete (conferir nos termos do Firebase).
+
 ## Regras do Firestore
 
 Ficam em [`firestore.rules`](../firestore.rules), e `firebase.json` aponta para elas. Publique pelo console (Firestore > Regras), colando o conteúdo.
 
+### Teste automático
+
+`npm run test:regras` sobe o emulador do Firestore e roda `regras/firestore.test.ts` contra as regras do repositório, no projeto de mentira `demo-miolo`: sem login no Firebase, sem `.env` e sem tocar no projeto real. Precisa de **Java 21 ou mais novo**; a primeira vez baixa o emulador. O `npm test` comum não roda esses testes. No CI, é o workflow `regras.yml`.
+
+O limite do título (60) é contado em unidades UTF-16, como no app: letra com acento vale 1 e emoji costuma valer 2.
+
 O que elas **não** conferem, porque as regras não percorrem listas: o conteúdo de cada ingrediente e passo (tipos e tamanho dos textos). O app confere ao baixar. O tamanho de cada slug é conferido na lista juntada por vírgulas, então um texto com vírgulas passaria em pedaços.
 
-### Casos para testar à mão
+### Casos da tabela
 
-As regras **não têm teste automático** e ainda não foram executadas. No console, Firestore > Regras > **Playground de regras**. "Dono" é uma simulação autenticada com o mesmo `uid` do caminho (use um `uid` inventado, como `uid-de-teste`). Id de exemplo: `11111111-1111-4111-8111-111111111111`.
+Os testes cobrem estes casos; a tabela fica de referência e serve para conferir à mão as regras publicadas. No console, Firestore > Regras > **Playground de regras**. "Dono" é uma simulação autenticada com o mesmo `uid` do caminho (use um `uid` inventado, como `uid-de-teste`). Id de exemplo: `11111111-1111-4111-8111-111111111111`.
 
 Receita válida para as gravações (`servidorAtualizadoEm` é do tipo timestamp e precisa ser igual ao horário da requisição simulada):
 
@@ -264,6 +300,8 @@ Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso
 - **Documento ignorado:** se uma versão futura do app passar a entendê-lo, ele não é baixado de novo até mudar na nuvem.
 - **Telas abertas:** Estante, Perfil e Lixeira se atualizam quando algo chega. A Bancada e o formulário, não.
 - **Nome da pessoa:** decidido na etapa 2: vai no `displayName` do Authentication. O nome mudado sem internet não é reenviado depois.
-- **Excluir a conta (etapa 4):** falta apagar os dados do Firestore. Apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.
+- **Exclusão interrompida:** a nuvem é reposta com o que está no aparelho. As marcas já enviadas e apagadas não voltam (um aparelho muito desatualizado poderia trazer de volta uma receita excluída), e uma receita de outro aparelho que este ainda não tinha baixado só volta se for editada lá.
+- **Outro aparelho sincronizando na hora da exclusão:** um ciclo que já tinha passado da conferência da conta pode gravar depois de a coleção ser lida, e esse documento ficaria sem dono.
+- **Número na lista de salvas:** as regras aceitam (o `join` o transforma em texto), ao contrário do caso 15. Só o próprio dono consegue gravar assim, e o app ignora o documento. Está marcado como falha conhecida no teste.
 - **Uso indevido:** sem App Check (fora do escopo), alguém com a chave pública pode criar contas e gastar a cota dentro do próprio `uid`.
-- **Firestore no React Native:** o SDK web foi feito para navegador, e a parte que fala com ele (`firestore-nuvem.ts`) não tem teste automático. Testar em aparelho real, com rede instável.
+- **Firestore no React Native:** o SDK web foi feito para navegador, e a parte que fala com ele (`firestore-nuvem.ts`) só é testada com o SDK de mentira. Testar em aparelho real, com rede instável.

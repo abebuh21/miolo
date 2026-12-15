@@ -25,6 +25,7 @@ A conta na nuvem (ver `docs/nuvem.md`) usa um projeto do Firebase. Sem configura
 | `npm run typecheck` | Checagem de tipos |
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (Jest) |
+| `npm run test:regras` | Testes das regras do Firestore no emulador (precisa de Java 21 ou mais novo) |
 | `npm run icones` | Regenera os componentes das ilustrações de receitas e de trocas |
 | `npm run logos` | Regenera os componentes da logo a partir de `assets/brand` |
 
@@ -48,7 +49,7 @@ Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre 
 
 ## Conta, perfil e lixeira
 
-Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas criadas, a lixeira e as salvas do catálogo sincronizam entre aparelhos sozinhas, ao abrir o app, ao voltar a ele e pouco depois de editar. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas criadas, a lixeira e as salvas do catálogo sincronizam entre aparelhos sozinhas, ao abrir o app, ao voltar a ele e pouco depois de editar. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Na nuvem, excluir precisa de internet: somem as receitas e as salvas no Firestore, o usuário no Firebase e os dados do aparelho em uso (outros aparelhos saem da conta e ficam com o que já tinham). Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
 
 ## Guia de trocas
 
@@ -94,4 +95,4 @@ Sugestões são bem-vindas por issue (ver `CONTRIBUTING.md`); vulnerabilidades, 
 ## Pendências importantes
 
 - Confirmar a licença do desenho do nome "Miolo" (fonte Super Water, que o app não carrega) antes de um uso comercial. Ver `docs/licencas.md`.
-- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Feitas a base, o login e a sincronização; falta o fechamento (apagar os dados da nuvem ao excluir a conta). Ver `docs/nuvem.md`.
+- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). As quatro etapas estão feitas (ver `docs/nuvem.md`); os Termos de uso e a Política de Privacidade estão na [issue #32](https://github.com/abebuh21/miolo/issues/32).
