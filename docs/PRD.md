@@ -9,6 +9,7 @@
 | Tema | Mudança |
 | :---- | :---- |
 | Conta na nuvem | Decidido: **conta na nuvem com Firebase** (plano Spark), entregue em etapas (issue #31). O app continua funcionando offline e sem conta. Desenho em [`nuvem.md`](nuvem.md). |
+| Login na nuvem | Cadastro, login, recuperação e troca de senha e exclusão de conta pelo Firebase Authentication, com sessão offline e pergunta antes de levar para a conta as receitas criadas sem conta (RF21). |
 
 ## **Registro de alterações (v1.2 → v1.3)**
 
@@ -103,6 +104,12 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * **Excluir de vez:** abre modal "Excluir de vez?" informando que a receita ficará apagada para sempre, com os botões "Excluir de vez" (destrutivo) e "Manter na lixeira".  
   * **Estado vazio:** "A lixeira está vazia", com texto de apoio e o botão "Voltar ao meu caderno".  
   * Após 30 dias, a receita é apagada automaticamente na próxima abertura do app.
+* **RF21 — Conta na nuvem (v1.4):** Com o serviço configurado, o cadastro e o login usam e-mail e senha no Firebase Authentication; sem configuração, vale a conta local.
+  * **Offline:** quem já entrou continua logado sem internet. Cadastro, login, recuperação e troca de senha e exclusão de conta exigem conexão e avisam quando não há.
+  * **Recuperar senha:** o link "Esqueci a senha" leva a uma tela que envia um link por e-mail, com a mesma resposta exista ou não a conta.
+  * **Confirmação de e-mail:** o link é enviado no cadastro e não bloqueia nada; o Perfil mostra um aviso, com "Reenviar link".
+  * **Receitas sem conta:** depois de entrar, o app pergunta uma vez se deve "Levar para a conta" ou "Deixar só no aparelho". Nada é levado nem apagado sem resposta.
+  * A senha não é guardada no aparelho. Sincronizar as receitas é etapa posterior.
 
 ## **2.2 Calculadora Proporcional e Cálculo Reverso**
 
@@ -219,7 +226,7 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 
 * **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
 * Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
-* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. Até a etapa 2, a conta é só a local, sem recuperação de senha. Ver [`nuvem.md`](nuvem.md).  
+* **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. O login na nuvem (RF21) está feito; a conta local, sem recuperação de senha, vale quando o serviço não está configurado. Ver [`nuvem.md`](nuvem.md).  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
 * **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
 * **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  

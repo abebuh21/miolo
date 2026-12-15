@@ -15,7 +15,7 @@ Abra com o app Expo Go (Android/iOS) lendo o QR code.
 
 ### Variáveis de ambiente (opcionais)
 
-A conta na nuvem (em construção, ver `docs/nuvem.md`) usa um projeto do Firebase. Sem configuração, o app funciona normalmente, só com o banco do aparelho. Para configurar, copie `.env.example` para `.env` e preencha as 6 variáveis `EXPO_PUBLIC_FIREBASE_*` com a configuração do app Web do console. O `.env` **nunca vai para o Git**. Depois de mudá-lo, rode `npx expo start --clear`.
+A conta na nuvem (ver `docs/nuvem.md`) usa um projeto do Firebase. Sem configuração, o app funciona normalmente, com conta só local. Para configurar, copie `.env.example` para `.env` e preencha as 6 variáveis `EXPO_PUBLIC_FIREBASE_*` com a configuração do app Web do console. O `.env` **nunca vai para o Git**. Depois de mudá-lo, rode `npx expo start --clear`.
 
 ## Scripts
 
@@ -48,7 +48,7 @@ Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre 
 
 ## Conta, perfil e lixeira
 
-O Miolo tem uma conta **local**: ela só existe neste aparelho e serve para organizar o caderno por pessoa. Não é um serviço na nuvem, não sincroniza e não tem recuperação de senha por e-mail. A senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta criada adota as receitas que já existiam. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas ainda não sincronizam. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
 
 ## Guia de trocas
 
@@ -71,7 +71,7 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
   - `receita/[id]`: a Bancada da receita
   - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
-  - `(auth)/login` e `(auth)/cadastro`; `perfil/` (perfil, editar, senha); `lixeira`
+  - `(auth)/login`, `(auth)/cadastro` e `(auth)/recuperar-senha`; `perfil/` (perfil, editar, senha); `lixeira`
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, campos e botões de formulário, modal de confirmação, folha de ações, aviso breve)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
@@ -94,4 +94,4 @@ Sugestões são bem-vindas por issue (ver `CONTRIBUTING.md`); vulnerabilidades, 
 ## Pendências importantes
 
 - Confirmar a licença do desenho do nome "Miolo" (fonte Super Water, que o app não carrega) antes de um uso comercial. Ver `docs/licencas.md`.
-- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Hoje a conta ainda é só local. Ver `docs/nuvem.md`.
+- Conta na nuvem com Firebase, em etapas ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Feitas a base e o login; faltam a sincronização e o fechamento. Ver `docs/nuvem.md`.

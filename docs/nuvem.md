@@ -1,6 +1,6 @@
 # Conta na nuvem
 
-Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), 2. login, 3. sincronização, 4. fechamento (excluir a conta na nuvem, Termos, docs). Hoje o app **não faz nenhuma chamada de rede** ao Firebase; a conta continua a local de [`conta.md`](conta.md).
+Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), 3. sincronização, 4. fechamento (excluir os dados na nuvem, Termos, docs). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); o app **ainda não usa o Firestore**, e as receitas não saem do aparelho.
 
 ## Decisões
 
@@ -101,11 +101,18 @@ Um documento só (`usuarios/{uid}`), com a lista inteira. A lista mais recente s
 - `moverParaLixeira` e `restaurarDaLixeira` **não atualizam `atualizada_em`** hoje. Sem isso, a sincronização não percebe a mudança nem resolve o conflito dela.
 - O formulário **não limita o tamanho dos textos**. Uma receita acima dos limites da tabela seria recusada pelas regras. É preciso limitar os campos e decidir o que fazer com receitas antigas maiores.
 
-## Conta local e UID (etapa 2)
+## Conta local e UID (etapa 2, feita)
 
-- Migração nova com `usuarios.firebase_uid`: liga a conta do aparelho ao `uid` do Firebase.
-- A senha local não vai para o Firebase: a pessoa cria (ou usa) uma senha da conta na nuvem.
-- No primeiro login num aparelho que já tem receitas locais sem ligação, o app **pergunta** se quer levá-las para a conta. Se não quiser, elas continuam só no aparelho. Nada é levado nem apagado sem resposta.
+- A migração V5 cria `usuarios.firebase_uid`, que liga o usuário do aparelho ao `uid` do Firebase. O índice único de e-mail passou a valer só para contas locais.
+- A senha não é guardada no aparelho. A senha de uma conta local antiga não vai para o Firebase: a pessoa cria uma conta na nuvem.
+- Contas locais antigas não são ligadas por e-mail, migradas nem apagadas; ficam inacessíveis enquanto a nuvem estiver configurada.
+- No primeiro acesso num aparelho com receitas do modo sem conta, o app **pergunta** se quer levá-las. Receitas de contas locais antigas não entram nessa pergunta.
+- O nome vai para o `displayName` do Firebase Authentication; a foto fica no aparelho.
+- Excluir a conta apaga o usuário do Authentication e os dados do aparelho. **Pendente para a etapa 4** (`TODO(nuvem-etapa-4)` em `auth-service-nuvem.ts`): apagar antes os dados do Firestore. Como ainda não há nenhum, nada fica órfão.
+
+### No console do Firebase
+
+À mão, em Authentication: ativar o método e-mail e senha, exigir no mínimo 8 caracteres na política de senha e pôr os modelos de e-mail em Português (Brasil).
 
 ## Relógio do aparelho errado
 
@@ -117,14 +124,17 @@ Leituras, gravações, exclusões e armazenamento têm limites, e há um tamanho
 
 ## O que sai do aparelho
 
-Para a Política de Privacidade ([issue #32](https://github.com/abebuh21/miolo/issues/32)). Só com conta na nuvem, a partir das etapas 2 e 3:
+Para a Política de Privacidade ([issue #32](https://github.com/abebuh21/miolo/issues/32)). Só com conta na nuvem. Desde a etapa 2:
 
-- e-mail e senha, para o Firebase Authentication;
-- as receitas criadas pela pessoa: título, categoria, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira;
-- os slugs das receitas do catálogo salvas;
+- e-mail, senha e nome, para o Firebase Authentication;
 - dados técnicos que o Google coleta ao atender o serviço (conferir nos termos do Firebase).
 
-Não sai: foto de perfil, nome, receitas do catálogo, o hash da senha local e o controle de tentativas de login. Sem conta, nada sai.
+A partir da etapa 3:
+
+- as receitas criadas pela pessoa: título, categoria, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira;
+- os slugs das receitas do catálogo salvas.
+
+Não sai: foto de perfil, receitas do catálogo, o hash da senha local e o controle de tentativas de login. Sem conta, nada sai.
 
 ## Regras do Firestore
 
@@ -184,7 +194,7 @@ Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso
 - **Marca de exclusão:** ver [exclusão definitiva](#exclusão-definitiva). Precisa de decisão antes da etapa 3.
 - **Lista de salvas:** não há no aparelho a data da última mudança (tirar uma receita apaga a linha). A etapa 3 precisa guardá-la, por exemplo em `meta`.
 - **Duas listas de salvas mudadas offline:** como a lista inteira substitui a outra, uma das mudanças se perde.
-- **Nome da pessoa:** o modelo não o leva para a nuvem. Num aparelho novo, o perfil vem sem nome. Decidir na etapa 2.
-- **Excluir a conta (etapa 4):** apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.
+- **Nome da pessoa:** decidido na etapa 2: vai no `displayName` do Authentication. O nome mudado sem internet não é reenviado depois.
+- **Excluir a conta (etapa 4):** falta apagar os dados do Firestore. Apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.
 - **Uso indevido:** sem App Check (fora do escopo), alguém com a chave pública pode criar contas e gastar a cota dentro do próprio `uid`.
 - **Firestore no React Native:** o SDK web foi feito para navegador. Testar na etapa 3 em aparelho real, com rede instável.
