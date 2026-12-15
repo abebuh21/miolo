@@ -8,6 +8,7 @@ import { ConfirmModal } from '@/components/confirm-modal';
 import { Botao } from '@/components/form/botao';
 import { Pagina } from '@/components/pagina';
 import { useAuth } from '@/features/auth/auth-provider';
+import { CopiaNaNuvem } from '@/features/sync/components/copia-na-nuvem';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { useContagem } from '../use-contagem';
@@ -131,6 +132,8 @@ export function ProfileScreen() {
           <ActivityIndicator color={colors.morangoDoce} accessibilityLabel="Carregando" />
         )}
       </View>
+
+      <CopiaNaNuvem />
 
       <View style={styles.botoes}>
         <Botao rotulo="Editar perfil" onPress={() => router.push('/perfil/editar')} />

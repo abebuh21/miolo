@@ -14,6 +14,7 @@ import { PerguntaDeAdocao } from '@/features/auth/components/pergunta-de-adocao'
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { SinalDoBanco } from '@/features/splash/banco-pronto';
 import { useAppReady } from '@/features/splash/use-app-ready';
+import { SincronizacaoProvider } from '@/features/sync/sincronizacao-provider';
 import { colors, navigationTheme, typography } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -121,8 +122,10 @@ export default function RootLayout() {
                 <SinalDoBanco onPronto={marcarBancoPronto} />
                 <AuthProvider>
                   <SinalDaSessao onPronta={marcarSessaoPronta} />
-                  <Rotas />
-                  <PerguntaDeAdocao />
+                  <SincronizacaoProvider>
+                    <Rotas />
+                    <PerguntaDeAdocao />
+                  </SincronizacaoProvider>
                 </AuthProvider>
               </ToastProvider>
             </SQLiteProvider>

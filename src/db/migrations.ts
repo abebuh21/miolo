@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5 } from './schema';
+import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6 } from './schema';
 
 type Migracao = {
   sql: string;
@@ -25,6 +25,7 @@ const MIGRACOES: Migracao[] = [
   { sql: SCHEMA_V3 },
   { sql: SCHEMA_V4, preencher: darUuidAsReceitasDoUsuario },
   { sql: SCHEMA_V5 },
+  { sql: SCHEMA_V6 },
 ];
 
 export async function migrarBanco(db: SQLiteDatabase): Promise<void> {

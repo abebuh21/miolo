@@ -57,8 +57,18 @@ export const obterAuth: () => Promise<Auth> = umaVez(async () => {
   }
 });
 
+/** Sem cache em disco (não há IndexedDB no React Native): a fila que vale é a do SQLite. */
 export const obterFirestore: () => Promise<Firestore> = umaVez(async () => {
   const app = await obterApp();
-  const { getFirestore } = require('firebase/firestore') as typeof import('firebase/firestore');
-  return getFirestore(app);
+  const { getFirestore, initializeFirestore, setLogLevel } =
+    require('firebase/firestore') as typeof import('firebase/firestore');
+  // O SDK escreve no console caminhos que levam o `uid`.
+  setLogLevel('silent');
+  try {
+    return initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  } catch (erro) {
+    // O Fast Refresh reavalia este arquivo com o Firestore já criado.
+    if ((erro as { code?: unknown }).code === 'failed-precondition') return getFirestore(app);
+    throw erro;
+  }
 });

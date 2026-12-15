@@ -4,6 +4,9 @@ import { SENHA_NA_NUVEM } from '@/features/auth/password-hash';
 import { ErroDeDominio } from '@/features/recipes/errors';
 
 import { esquecerDataDasSalvas, marcarSalvasAtualizadas } from './data-das-salvas';
+import { avisarEdicaoLocal } from './edicoes-locais';
+import { emTransacao, naFila } from './fila';
+import { esquecerSincronizacao } from './sync-meta';
 
 export type Usuario = {
   id: number;
@@ -90,7 +93,7 @@ export async function criarUsuario(
   const email = normalizarEmail(novo.email);
   let id = 0;
 
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     if (await obterUsuarioPorEmail(db, email)) {
       throw new ErroDeDominio('EMAIL_EM_USO', 'Já existe uma conta com esse e-mail.');
     }
@@ -141,16 +144,18 @@ export async function criarUsuarioDaNuvem(
   novo: { nome: string; email: string; firebaseUid: string },
   agora: Date = new Date(),
 ): Promise<Usuario> {
-  const resultado = await db.runAsync(
-    `INSERT INTO usuarios (nome, email, senha_hash, sal, firebase_uid, criado_em)
-     VALUES (?, ?, ?, '', ?, ?)`,
-    [
-      novo.nome.trim(),
-      normalizarEmail(novo.email),
-      SENHA_NA_NUVEM,
-      novo.firebaseUid,
-      agora.toISOString(),
-    ],
+  const resultado = await naFila(db, () =>
+    db.runAsync(
+      `INSERT INTO usuarios (nome, email, senha_hash, sal, firebase_uid, criado_em)
+       VALUES (?, ?, ?, '', ?, ?)`,
+      [
+        novo.nome.trim(),
+        normalizarEmail(novo.email),
+        SENHA_NA_NUVEM,
+        novo.firebaseUid,
+        agora.toISOString(),
+      ],
+    ),
   );
   return semSenha((await obterUsuarioPorId(db, resultado.lastInsertRowId))!);
 }
@@ -170,7 +175,7 @@ export async function adotarReceitasDoVisitante(
   usuarioId: number,
   agora: Date = new Date(),
 ): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     await exigirUsuario(db, usuarioId);
     await db.runAsync(
       "UPDATE recipes SET usuario_id = ? WHERE usuario_id = 0 AND origem = 'usuario'",
@@ -187,6 +192,7 @@ export async function adotarReceitasDoVisitante(
     // O visitante não sincroniza: sem salvas, a data dele não quer dizer mais nada.
     if (tiradas.changes > 0) await esquecerDataDasSalvas(db, 0);
   });
+  avisarEdicaoLocal();
 }
 
 async function exigirUsuario(db: SQLiteDatabase, id: number): Promise<void> {
@@ -201,11 +207,13 @@ export async function atualizarPerfil(
   perfil: { nome: string; fotoUri: string | null },
 ): Promise<Usuario> {
   await exigirUsuario(db, id);
-  await db.runAsync('UPDATE usuarios SET nome = ?, foto_uri = ? WHERE id = ?', [
-    perfil.nome.trim(),
-    perfil.fotoUri,
-    id,
-  ]);
+  await naFila(db, () =>
+    db.runAsync('UPDATE usuarios SET nome = ?, foto_uri = ? WHERE id = ?', [
+      perfil.nome.trim(),
+      perfil.fotoUri,
+      id,
+    ]),
+  );
   return semSenha((await obterUsuarioPorId(db, id))!);
 }
 
@@ -215,20 +223,23 @@ export async function atualizarSenha(
   senha: { senhaHash: string; sal: string },
 ): Promise<void> {
   await exigirUsuario(db, id);
-  await db.runAsync('UPDATE usuarios SET senha_hash = ?, sal = ? WHERE id = ?', [
-    senha.senhaHash,
-    senha.sal,
-    id,
-  ]);
+  await naFila(db, () =>
+    db.runAsync('UPDATE usuarios SET senha_hash = ?, sal = ? WHERE id = ?', [
+      senha.senhaHash,
+      senha.sal,
+      id,
+    ]),
+  );
 }
 
 /** Apaga a conta e tudo o que é dela: receitas (com itens e passos), lixeira e salvas. */
 export async function excluirUsuario(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await emTransacao(db, async () => {
     await exigirUsuario(db, id);
     await db.runAsync("DELETE FROM recipes WHERE usuario_id = ? AND origem = 'usuario'", [id]);
     await db.runAsync('DELETE FROM receitas_salvas WHERE usuario_id = ?', [id]);
     await esquecerDataDasSalvas(db, id);
+    await esquecerSincronizacao(db, id);
     await db.runAsync('DELETE FROM exclusoes_pendentes WHERE usuario_id = ?', [id]);
     await db.runAsync('DELETE FROM usuarios WHERE id = ?', [id]);
   });

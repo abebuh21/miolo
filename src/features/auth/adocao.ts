@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { naFila } from '@/db/fila';
 import { adotarReceitasDoVisitante, contarReceitasDoVisitante } from '@/db/users-repository';
 
 /** A pergunta "levar para a conta?" é feita uma vez por conta; a resposta fica em `meta`. */
@@ -20,8 +21,10 @@ export async function responderAdocao(
   levar: boolean,
 ): Promise<void> {
   if (levar) await adotarReceitasDoVisitante(db, usuarioId);
-  await db.runAsync('INSERT OR REPLACE INTO meta (chave, valor) VALUES (?, ?)', [
-    chave(usuarioId),
-    levar ? 'levar' : 'deixar',
-  ]);
+  await naFila(db, () =>
+    db.runAsync('INSERT OR REPLACE INTO meta (chave, valor) VALUES (?, ?)', [
+      chave(usuarioId),
+      levar ? 'levar' : 'deixar',
+    ]),
+  );
 }
