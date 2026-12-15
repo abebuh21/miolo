@@ -6,6 +6,7 @@
     "@expo-google-fonts/baloo-2": "^0.4.2",
     "@expo-google-fonts/caprasimo": "^0.4.0",
     "@expo/ui": "~58.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.2",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
@@ -28,6 +29,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "firebase": "^12.19.0",
     "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
@@ -57,6 +59,9 @@
     "test": "jest",
     "icones": "node scripts/gerar-icones.mjs",
     "logos": "node scripts/gerar-logos.mjs"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "~1.14.7"
   },
   "private": true,
   "jest": {
