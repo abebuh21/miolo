@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import type { FormReceita } from '../../form-state';
+import { LIMITE_UNIDADE_RENDIMENTO, maximoDoCampo } from '../../limites';
 import { RowErrors, TextField } from './field';
 
 type YieldSectionProps = {
@@ -45,6 +46,7 @@ export function YieldSection({ form, onMudar }: YieldSectionProps) {
           placeholder="pães"
           autoCapitalize="none"
           style={styles.unit}
+          maxLength={maximoDoCampo(LIMITE_UNIDADE_RENDIMENTO, form.rendimentoUnidade)}
           value={form.rendimentoUnidade}
           onChangeText={(rendimentoUnidade) => onMudar({ rendimentoUnidade })}
         />

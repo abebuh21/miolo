@@ -6,6 +6,7 @@ import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import { campoDoPasso, type PassoForm } from '../../form-state';
+import { LIMITE_INSTRUCAO_PASSO, LIMITE_TITULO_PASSO, maximoDoCampo } from '../../limites';
 import { RowErrors, TextField } from './field';
 import { ItemNumber, RemoveButton } from './list-parts';
 
@@ -92,6 +93,7 @@ export function StepCard({
         rotulo="Título curto"
         descricao={`Título curto ${doPasso}`}
         placeholder="Ex.: Sove a massa"
+        maxLength={maximoDoCampo(LIMITE_TITULO_PASSO, passo.titulo)}
         value={passo.titulo}
         onChangeText={(titulo) => onMudar({ titulo })}
       />
@@ -101,6 +103,7 @@ export function StepCard({
         descricao={`Instrução ${doPasso}`}
         placeholder="Descreva o que fazer neste passo"
         multiline
+        maxLength={maximoDoCampo(LIMITE_INSTRUCAO_PASSO, passo.instrucao)}
         value={passo.instrucao}
         onChangeText={(instrucao) => onMudar({ instrucao })}
       />

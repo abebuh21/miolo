@@ -31,6 +31,19 @@ export function RowErrors({ campos }: { campos: string[] }) {
   return campos.map((campo) => <FieldError key={campo} mensagem={erros[campo]} />);
 }
 
+/** Erro de uma lista inteira (itens demais), com o bloco que a tela procura ao salvar. */
+export function ListError({ campo }: { campo: 'ingredientes' | 'passos' }) {
+  const { erros, registrarBloco } = useFormContext();
+  // Sem erro não ocupa lugar, para não abrir um vão entre o título e a lista.
+  if (!erros[campo]) return null;
+
+  return (
+    <View ref={(bloco) => registrarBloco(campo, bloco)} collapsable={false}>
+      <FieldError mensagem={erros[campo]} />
+    </View>
+  );
+}
+
 /** A mensagem vem com ícone para o erro não depender só da cor. */
 export function FieldError({ mensagem }: { mensagem?: string }) {
   if (!mensagem) return null;

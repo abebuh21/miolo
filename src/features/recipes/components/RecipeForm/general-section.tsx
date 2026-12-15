@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontFamily, radius, spacing, typography } from '@/theme';
 
 import type { FormReceita } from '../../form-state';
+import { LIMITE_LINK_VIDEO, LIMITE_TITULO, maximoDoCampo } from '../../limites';
 import { rotuloCategoria } from '../../formatters';
 import { CATEGORIAS } from '../../types';
 import { RecipeIcon } from '../recipe-icon';
@@ -58,6 +59,7 @@ export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
         campo="titulo"
         rotulo="Título da receita (obrigatório)"
         placeholder="Ex.: Pão de leite macio"
+        maxLength={maximoDoCampo(LIMITE_TITULO, form.titulo)}
         value={form.titulo}
         onChangeText={(titulo) => onMudar({ titulo })}
       />
@@ -70,6 +72,7 @@ export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
         inputMode="url"
         autoCapitalize="none"
         autoCorrect={false}
+        maxLength={maximoDoCampo(LIMITE_LINK_VIDEO, form.videoUrl)}
         value={form.videoUrl}
         onChangeText={(videoUrl) => onMudar({ videoUrl })}
       />
