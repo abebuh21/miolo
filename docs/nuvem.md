@@ -1,6 +1,6 @@
 # Conta na nuvem
 
-Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), 3. sincronização, 4. fechamento (excluir os dados na nuvem, Termos, docs). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); o app **ainda não usa o Firestore**, e as receitas não saem do aparelho.
+Desenho da conta na nuvem com Firebase ([issue #31](https://github.com/abebuh21/miolo/issues/31)). Vai em 4 etapas: **1. base sem rede** (feita), **2. login** (feita), **3. sincronização** (feita), 4. fechamento (excluir os dados na nuvem, Termos, docs). Com configuração, a conta é a do Firebase Authentication (ver [`conta.md`](conta.md)); as receitas e as salvas de quem está logado [sincronizam](#sincronização) com o Firestore. Sem conta, sem configuração ou com conta local, nada sai do aparelho.
 
 ## Decisões
 
@@ -21,7 +21,7 @@ Copie `.env.example` para `.env` e preencha com a configuração do app Web do c
 | Arquivo | O que faz |
 | :-- | :-- |
 | `config.ts` | Lê as variáveis. `nuvemDisponivel()` diz se há configuração completa (`apiKey`, `authDomain`, `projectId`, `appId`) |
-| `cliente.ts` | `obterApp()`, `obterAuth()` e `obterFirestore()`, que carregam o SDK só na primeira chamada. Sem configuração, lançam `NuvemIndisponivelErro`. A sessão do Auth fica no `AsyncStorage` |
+| `cliente.ts` | `obterApp()`, `obterAuth()` e `obterFirestore()`, que carregam o SDK só na primeira chamada. Sem configuração, lançam `NuvemIndisponivelErro`. A sessão do Auth fica no `AsyncStorage`. O Firestore não guarda cache em disco, detecta quando precisa de long polling e não escreve no console (o log do SDK leva o `uid`) |
 | `tipos.d.ts` | Declara `getReactNativePersistence`, que falta nos tipos do SDK |
 
 ### Versão do SDK
@@ -77,42 +77,57 @@ No mesmo caminho, no lugar da receita apagada de vez, com exatamente estes campo
 | `apagadaEm` | texto até 40 | `exclusoes_pendentes.excluida_em` |
 | `servidorAtualizadoEm` | `serverTimestamp()` | nenhuma |
 
-## Sincronização (etapa 3)
+## Sincronização
+
+Só para quem entrou com a conta na nuvem. O motor é `src/features/sync/sincronizar.ts`; quando ele roda, `agendador.ts`; a conversa com o Firestore, `firestore-nuvem.ts`, atrás da interface `nuvem.ts` (nos testes, `testing/nuvem-falsa.ts`).
 
 ### Quando
 
-Ao abrir o app, ao voltar ao primeiro plano e algum tempo depois de editar (juntando várias edições numa só subida). **Sem ouvintes em tempo real** nesta versão, para economizar a cota.
+- ao abrir o app, com a sessão pronta;
+- ao voltar ao primeiro plano, se o último ciclo começou há 60 s ou mais;
+- 20 s depois da última edição (várias edições viram uma subida). Os repositórios avisam em `src/db/edicoes-locais.ts`.
 
-### Subir
+Não há botão: é tudo automático. O Perfil só mostra o estado.
 
-- O que subir sai do SQLite: receitas com `atualizada_em` posterior à última sincronização e as linhas de `exclusoes_pendentes`. No React Native o SDK web não guarda a fila de escrita em disco, então ela se perde se o app fechar; a fila que vale é a do banco local.
-- Em lotes de até 500 operações.
-- Uma linha de `exclusoes_pendentes` só é apagada depois de o servidor confirmar.
+Um ciclo por vez: o que chega durante um vira um único ciclo extra. Sair ou excluir a conta cancela o agendado e interrompe o ciclo. **Sem ouvintes em tempo real**, para economizar a cota, e sem nada em segundo plano com o app fechado.
 
-### Baixar
+### Ciclo: baixar, depois subir
 
-Só o que mudou: documentos com `servidorAtualizadoEm` maior que o da última sincronização. A marca fica em `meta`, na chave `sync.ultima.<usuario_id>`, e guarda o maior `servidorAtualizadoEm` já recebido (hora do servidor, nunca a do aparelho).
+**Baixar**
 
-O que vem da nuvem é conferido antes de gravar (tipos, limites e `validarReceita`), porque as regras não olham dentro das listas.
+1. Receitas e marcas com `servidorAtualizadoEm >= cursor`, em páginas de 300. O cursor (`sync.cursor.<id>`) é o maior horário **do servidor** já recebido e só avança depois de a página inteira ser aplicada. Sem cursor, baixa tudo.
+2. Cada documento é conferido (tipos, chaves, datas, limites, `validarReceita`, `uuid` igual ao id). O que não passa é ignorado, contado e registrado só com o motivo. O cursor segue adiante: ele só volta a ser lido se mudar na nuvem.
+3. Marca de exclusão: apaga a receita local, sem anotar exclusão. Sempre vence.
+4. Receita: se não existe, é inserida. Se existe, **vale o `atualizadaEm` mais recente; no empate, a nuvem**. Se a local for mais nova, fica e sobe. Versão igual à local não é regravada. Cada receita entra numa transação.
+5. Uma receita com `uuid` em `exclusoes_pendentes` é ignorada: foi apagada aqui e a marca ainda vai subir.
+6. Salvas: a lista da nuvem substitui a local se o `atualizadoEm` for igual ou mais novo. Slugs que o app não conhece ficam em `sync.salvas.desconhecidas.<id>` e voltam no envio.
 
-### Conflito
+**Subir**
 
-Vale o `atualizadaEm` mais recente. A decisão é desempatar pelo `uuid`; como duas versões da mesma receita têm o mesmo `uuid`, a proposta é: empatando o horário, **vale a da nuvem**, e o `uuid` só ordena o processamento de receitas diferentes. Confirmar na etapa 3.
+- Receitas **sujas**: `atualizada_em` diferente de `enviada_em`. `enviada_em` só é gravada depois de o servidor confirmar, e só se a receita não mudou durante o envio. Assim o que acabou de ser baixado não volta.
+- As linhas de `exclusoes_pendentes` viram marcas e só são apagadas depois de confirmadas.
+- Lotes de até 400 gravações (ou cerca de 3 MB), cada um tudo ou nada.
+- Receitas acima dos [limites](#limites-de-tamanho) não sobem; o Perfil diz quantas são.
+- Salvas: sobem se `salvas.atualizada.<id>` for diferente de `salvas.enviada.<id>`.
+
+### Falhas
+
+Um erro interrompe o ciclo sem estragar nada: cada gravação local é uma transação, e cursor e `enviada_em` só avançam depois de confirmados. Depois de uma falha (sem rede ou outra), tenta de novo em 2, 4, 8 e depois a cada 15 min, com o app aberto. Só `permission-denied` e `unauthenticated` não são repetidos sozinhos, porque insistir não resolve: o próximo gatilho tenta uma vez.
+
+O SDK sem cache em disco não recusa uma gravação feita sem internet, só fica esperando. Por isso há um prazo de 20 s, e as leituras vão sempre ao servidor (nunca ao cache, que devolveria uma lista vazia).
+
+No log entram só códigos e contagens. A tela nunca mostra o código.
 
 ### Exclusão definitiva
 
 Excluir da lixeira, esvaziá-la e a limpeza dos 30 dias gravam `uuid`, dono e hora em `exclusoes_pendentes`, na mesma transação. Excluir a conta local e atualizar o catálogo não gravam nada (excluir a conta apaga também o que ela tinha pendente). Linhas com `usuario_id = 0` são de quem usava sem conta e são ignoradas.
 
-**Decidido:** a sincronização não apaga o documento; grava no lugar dele a [marca de exclusão](#marca-de-exclusão). Se apagasse, os outros aparelhos não ficariam sabendo, porque a busca pelo que mudou não devolve documentos apagados.
+A sincronização não apaga o documento; grava no lugar dele a [marca de exclusão](#marca-de-exclusão). Se apagasse, os outros aparelhos não ficariam sabendo, porque a busca pelo que mudou não devolve documentos apagados.
 
 - A marca é gravada com `set` **sem** `merge`. Com `merge` ou `update`, os campos da receita continuariam no documento e as regras recusariam.
 - Uma marca nunca volta a ser receita: as regras só aceitam trocá-la por outra marca, o que impede um aparelho desatualizado de ressuscitar a receita.
 - O dono ainda pode apagar o documento (a etapa 4 precisa disso). Fora da exclusão da conta, o app não deve apagar: apagada a marca, o mesmo `uuid` aceitaria uma receita de novo.
-- As marcas ficam na nuvem para sempre. São pequenas; limpá-las é uma melhoria futura.
-
-### Receitas salvas do catálogo
-
-Um documento só (`usuarios/{uid}`), com a lista inteira. A lista mais recente substitui a outra. Slug que este app não conhece é ignorado, sem apagá-lo da nuvem.
+- As marcas ficam na nuvem **para sempre**. São pequenas; limpá-las é uma melhoria futura.
 
 ## Preparo no aparelho (feito)
 
@@ -124,7 +139,7 @@ Mover e restaurar gravam `atualizada_em`, para a sincronização perceber a muda
 
 `src/features/recipes/limites.ts` é o único lugar. Os de título (60), unidade do rendimento (40), link (500), ingredientes (100) e passos (100) repetem as regras; nome do ingrediente (80), substituto (80), título do passo (80) e instrução (2000) só o app confere. O formulário limita os campos e desabilita o botão de adicionar no 100º item, e `validarReceita` recusa o que passar, em todo caminho que grava receita.
 
-Receitas antigas acima dos limites não são cortadas nem apagadas: continuam funcionando, e o erro só aparece quando a pessoa edita e salva. Na etapa 3, **não subir** o que `receitaCabeNaNuvem` recusar (`motivosParaNaoSubir` diz por quê). Ela confere só tamanhos.
+Receitas antigas acima dos limites não são cortadas nem apagadas: continuam funcionando, e o erro só aparece quando a pessoa edita e salva. A sincronização não sobe o que `receitaCabeNaNuvem` recusar (`motivosParaNaoSubir` diz por quê). Ela confere só tamanhos.
 
 ### Data das salvas
 
@@ -137,7 +152,7 @@ Salvar ou tirar uma receita do catálogo, e levar as salvas do visitante para um
 - Contas locais antigas não são ligadas por e-mail, migradas nem apagadas; ficam inacessíveis enquanto a nuvem estiver configurada.
 - No primeiro acesso num aparelho com receitas do modo sem conta, o app **pergunta** se quer levá-las. Receitas de contas locais antigas não entram nessa pergunta.
 - O nome vai para o `displayName` do Firebase Authentication; a foto fica no aparelho.
-- Excluir a conta apaga o usuário do Authentication e os dados do aparelho. **Pendente para a etapa 4** (`TODO(nuvem-etapa-4)` em `auth-service-nuvem.ts`): apagar antes os dados do Firestore. Como ainda não há nenhum, nada fica órfão.
+- Excluir a conta apaga o usuário do Authentication e os dados do aparelho. **Pendente para a etapa 4** (`TODO(nuvem-etapa-4)` em `auth-service-nuvem.ts`): apagar antes os dados do Firestore. **Enquanto isso, o que já sincronizou continua na nuvem, sem dono.**
 
 ### No console do Firebase
 
@@ -149,7 +164,7 @@ Salvar ou tirar uma receita do catálogo, e levar as salvas do visitante para um
 
 ## Cotas do plano Spark
 
-Leituras, gravações, exclusões e armazenamento têm limites, e há um tamanho máximo por documento. **Confira os valores atuais na [página de preços do Firebase](https://firebase.google.com/pricing)** antes da etapa 3. O desenho economiza: sem ouvintes em tempo real, baixa só o que mudou e usa um documento por receita.
+Leituras, gravações, exclusões e armazenamento têm limites, e há um tamanho máximo por documento. **Confira os valores atuais na [página de preços do Firebase](https://firebase.google.com/pricing).** O desenho economiza: sem ouvintes em tempo real, baixa só o que mudou e usa um documento por receita. Um ciclo sem novidades faz pelo menos duas leituras (a consulta e o documento da pessoa) e nenhuma gravação.
 
 ## O que sai do aparelho
 
@@ -158,9 +173,10 @@ Para a Política de Privacidade ([issue #32](https://github.com/abebuh21/miolo/i
 - e-mail, senha e nome, para o Firebase Authentication;
 - dados técnicos que o Google coleta ao atender o serviço (conferir nos termos do Firebase).
 
-A partir da etapa 3:
+Desde a etapa 3:
 
-- as receitas criadas pela pessoa: título, categoria, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira;
+- as receitas criadas pela pessoa: título, categoria, ícone, nível, tempo, rendimento, link de vídeo, ingredientes, passos e datas, inclusive as que estão na lixeira;
+- das apagadas de vez, só a marca: `uuid` e hora;
 - os slugs das receitas do catálogo salvas.
 
 Não sai: foto de perfil, receitas do catálogo, o hash da senha local e o controle de tentativas de login. Sem conta, nada sai.
@@ -237,12 +253,17 @@ Marca válida:
 
 Os casos 21 a 23 são de **atualização**, e o Playground usa o que está gravado no banco: crie antes o documento em Firestore > Dados (o console ignora as regras), com `apagada: true` para os casos 22 e 23 e sem esse campo para o 21. Apague-o depois.
 
-Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso; confira-o na etapa 3, gravando pelo app com `serverTimestamp()`.
+Se o Playground não deixar igualar o horário do caso 1, ele falha só por isso; confira-o gravando pelo app, que usa `serverTimestamp()`.
 
 ## Riscos e perguntas em aberto
 
-- **Duas listas de salvas mudadas offline:** como a lista inteira substitui a outra, uma das mudanças se perde.
+- **Duas listas de salvas mudadas offline:** como a lista inteira substitui a outra, uma das mudanças se perde. Vale também para quem aceita levar as salvas do modo sem conta antes de o primeiro download terminar.
+- **Ordem das salvas:** quando a lista vem da nuvem, todas ficam com a mesma data e a ordem entre elas em Minhas Receitas se perde.
+- **Receita que as regras recusem:** o lote é tudo ou nada, então uma só travaria o envio das outras. O app aplica os mesmos limites antes de enviar; se as regras mudarem, mude os dois juntos.
+- **Limpeza dos 30 dias antes de baixar:** ela roda ao abrir, antes da sincronização. Um aparelho parado há um mês apaga da própria lixeira uma receita que outro já restaurou, e a marca a apaga em todos. Melhoria: na conta na nuvem, só limpar depois de um ciclo completo.
+- **Documento ignorado:** se uma versão futura do app passar a entendê-lo, ele não é baixado de novo até mudar na nuvem.
+- **Telas abertas:** Estante, Perfil e Lixeira se atualizam quando algo chega. A Bancada e o formulário, não.
 - **Nome da pessoa:** decidido na etapa 2: vai no `displayName` do Authentication. O nome mudado sem internet não é reenviado depois.
 - **Excluir a conta (etapa 4):** falta apagar os dados do Firestore. Apagar `usuarios/{uid}` não apaga a subcoleção. É preciso apagar cada receita, depois o documento e por fim o usuário do Authentication.
 - **Uso indevido:** sem App Check (fora do escopo), alguém com a chave pública pode criar contas e gastar a cota dentro do próprio `uid`.
-- **Firestore no React Native:** o SDK web foi feito para navegador. Testar na etapa 3 em aparelho real, com rede instável.
+- **Firestore no React Native:** o SDK web foi feito para navegador, e a parte que fala com ele (`firestore-nuvem.ts`) não tem teste automático. Testar em aparelho real, com rede instável.

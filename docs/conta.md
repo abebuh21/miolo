@@ -11,7 +11,7 @@ Há dois modos, e o app escolhe um ao abrir (`criarAuthService`, em `criar-auth-
 | Recuperar a senha | não existe | link por e-mail |
 | Internet | nunca | para cadastrar, entrar, recuperar ou trocar a senha e excluir a conta |
 
-Nos dois, as receitas ficam só no SQLite do aparelho (a sincronização é a etapa 3), então trocar de aparelho não leva as receitas, e desinstalar o app as apaga. Na conta local, apaga a conta também. No iOS, um backup do iCloud pode trazê-las de volta.
+Na conta local e sem conta, as receitas ficam só no SQLite do aparelho: trocar de aparelho não as leva, e desinstalar o app as apaga (na conta local, apaga a conta também; no iOS, um backup do iCloud pode trazê-las de volta). Na conta na nuvem, elas [sincronizam](nuvem.md#sincronização): as receitas criadas, a lixeira, as exclusões definitivas e as salvas do catálogo sobem sozinhas ao abrir o app, ao voltar a ele e pouco depois de editar, e descem em outro aparelho com a mesma conta.
 
 Tudo passa pela interface `AuthService` (`src/features/auth/auth-service.ts`): `cadastrar`, `entrar`, `sair`, `usuarioAtual`, `excluirConta`, `continuarSemConta`, `sessaoAtual`, `atualizarPerfil` e `alterarSenha`. As implementações são `criarAuthServiceLocal` e `criarAuthServiceNuvem`; só a da nuvem tem `recuperarSenha`, `reenviarVerificacaoDeEmail` e `emailVerificado`.
 
@@ -30,7 +30,7 @@ O serviço fala com o Firebase por uma interface pequena, `ProvedorDeLogin`, imp
 
 ### O que fica no aparelho e o que vai para o Firebase
 
-Vai: e-mail, senha e nome (`displayName`). Fica só no aparelho: receitas, foto de perfil, controle de tentativas e a resposta sobre as receitas do modo sem conta. A sessão do Firebase (tokens) fica no `AsyncStorage`, que não é criptografado.
+Vai: e-mail, senha e nome (`displayName`) e, pela sincronização, as receitas e os slugs das salvas (lista completa em [`nuvem.md`](nuvem.md#o-que-sai-do-aparelho)). Fica só no aparelho: foto de perfil, controle de tentativas e a resposta sobre as receitas do modo sem conta. A sessão do Firebase (tokens) fica no `AsyncStorage`, que não é criptografado.
 
 ### Contas locais antigas
 
@@ -39,7 +39,8 @@ Com a nuvem configurada, as contas locais continuam no banco, com suas receitas,
 ### Limitações
 
 - Não dá para trocar o e-mail, não há login com Google ou Apple e a foto não vai para a nuvem.
-- Vários aparelhos na mesma conta não foram testados, e nenhum recebe as receitas do outro.
+- Vários aparelhos na mesma conta só foram testados com a nuvem de mentira.
+- Excluir a conta ainda não apaga o que está no Firestore (etapa 4).
 - Se o usuário for apagado no Firebase e a limpeza no aparelho falhar em seguida, o app sai da conta, registra o erro e os dados locais ficam órfãos (invisíveis, sem serem apagados).
 
 ## Conta local
