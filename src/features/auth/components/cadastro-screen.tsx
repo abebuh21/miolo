@@ -26,7 +26,7 @@ export function voltarParaLogin() {
 }
 
 export function CadastroScreen() {
-  const { cadastrar } = useAuth();
+  const { cadastrar, naNuvem } = useAuth();
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -53,6 +53,8 @@ export function CadastroScreen() {
     } catch (erro) {
       if (erro instanceof ErroDeConta && erro.detalhes.campos) {
         setErros(erro.detalhes.campos);
+      } else if (erro instanceof ErroDeConta) {
+        setErroGeral(erro.message);
       } else {
         registrarAviso('Não foi possível criar a conta.', erro);
         setErroGeral('Não deu para criar a conta agora. Tente de novo em instantes.');
@@ -139,6 +141,10 @@ export function CadastroScreen() {
         </Text>
       </Pressable>
 
+      {naNuvem ? (
+        <Text style={styles.nota}>Para criar a conta você precisa estar online.</Text>
+      ) : null}
+
       <MensagemDeErro mensagem={erroGeral} />
 
       <Botao
@@ -173,6 +179,10 @@ export function CadastroScreen() {
 const styles = StyleSheet.create({
   subtitulo: {
     ...typography.body,
+    color: colors.textoSuave,
+  },
+  nota: {
+    ...typography.fieldHint,
     color: colors.textoSuave,
   },
   termos: {

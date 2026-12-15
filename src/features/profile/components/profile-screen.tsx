@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { useContagem } from '../use-contagem';
+import { AvisoDeEmail } from './aviso-de-email';
 import { DeleteAccountModal } from './delete-account-modal';
 
 function Numero({ valor, rotulo }: { valor: number | undefined; rotulo: string }) {
@@ -114,6 +115,8 @@ export function ProfileScreen() {
         </Text>
         <Text style={styles.email}>{usuario.email}</Text>
       </View>
+
+      <AvisoDeEmail />
 
       <View style={[styles.cartao, styles.numeros]}>
         {contagem ? (

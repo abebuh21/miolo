@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { CampoDeTexto } from '@/components/form/campo-de-texto';
 import { ErroDeConta } from '@/features/auth/errors';
+import { registrarAviso } from '@/lib/log';
 
 type Props = {
   visivel: boolean;
@@ -34,6 +35,7 @@ export function DeleteAccountModal({ visivel, onCancelar, onExcluir }: Props) {
     try {
       await onExcluir(senha);
     } catch (falha) {
+      registrarAviso('Não foi possível excluir a conta.', falha);
       setErro(
         falha instanceof ErroDeConta
           ? falha.message
