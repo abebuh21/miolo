@@ -50,7 +50,7 @@ Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre 
 
 ## Conta, perfil e lixeira
 
-Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas criadas, a lixeira e as salvas do catálogo sincronizam entre aparelhos sozinhas, ao abrir o app, ao voltar a ele e pouco depois de editar. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (avatar na Estante) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Na nuvem, excluir precisa de internet: somem as receitas e as salvas no Firestore, o usuário no Firebase e os dados do aparelho em uso (outros aparelhos saem da conta e ficam com o que já tinham). Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
+Com o Firebase configurado, a conta é **na nuvem**: e-mail e senha pelo Firebase Authentication, com recuperação de senha por e-mail e sessão que continua valendo sem internet. As receitas criadas, a lixeira e as salvas do catálogo sincronizam entre aparelhos sozinhas, ao abrir o app, ao voltar a ele e pouco depois de editar. Sem configuração, a conta é **local**: só existe neste aparelho e serve para organizar o caderno por pessoa. Nela a senha é guardada só como hash com sal, o que é uma proteção de conveniência e não uma defesa forte contra quem tem acesso aos arquivos do aparelho (o banco não é criptografado). Depois de 5 erros seguidos há uma espera, que cresce a cada rodada e não zera ao fechar o app (mudar o relógio do aparelho a burla). A sessão e as tentativas ficam no `expo-secure-store`. Dá para usar o app sem conta ("Continuar sem conta"); a primeira conta local criada adota as receitas que já existiam, e a da nuvem pergunta antes de levá-las. O perfil (aba Perfil, na barra) tem foto, nome, troca de senha, sair e excluir a conta, que apaga tudo o que é dela. Na nuvem, excluir precisa de internet: somem as receitas e as salvas no Firestore, o usuário no Firebase e os dados do aparelho em uso (outros aparelhos saem da conta e ficam com o que já tinham). Receitas criadas vão para a lixeira por 30 dias antes de sumirem de vez. Arquitetura, limites de segurança e como testar: `docs/conta.md` e `docs/lixeira.md`.
 
 ## Termos e Privacidade
 
@@ -75,11 +75,11 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 ## Estrutura
 
 - `src/app`: rotas (Expo Router). Ver `docs/rotas.md`
-  - `(tabs)`: abas Estante (`index`) e Trocas
+  - `(tabs)`: abas Estante (`index`), Trocas, Calculadora (provisória) e Perfil
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
   - `receita/[id]`: a Bancada da receita
   - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
-  - `(auth)/login`, `(auth)/cadastro` e `(auth)/recuperar-senha`; `perfil/` (perfil, editar, senha); `lixeira`
+  - `(auth)/login`, `(auth)/cadastro` e `(auth)/recuperar-senha`; `perfil/` (editar, senha); `lixeira`
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, campos e botões de formulário, modal de confirmação, folha de ações, aviso breve)
 - `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
