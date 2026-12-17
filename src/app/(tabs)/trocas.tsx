@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeading } from '@/components/screen';
+import { useTabBarHeight } from '@/components/use-tab-bar-height';
 import { SearchField } from '@/features/recipes/components/search-field';
 import { CategoryFilter } from '@/features/swaps/category-filter';
 import { TROCAS } from '@/features/swaps/data';
@@ -16,6 +17,7 @@ const SEM_FILTRO: FiltroDeTrocas = { busca: '', categoria: undefined };
 
 export default function TrocasScreen() {
   const insets = useSafeAreaInsets();
+  const alturaDaBarra = useTabBarHeight();
   // A aba continua montada ao sair dela, então busca e filtro se mantêm.
   const [filtro, setFiltro] = useState(SEM_FILTRO);
   const resultado = useMemo(() => filtrarTrocas(TROCAS, filtro), [filtro]);
@@ -32,6 +34,8 @@ export default function TrocasScreen() {
           paddingTop: insets.top + spacing.xxl,
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
+          // A barra de abas flutua sobre o fim da tela.
+          paddingBottom: alturaDaBarra + spacing.lg,
         },
       ]}
       keyboardShouldPersistTaps="handled"
@@ -45,7 +49,7 @@ export default function TrocasScreen() {
         <View style={styles.header}>
           <ScreenHeading
             overline="Guia de trocas rápidas"
-            title="Faltou ingrediente? Dá para trocar."
+            title="Faltou ingrediente? Dá para trocar!"
           />
           <SearchField
             value={filtro.busca}
@@ -77,8 +81,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxContentWidth + spacing.xl * 2,
     alignSelf: 'center',
-    // A barra de abas cobre o fim da tela (o botão "+" sobe acima dela).
-    paddingBottom: spacing.xxxl + spacing.lg,
   },
   header: {
     gap: spacing.md,

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CabecalhoComVoltar } from '@/components/cabecalho-com-voltar';
+import { useTabBarHeight } from '@/components/use-tab-bar-height';
 import { colors, layout, spacing } from '@/theme';
 
 /** Tela secundária: cabeçalho com voltar e conteúdo que rola e sobe com o teclado. */
@@ -14,11 +15,12 @@ export function Pagina({
 }: {
   titulo: string;
   onVoltar?: () => void;
-  /** Tela que é uma aba: sem botão de voltar, e a barra já cobre a safe area de baixo. */
+  /** Tela que é uma aba: sem botão de voltar, e o fim da tela fica livre para a barra que flutua sobre ele. */
   emAba?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const alturaDaBarra = useTabBarHeight();
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.raiz}>
@@ -27,7 +29,7 @@ export function Pagina({
           styles.conteudo,
           {
             paddingTop: insets.top + spacing.lg,
-            paddingBottom: (emAba ? 0 : insets.bottom) + spacing.xxxl,
+            paddingBottom: (emAba ? alturaDaBarra : insets.bottom) + spacing.xxxl,
             paddingLeft: insets.left + spacing.xl,
             paddingRight: insets.right + spacing.xl,
           },
