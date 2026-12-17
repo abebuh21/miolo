@@ -1,4 +1,5 @@
 import { act } from 'react';
+import { StyleSheet } from 'react-native';
 import { createRoot } from 'test-renderer';
 
 import type { Ingrediente } from '@/features/recipes/types';
@@ -55,5 +56,49 @@ describe('ChecklistItem', () => {
       .map((no) => Number(/C(\S+) /.exec(no.props.accessibilityLabel)?.[1]));
     expect(riscos).toHaveLength(2);
     expect(riscos[0]).toBeGreaterThan(riscos[1] * 3);
+  });
+
+  it('usa o texto e a fala da apresentação no rótulo e no botão da quantidade', async () => {
+    const raiz = createRoot();
+    await act(async () =>
+      raiz.render(
+        <ChecklistItem
+          ingrediente={{ ...INGREDIENTE, nome: 'Açúcar', quantidade: 80 }}
+          marcado={false}
+          onAlternar={() => undefined}
+          onCalcular={() => undefined}
+          apresentacao={{ texto: '⅓ xícara', falado: 'um terço de xícara' }}
+        />,
+      ),
+    );
+
+    const caixa = raiz.container.queryAll((no) => no.props.accessibilityRole === 'checkbox')[0];
+    const botao = raiz.container.queryAll((no) => no.props.accessibilityHint === 'Abre o cálculo pelo que você tem')[0];
+    const escritos = raiz.container.queryAll((no) => no.type === 'Text').map((no) => no.children.join(''));
+    expect(caixa.props.accessibilityLabel).toBe('Açúcar, um terço de xícara');
+    expect(botao.props.accessibilityLabel).toBe('Calcular por Açúcar: um terço de xícara');
+    expect(escritos).toContain('⅓ xícara');
+    expect(escritos).not.toContain('80 g');
+  });
+
+  it('o nome quebra e cede espaço; a quantidade não encolhe', async () => {
+    const raiz = createRoot();
+    await act(async () =>
+      raiz.render(
+        <ChecklistItem
+          ingrediente={{ ...INGREDIENTE, nome: 'Fermento biológico seco', quantidade: 10 }}
+          marcado={false}
+          onAlternar={() => undefined}
+          onCalcular={() => undefined}
+          apresentacao={{ texto: '1 col. sopa', falado: 'uma colher de sopa' }}
+        />,
+      ),
+    );
+
+    const [toggle] = raiz.container.queryAll((no) => no.props.accessibilityRole === 'checkbox');
+    const [quantidade] = raiz.container.queryAll((no) => typeof no.props.accessibilityHint === 'string');
+    const estiloDoToggle = StyleSheet.flatten(toggle.props.style);
+    expect(estiloDoToggle).toMatchObject({ flex: 1, minWidth: 0 });
+    expect(StyleSheet.flatten(quantidade.props.style).flexShrink).toBe(0);
   });
 });

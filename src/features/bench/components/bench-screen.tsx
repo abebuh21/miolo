@@ -11,6 +11,7 @@ import { CookButton } from '@/features/cook-mode/components/cook-button';
 import { ChecklistSection } from '../checklist-section';
 import { ReverseCalculatorSheet } from '../reverse-calculator-sheet';
 import { useBenchRecipe } from '../use-bench-recipe';
+import { MODO_INICIAL, type ModoDeMedida } from '../measure-mode';
 import { limparMarcacoes } from '../use-checklist';
 import { useScale } from '../use-scale';
 import { BenchHeader } from './bench-header';
@@ -78,6 +79,8 @@ export function BenchScreen({ id, quantidade }: BenchScreenProps) {
 
 function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string }) {
   const escala = useScale(receita.rendimentoQtd, quantidade);
+  // Vale só enquanto esta Bancada está aberta: nada é lembrado entre receitas nem aberturas.
+  const [modo, setModo] = useState<ModoDeMedida>(MODO_INICIAL);
   const [calculandoId, setCalculandoId] = useState<number | null>(null);
   const calculando = receita.ingredientes.find((i) => i.id === calculandoId);
   const fecharCalculo = () => setCalculandoId(null);
@@ -99,6 +102,8 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
         receitaId={receita.id}
         ingredientes={receita.ingredientes}
         fator={escala.fator}
+        modo={modo}
+        onMudarModo={setModo}
         onCalcular={setCalculandoId}
       />
       <CookButton
