@@ -13,12 +13,19 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/receita/[id]/pronta` | `receita/[id]/pronta.tsx` | Receita pronta |
 | `/login` | `(auth)/login.tsx` | Entrar (só sem sessão) |
 | `/cadastro` | `(auth)/cadastro.tsx` | Criar conta (só sem sessão) |
-| `/perfil` | `perfil/index.tsx` | Perfil; sem conta mostra só o convite e a lixeira |
+| `/calculadora` | `(tabs)/calculadora.tsx` | Calculadora. **Provisória** (só um aviso de "em construção") até a issue #47 trazer o conversor |
+| `/perfil` | `(tabs)/perfil.tsx` | Perfil, uma aba da barra; sem conta mostra só o convite e a lixeira |
 | `/perfil/editar` | `perfil/editar.tsx` | Nome e foto (só com conta) |
 | `/perfil/senha` | `perfil/senha.tsx` | Alterar senha (só com conta) |
 | `/lixeira` | `lixeira.tsx` | Lixeira (ver `lixeira.md`) |
 | `/termos` | `termos.tsx` | Termos de uso (com ou sem sessão) |
 | `/privacidade` | `privacidade.tsx` | Política de privacidade (com ou sem sessão) |
+
+## A barra de abas
+
+A barra tem quatro abas e o "+" no centro: Estante, Trocas, (+), Calculadora e Perfil. Não há rótulo visível: cada aba é um ícone de 26 px, e a ativa tem o ícone em creme e um pontinho embaixo. O nome continua em `accessibilityLabel`, com o papel de aba e o estado "selecionada". A barra some com o teclado aberto, e o "+" leva a `/receita/nova`.
+
+Só as quatro rotas de `(tabs)` mostram a barra. Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, a Bancada, o formulário e o preparo são telas de pilha por cima das abas e **não** têm a barra. Isso é provisório: o protótipo ainda não decide (issue #56). O Perfil, por ser uma aba, não tem botão "Voltar"; o avatar saiu do cabeçalho da Estante.
 
 O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 

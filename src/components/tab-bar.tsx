@@ -1,14 +1,21 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Fragment, useEffect, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { colors, layout, radius, shadows, spacing, typography } from '@/theme';
+import { colors, layout, radius, shadows } from '@/theme';
 
 const BAR_HEIGHT = 84;
 const BAR_SIDE_MARGIN = 10;
-const ICON_SIZE = 34;
+// Posições do Figma (barra de 370 px): ícones de 26 px a 25 px do topo, o pontinho da aba ativa
+// de 5 px logo abaixo, e as abas externas afastadas das bordas.
+const BAR_INNER_PADDING = 24;
+const ITEM_WIDTH = 55;
+const ICON_SIZE = 26;
+const ICON_TOP = 25;
+const DOT_SIZE = 5;
+const DOT_TOP = 58;
 const ADD_BUTTON_SIZE = 90;
 const ADD_BUTTON_BORDER = 6.75;
 const ADD_BUTTON_RISE = 23;
@@ -34,8 +41,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
       ]}>
       <View
         role="tablist"
-        style={[styles.bar, { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }]}>
+        style={[styles.bar, { height: BAR_HEIGHT + insets.bottom }]}>
         <BarBackground />
+        <View style={[styles.items, { paddingBottom: insets.bottom }]}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = index === state.index;
@@ -64,16 +72,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                 style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
                 {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
-                <Text
-                  style={[focused ? typography.labelActive : typography.label, { color }]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.3}>
-                  {label}
-                </Text>
+                {focused && <View style={styles.dot} aria-hidden />}
               </Pressable>
             </Fragment>
           );
         })}
+        </View>
       </View>
 
       <Pressable
@@ -102,11 +106,18 @@ function useKeyboardVisible() {
   return visible;
 }
 
+// O gradiente segue os 84 px do design; a área da safe area abaixo continua no tom final.
 function BarBackground() {
   return (
     <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
       <Defs>
-        <LinearGradient id="navbar" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient
+          id="navbar"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2={BAR_HEIGHT}>
           <Stop offset="0.53" stopColor={colors.morangoDoce} />
           <Stop offset="0.92" stopColor={colors.morangoEscuro} />
         </LinearGradient>
@@ -136,7 +147,6 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   bar: {
-    flexDirection: 'row',
     width: '100%',
     maxWidth: layout.maxBarWidth,
     alignSelf: 'center',
@@ -146,17 +156,34 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.navbar,
     boxShadow: shadows.navbar,
   },
-  item: {
+  items: {
     flex: 1,
+    flexDirection: 'row',
+    paddingHorizontal: BAR_INNER_PADDING,
+  },
+  item: {
+    // No Figma os ícones ficam a 55 px um do outro e a 25 px do "+"; em telas estreitas encolhem.
+    flexBasis: ITEM_WIDTH,
+    flexShrink: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
+    // Fica com a altura toda da barra: o alvo de toque passa de 44 px mesmo com o ícone de 26.
+    paddingTop: ICON_TOP,
+  },
+  dot: {
+    position: 'absolute',
+    top: DOT_TOP,
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.papel,
   },
   pressed: {
     opacity: 0.7,
   },
   addButtonSpace: {
-    width: ADD_BUTTON_SIZE,
+    flexBasis: ADD_BUTTON_SIZE,
+    flexGrow: 1,
+    flexShrink: 0,
   },
   addButton: {
     position: 'absolute',

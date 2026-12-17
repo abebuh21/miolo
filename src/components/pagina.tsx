@@ -9,10 +9,13 @@ import { colors, layout, spacing } from '@/theme';
 export function Pagina({
   titulo,
   onVoltar,
+  emAba,
   children,
 }: {
   titulo: string;
   onVoltar?: () => void;
+  /** Tela que é uma aba: sem botão de voltar, e a barra já cobre a safe area de baixo. */
+  emAba?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -24,7 +27,7 @@ export function Pagina({
           styles.conteudo,
           {
             paddingTop: insets.top + spacing.lg,
-            paddingBottom: insets.bottom + spacing.xxxl,
+            paddingBottom: (emAba ? 0 : insets.bottom) + spacing.xxxl,
             paddingLeft: insets.left + spacing.xl,
             paddingRight: insets.right + spacing.xl,
           },
@@ -32,7 +35,7 @@ export function Pagina({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag">
         <View style={styles.coluna}>
-          <CabecalhoComVoltar titulo={titulo} onVoltar={onVoltar} />
+          <CabecalhoComVoltar titulo={titulo} onVoltar={onVoltar} semVoltar={emAba} />
           {children}
         </View>
       </ScrollView>

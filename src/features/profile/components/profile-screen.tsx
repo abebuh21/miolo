@@ -97,7 +97,7 @@ export function ProfileScreen() {
 
   if (!usuario) {
     return (
-      <Pagina titulo="Meu perfil">
+      <Pagina titulo="Meu perfil" emAba>
         <View style={styles.cartao}>
           <View style={styles.centro}>
             <AvatarPlaceholder tamanho={96} />
@@ -126,7 +126,7 @@ export function ProfileScreen() {
   }
 
   return (
-    <Pagina titulo="Meu perfil">
+    <Pagina titulo="Meu perfil" emAba>
       <View style={styles.centro}>
         <AvatarPlaceholder nome={usuario.nome} fotoUri={usuario.fotoUri} tamanho={116} />
         <Text role="heading" style={styles.nome}>

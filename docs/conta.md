@@ -137,7 +137,7 @@ Só em "Editar perfil" > "Alterar foto". A permissão (galeria ou câmera) é pe
 1. **Cadastro:** abra o app sem sessão, toque em "Criar conta", deixe campos vazios (mensagem por campo), depois preencha tudo e marque os termos. Você cai na Estante, já logado.
 2. **Sessão:** feche e abra o app: ele abre na Estante. Em Perfil > "Sair da conta" ele volta ao login e as receitas continuam lá quando você entra de novo.
 3. **Login:** erre a senha 5 vezes seguidas; a quinta mostra a espera de 30 s, e mesmo a senha certa é recusada até passar o tempo, inclusive fechando e abrindo o app. Passado o tempo, mais 5 erros dão 60 s. Um e-mail sem conta se comporta igual.
-4. **Sem conta:** no login, "Continuar sem conta"; o avatar abre um perfil sem dados de conta.
+4. **Sem conta:** no login, "Continuar sem conta"; a aba Perfil mostra um perfil sem dados de conta.
 5. **Senha:** Perfil > "Alterar senha" com a atual errada (erro no campo) e depois certa.
 6. **Foto:** Perfil > "Editar perfil" > "Alterar foto": escolha, negue a permissão (veja a explicação) e remova.
 7. **Excluir conta:** Perfil > "Excluir conta", errar e acertar a senha; confira que entrar de novo com esse e-mail falha.
