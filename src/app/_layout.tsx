@@ -88,7 +88,6 @@ function Rotas() {
             gestureEnabled: false,
           }}
         />
-        <Stack.Screen name="perfil/index" options={{ headerShown: false, title: 'Perfil' }} />
         <Stack.Screen name="lixeira" options={{ headerShown: false, title: 'Lixeira' }} />
         {/* Editar perfil e trocar senha só existem para quem tem conta. */}
         <Stack.Protected guard={usuario !== null}>
