@@ -27,7 +27,7 @@ describe('exemplos do protótipo', () => {
     expect(caixas(10, 'g', 'fermento biológico seco')).toEqual({
       sopa: '≈ 1 col. sopa',
       cha: '≈ 3 col. chá',
-      xicara: '≈ 1/16 xícara',
+      xicara: '≈ ¹⁄₁₆ xícara',
       quarta: '≈ 15 ml',
     });
   });
@@ -46,10 +46,10 @@ describe('frações', () => {
     [2 / 3, '⅔'],
     [0.75, '¾'],
     [0.125, '⅛'],
-    [0.0625, '1/16'],
+    [0.0625, '¹⁄₁₆'],
     [1.5, '1½'],
     [6 + 2 / 3, '6⅔'],
-    [2.0625, '2 1/16'],
+    [2.0625, '2¹⁄₁₆'],
   ])('%p vira %s, exato', (valor, texto) => {
     expect(formatarNumeroDeMedida(valor)).toEqual({ texto, aproximado: false });
   });
