@@ -44,6 +44,10 @@ Também dá para fazer a conta ao contrário: toque na quantidade de um ingredie
 
 O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na escala escolhida. Se ainda houver ingredientes sem marcar, um aviso mostra o que falta (até 3 nomes e "e mais N") e deixa escolher entre "Separar os itens" e "Começar assim mesmo"; com tudo marcado, vai direto. A tela fica ligada, nada avança sozinho e o progresso só existe em memória: abrir de novo recomeça no passo 1. Sair pelo X ou pelo botão voltar do Android pede confirmação. Ao concluir o último passo, a tela "Receita pronta!" mostra o resumo. Passos com duração têm um timer com Play, Pause e Reiniciar, que avisa o fim com tela "Tempo!", vibração e uma notificação local (detalhes e como testar no Expo Go em `docs/timer.md`). A lógica pura está em `src/features/cook-mode`.
 
+## Planejado (v1.5)
+
+Vêm do protótipo do Figma e ainda não existem no app (issues #44 a #56): medidas caseiras na Bancada e a Calculadora (`docs/medidas.md`), navbar com quatro abas (Estante, Trocas, Calculadora e Perfil), preparo em andamento que se minimiza e se retoma (`docs/preparo-ativo.md`), modo de preparo na Bancada e card "Assistir ao vídeo". Hoje, sair do Mão na massa descarta o progresso.
+
 ## Splash
 
 Ao abrir o app (só na abertura a frio), a splash nativa mostra o mascote sobre o fundo Morango e, por cima dela, uma splash animada leva o mascote, o nome "Miolo" e o lema para o lugar. Ela dura cerca de 3 s, sai assim que as fontes e o banco estão prontos e nunca passa de 4 s. Com "reduzir movimento" ligado, mostra só o quadro final por um instante. Como funciona e como testar (banco lento, falha de fonte) está em `docs/splash.md`.
@@ -88,7 +92,8 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 - `src/lib`: utilitários do app, como o registrador de erros (em produção, só o contexto e o nome do erro)
 - `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
-- `docs/PRD.md`: requisitos (v1.4)
+- `docs/PRD.md`: requisitos (v1.5; o que é novo vem marcado como planejado)
+- `docs/medidas.md` e `docs/preparo-ativo.md`: regras planejadas da v1.5
 - `docs/design`: links e notas do design
 
 ## Fluxo de trabalho
