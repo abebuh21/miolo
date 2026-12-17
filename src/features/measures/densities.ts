@@ -62,6 +62,17 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   { nome: 'banha', apelidos: [], densidade: 0.955, fonte: 'king-arthur', conferido: false },
   { nome: 'gordura vegetal', apelidos: [], densidade: 0.778, fonte: 'king-arthur', conferido: false },
   { nome: 'linhaça', apelidos: [], densidade: 0.592, fonte: 'king-arthur', conferido: false },
+  // King Arthur, para os ingredientes do catálogo que ainda não tinham densidade. A linha da tabela
+  // nem sempre é o produto brasileiro: fubá = "Cornmeal (whole)", leite condensado = "Sweetened
+  // condensed milk" (¼ xícara = 78 g), creme de leite = "Cream (heavy cream, light cream, or half &
+  // half)", chocolate meio amargo = "Chocolate (chopped)", batata amassada = "Mashed potatoes",
+  // queijo ralado = "Cheese (grated cheddar, jack, mozzarella, or Swiss)".
+  { nome: 'fubá', apelidos: ['fubá de milho', 'fubá mimoso'], densidade: 0.583, fonte: 'king-arthur', conferido: false },
+  { nome: 'leite condensado', apelidos: [], densidade: 1.319, fonte: 'king-arthur', conferido: false },
+  { nome: 'creme de leite', apelidos: ['creme de leite fresco'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
+  { nome: 'chocolate meio amargo', apelidos: ['chocolate picado'], densidade: 0.719, fonte: 'king-arthur', conferido: false },
+  { nome: 'batata cozida e amassada', apelidos: ['purê de batata'], densidade: 0.9, fonte: 'king-arthur', conferido: false },
+  { nome: 'queijo ralado', apelidos: ['queijo gruyère ou muçarela ralado', 'muçarela ralada'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'cenoura ralada', apelidos: [], densidade: 0.418, fonte: 'king-arthur', conferido: false },
   // Definição do litro: 1 ml de água pesa 1 g.
   { nome: 'água', apelidos: [], densidade: 1, fonte: 'definicao', conferido: false },

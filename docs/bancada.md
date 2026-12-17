@@ -18,6 +18,9 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 | `src/features/bench/use-checklist.ts` | Marcações por receita e resposta tátil |
 | `src/features/bench/checklist-section.tsx` | A seção "Separe na bancada" |
 | `src/features/bench/checklist-item.tsx` | Uma linha do checklist |
+| `src/features/bench/components/measure-mode-selector.tsx` | O seletor "Original / Medidas caseiras" |
+| `src/features/bench/measure-mode.ts` | O tipo do modo e o valor inicial |
+| `src/features/measures/home-measure.ts` | Escolhe a medida caseira de um ingrediente |
 | `src/features/bench/reverse-calculator-sheet.tsx` | A folha do cálculo reverso |
 | `src/features/bench/components` | A tela |
 
@@ -42,6 +45,27 @@ Um toque leve (`impactAsync(Light)`) ao marcar e o de seleção (`selectionAsync
 ### Onde ficam as marcações
 
 Só na memória: continuam ao mudar o rendimento e ao sair da Bancada e voltar, e somem quando o app é fechado. Não são gravadas no banco por enquanto, para não exigir uma migração nesta etapa. Se a edição da receita mudar a lista de ingredientes, as marcações dela são descartadas, porque o banco pode reaproveitar os ids.
+
+### Medidas caseiras
+
+Abaixo da dica "Toque na quantidade…", o seletor **Original | Medidas caseiras** troca a escrita das quantidades: de "600 g" para "5 xícaras", de "10 g" para "1 col. sopa". A conversão vem depois da escala (×2 etc.) e usa o módulo `src/features/measures/`: `medidaCaseiraDe` escolhe a unidade, `formatarMedida` escreve (sem o "≈", porque a nota de rodapé já avisa) e `descreverMedida` gera a fala do leitor de tela ("um terço de xícara").
+
+A unidade vem do volume do ingrediente, em ml:
+
+| Volume | Unidade |
+| :-- | :-- |
+| menos de 15 ml | colher de chá |
+| de 15 a 60 ml | colher de sopa |
+| mais de 60 ml | xícara |
+
+Os dois limites são constantes em `home-measure.ts` (`LIMITE_COLHER_DE_CHA_ML` e `LIMITE_COLHER_DE_SOPA_ML`). Quantidades em ml são convertidas direto; em g, pela tabela de densidades. Volumes são arredondados a 0,1 ml antes de comparar, para 10 g de fermento (14,99 ml) virar 1 col. sopa e não 3 col. chá.
+
+Ficam como estão, sem conversão: "2 un", pitada, "a gosto", unidades que já são caseiras (xícara e colheres) e ingredientes em g sem densidade na tabela.
+
+- A nota "Valores aproximados · 1 xícara = 240 ml" aparece só neste modo, logo depois da lista.
+- O modo vale só enquanto a Bancada da receita está aberta: começa sempre em Original e não é gravado em lugar nenhum.
+- O cálculo reverso funciona nos dois modos. O botão da quantidade lê a medida caseira, mas a folha continua pedindo o valor na unidade original da receita.
+- "Faltam ingredientes" e o Mão na massa não mudam com o modo e seguem nas unidades originais.
 
 ## Cálculo reverso (RF07)
 

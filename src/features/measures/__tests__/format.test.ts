@@ -90,3 +90,22 @@ describe('formatarMedida', () => {
     expect(formatarMedida(1.5, 'xícara')).toBe('1½ xícaras');
   });
 });
+
+describe('formatarMedida: sem ≈ e plural', () => {
+  it('semAproximacao tira o ≈, mesmo com o número arredondado ou vindo da densidade', () => {
+    expect(formatarMedida(0.34, 'xícara')).toBe('≈ ⅓ xícara');
+    expect(formatarMedida(0.34, 'xícara', { semAproximacao: true })).toBe('⅓ xícara');
+    expect(formatarMedida(1, 'xícara', { aproximado: true, semAproximacao: true })).toBe('1 xícara');
+  });
+
+  it.each([
+    [0.5, 'xícara', '½ xícara'],
+    [1, 'xícara', '1 xícara'],
+    [1.004, 'xícara', '≈ 1 xícara'],
+    [1.5, 'xícara', '1½ xícaras'],
+    [2, 'xícara', '2 xícaras'],
+    [4, 'colher de sopa', '4 col. sopa'],
+  ] as const)('%p %s fica "%s"', (valor, unidade, texto) => {
+    expect(formatarMedida(valor, unidade)).toBe(texto);
+  });
+});

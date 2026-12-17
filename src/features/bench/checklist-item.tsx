@@ -20,11 +20,20 @@ type ChecklistItemProps = {
   onAlternar: () => void;
   /** Ausente quando o ingrediente não permite o cálculo reverso. */
   onCalcular?: () => void;
+  /** Como escrever e como ler a quantidade no lugar do padrão (medidas caseiras). Só muda a apresentação. */
+  apresentacao?: { texto: string; falado: string };
 };
 
-export function ChecklistItem({ ingrediente, marcado, onAlternar, onCalcular }: ChecklistItemProps) {
+export function ChecklistItem({
+  ingrediente,
+  marcado,
+  onAlternar,
+  onCalcular,
+  apresentacao,
+}: ChecklistItemProps) {
   const { nome, quantidade, unidade, escala, substituto } = ingrediente;
-  const texto = formatarQuantidade(quantidade, unidade);
+  const texto = apresentacao?.texto ?? formatarQuantidade(quantidade, unidade);
+  const quantidadeFalada = apresentacao?.falado ?? texto;
   const orientacao =
     unidade === 'un' && quantidade !== null ? orientarUnidade(nome, quantidade) : null;
   // "A gosto" já não depende do rendimento.
@@ -32,7 +41,7 @@ export function ChecklistItem({ ingrediente, marcado, onAlternar, onCalcular }: 
 
   const rotulo = [
     nome,
-    texto,
+    quantidadeFalada,
     orientacao,
     fixo ? 'não muda com o rendimento' : null,
     substituto ? `Substituto testado: ${substituto}` : null,
@@ -82,7 +91,7 @@ export function ChecklistItem({ ingrediente, marcado, onAlternar, onCalcular }: 
         {onCalcular ? (
           <Pressable
             role="button"
-            accessibilityLabel={`Calcular por ${nome}: ${texto}`}
+            accessibilityLabel={`Calcular por ${nome}: ${quantidadeFalada}`}
             accessibilityHint="Abre o cálculo pelo que você tem"
             onPress={onCalcular}
             style={({ pressed }) => [styles.quantity, styles.tappable, pressed && styles.pressed]}>
@@ -164,6 +173,7 @@ const styles = StyleSheet.create({
   },
   toggle: {
     flex: 1,
+    minWidth: 0,
     alignSelf: 'stretch',
     minHeight: layout.touchTarget,
     flexDirection: 'row',
@@ -192,6 +202,7 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+    minWidth: 0,
     gap: spacing.xs / 2,
   },
   nameWrapper: {
@@ -234,7 +245,9 @@ const styles = StyleSheet.create({
     ...typography.badge,
     color: colors.folhaEscura,
   },
+  // A quantidade não encolhe: quem cede espaço e quebra de linha é o nome.
   quantity: {
+    flexShrink: 0,
     minWidth: 60,
     maxWidth: '45%',
     minHeight: layout.touchTarget,
