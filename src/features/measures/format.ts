@@ -55,19 +55,27 @@ function escrever(n: NumeroDecomposto): { texto: string; aproximado: boolean } {
   return { texto, aproximado: n.aproximado };
 }
 
+/** O número como a pessoa lê: "1" e "1½" são mais que um só a partir do segundo. */
+function lidoMaiorQueUm(n: NumeroDecomposto): boolean {
+  if (n.tipo === 'decimal') return n.valor > 1;
+  if (n.tipo === 'inteiro') return n.inteiro > 1;
+  return n.inteiro >= 1;
+}
+
 /**
  * "6⅔ col. sopa", "≈ 0,4 xícara", "≈ 91 g". `aproximado` força o "≈" para o que passou pela
- * densidade, mesmo que o número caiba certinho. Colheres e xícaras usam frações; g e ml, não.
+ * densidade, mesmo que o número caiba certinho; `semAproximacao` tira o "≈" de qualquer jeito,
+ * para telas que avisam da aproximação em outro lugar. Colheres e xícaras usam frações; g e ml, não.
+ * O plural segue o número escrito: 1,004 xícara é "1 xícara".
  */
 export function formatarMedida(
   valor: number,
   unidade: UnidadeDeMedida,
-  opcoes: { aproximado?: boolean } = {},
+  opcoes: { aproximado?: boolean; semAproximacao?: boolean } = {},
 ): string {
-  const { texto, aproximado } =
-    unidade === 'g' || unidade === 'ml'
-      ? escrever(decomporPesoOuVolume(valor))
-      : formatarNumeroDeMedida(valor);
-  const marca = aproximado || opcoes.aproximado ? '≈ ' : '';
-  return `${marca}${texto} ${rotulo(unidade, valor > 1)}`;
+  const numero =
+    unidade === 'g' || unidade === 'ml' ? decomporPesoOuVolume(valor) : decomporNumero(valor);
+  const { texto, aproximado } = escrever(numero);
+  const marca = (aproximado || opcoes.aproximado) && !opcoes.semAproximacao ? '≈ ' : '';
+  return `${marca}${texto} ${rotulo(unidade, lidoMaiorQueUm(numero))}`;
 }
