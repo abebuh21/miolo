@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ChipCarousel } from '@/components/chip-carousel';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import type { CategoriaTroca } from './types';
@@ -14,11 +15,7 @@ type CategoryFilterProps = {
 
 export function CategoryFilter({ categorias, selecionada, onSelecionar }: CategoryFilterProps) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}>
+    <ChipCarousel fundo={colors.creme}>
       {[undefined, ...categorias].map((categoria) => {
         const selected = categoria === selecionada;
         const label = categoria ?? 'Todas';
@@ -46,14 +43,11 @@ export function CategoryFilter({ categorias, selecionada, onSelecionar }: Catego
           </Pressable>
         );
       })}
-    </ScrollView>
+    </ChipCarousel>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    gap: spacing.xs,
-  },
   chip: {
     minWidth: layout.touchTarget,
     minHeight: layout.touchTarget,

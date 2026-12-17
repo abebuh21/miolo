@@ -10,6 +10,14 @@ const GLIFOS: Record<string, string> = {
   '3/4': '¾',
 };
 
+const ALTO = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const BAIXO = '₀₁₂₃₄₅₆₇₈₉';
+
+function empilhar(num: number, den: number): string {
+  const com = (n: number, digitos: string) => [...String(n)].map((d) => digitos[Number(d)]).join('');
+  return `${com(num, ALTO)}⁄${com(den, BAIXO)}`;
+}
+
 function virgula(valor: number): string {
   return String(valor).replace('.', ',');
 }
@@ -30,7 +38,7 @@ function rotulo(unidade: UnidadeDeMedida, plural: boolean): string {
 }
 
 /**
- * Escreve o número de uma medida caseira: "6⅔", "1/16", "0,4", "20". Devolve também se o texto
+ * Escreve o número de uma medida caseira: "6⅔", "¹⁄₁₆", "0,4", "20". Devolve também se o texto
  * difere do valor real (para o "≈").
  */
 export function formatarNumeroDeMedida(valor: number): { texto: string; aproximado: boolean } {
@@ -42,8 +50,8 @@ function escrever(n: NumeroDecomposto): { texto: string; aproximado: boolean } {
   if (n.tipo === 'decimal') return { texto: virgula(n.valor), aproximado: n.aproximado };
 
   const glifo = GLIFOS[`${n.num}/${n.den}`];
-  const fracao = glifo ?? `${n.num}/${n.den}`;
-  const texto = n.inteiro === 0 ? fracao : glifo ? `${n.inteiro}${glifo}` : `${n.inteiro} ${fracao}`;
+  const fracao = glifo ?? empilhar(n.num, n.den);
+  const texto = n.inteiro === 0 ? fracao : `${n.inteiro}${fracao}`;
   return { texto, aproximado: n.aproximado };
 }
 

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Fragment, useEffect, useState } from 'react';
+import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { Fragment, useContext, useEffect, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -24,14 +24,22 @@ const ADD_ICON_SIZE = 36;
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const middle = Math.floor(state.routes.length / 2);
   const keyboardVisible = useKeyboardVisible();
+  const informarAltura = useContext(BottomTabBarHeightCallbackContext);
+
+  // Sem a barra, as telas não precisam de espaço para ela.
+  useEffect(() => {
+    if (keyboardVisible) informarAltura?.(0);
+  }, [keyboardVisible, informarAltura]);
 
   // No Android a barra subiria junto com o teclado e cobriria o conteúdo.
   if (keyboardVisible) return null;
 
   return (
-    // A margem negativa faz a área do "+" ficar dentro deste contêiner: no Android,
-    // toques fora dos limites do pai são ignorados.
+    // A barra flutua sobre as telas, que ocupam o fundo todo: o que a barra não cobre (os cantos
+    // arredondados e as margens) deixa o conteúdo aparecer. A área do "+" fica dentro deste
+    // contêiner porque, no Android, toques fora dos limites do pai são ignorados.
     <View
+      onLayout={({ nativeEvent }) => informarAltura?.(nativeEvent.layout.height)}
       style={[
         styles.container,
         {
@@ -142,7 +150,10 @@ function PlusIcon() {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: -ADD_BUTTON_RISE,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     paddingTop: ADD_BUTTON_RISE,
     pointerEvents: 'box-none',
   },
@@ -151,7 +162,6 @@ const styles = StyleSheet.create({
     maxWidth: layout.maxBarWidth,
     alignSelf: 'center',
     overflow: 'hidden',
-    backgroundColor: colors.morangoDoce,
     borderTopLeftRadius: radius.navbar,
     borderTopRightRadius: radius.navbar,
     boxShadow: shadows.navbar,

@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextLayoutEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Line, Path } from 'react-native-svg';
 
@@ -10,7 +10,8 @@ import type { Ingrediente } from '@/features/recipes/types';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 const DURACAO = 200;
-const ALTURA_DA_LINHA = typography.switchLabel.lineHeight;
+
+type LinhaDoTexto = TextLayoutEvent['nativeEvent']['lines'][number];
 
 type ChecklistItemProps = {
   /** Já com a quantidade escalada. */
@@ -102,10 +103,10 @@ export function ChecklistItem({ ingrediente, marcado, onAlternar, onCalcular }: 
   );
 }
 
-/** O nome, com um risco feito à mão em cada linha quando marcado. */
+/** O nome, com um risco feito à mão sobre cada linha, do tamanho dela, quando marcado. */
 function StruckName({ nome, marcado }: { nome: string; marcado: boolean }) {
   const [tamanho, setTamanho] = useState({ width: 0, height: 0 });
-  const linhas = Math.max(1, Math.round(tamanho.height / ALTURA_DA_LINHA));
+  const [linhas, setLinhas] = useState<LinhaDoTexto[]>([]);
 
   const progresso = useSharedValue(marcado ? 1 : 0);
   useEffect(() => {
@@ -120,13 +121,17 @@ function StruckName({ nome, marcado }: { nome: string; marcado: boolean }) {
       onLayout={({ nativeEvent: { layout: medida } }) =>
         setTamanho({ width: medida.width, height: medida.height })
       }>
-      <Text style={[styles.name, marcado && styles.nameChecked]}>{nome}</Text>
+      <Text
+        onTextLayout={({ nativeEvent }) => setLinhas(nativeEvent.lines)}
+        style={[styles.name, marcado && styles.nameChecked]}>
+        {nome}
+      </Text>
       <Animated.View pointerEvents="none" style={[styles.strike, revelar]}>
         <Svg width={tamanho.width} height={tamanho.height}>
-          {Array.from({ length: linhas }, (_, linha) => (
+          {linhas.map((linha, indice) => (
             <Path
-              key={linha}
-              d={risco(tamanho.width, (linha + 0.5) * (tamanho.height / linhas))}
+              key={indice}
+              d={risco(linha.x, linha.width, linha.y + linha.height / 2)}
               stroke={colors.morango}
               strokeWidth={2.6}
               strokeLinecap="round"
@@ -139,9 +144,9 @@ function StruckName({ nome, marcado }: { nome: string; marcado: boolean }) {
   );
 }
 
-/** A curva do protótipo, esticada para a largura do texto. */
-function risco(largura: number, meio: number) {
-  const x = (fracao: number) => largura * fracao;
+/** A curva do protótipo, esticada para a largura de uma linha do texto. */
+function risco(inicio: number, largura: number, meio: number) {
+  const x = (fracao: number) => inicio + largura * fracao;
   return [
     `M${x(0.01)} ${meio + 1}`,
     `C${x(0.2)} ${meio - 3} ${x(0.4)} ${meio + 3} ${x(0.6)} ${meio - 1}`,

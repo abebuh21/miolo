@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
 import { useToast } from '@/components/toast';
+import { useTabBarHeight } from '@/components/use-tab-bar-height';
 import { CatalogNotice } from '@/features/recipes/components/catalog-notice';
 import { CategoryChips } from '@/features/recipes/components/category-chips';
 import { RecipeCard } from '@/features/recipes/components/recipe-card';
@@ -50,6 +51,7 @@ function avisarFalha(erro: unknown) {
 
 export default function EstanteScreen() {
   const insets = useSafeAreaInsets();
+  const alturaDaBarra = useTabBarHeight();
   const { width, fontScale } = useWindowDimensions();
   const [aba, setAba] = useState<Aba>('catalogo');
   const [filtros, setFiltros] = useState<Record<Aba, Filtro>>({
@@ -162,6 +164,8 @@ export default function EstanteScreen() {
         {
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
+          // A barra de abas flutua sobre o fim da tela.
+          paddingBottom: alturaDaBarra + spacing.lg,
         },
       ]}
       keyboardShouldPersistTaps="handled"
@@ -220,8 +224,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxContentWidth + spacing.xl * 2,
     alignSelf: 'center',
-    // A barra de abas cobre o fim da tela (o botão "+" sobe acima dela).
-    paddingBottom: spacing.xxxl + spacing.lg,
   },
   header: {
     gap: spacing.md,

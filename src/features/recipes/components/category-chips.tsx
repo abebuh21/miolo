@@ -1,5 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Check } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ChipCarousel } from '@/components/chip-carousel';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import { rotuloCategoria } from '../formatters';
@@ -13,11 +15,7 @@ type CategoryChipsProps = {
 
 export function CategoryChips({ selecionada, onSelecionar }: CategoryChipsProps) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}>
+    <ChipCarousel fundo={colors.creme}>
       {[undefined, ...CATEGORIAS].map((categoria) => {
         const selected = categoria === selecionada;
         const label = categoria ? rotuloCategoria(categoria) : 'Todas';
@@ -35,27 +33,29 @@ export function CategoryChips({ selecionada, onSelecionar }: CategoryChipsProps)
               selected && styles.selected,
               pressed && styles.pressed,
             ]}>
+            {/* O check marca a seleção sem depender só da cor. */}
+            {selected && (
+              <View aria-hidden>
+                <Check size={14} strokeWidth={4} color={colors.papel} />
+              </View>
+            )}
             <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </ChipCarousel>
   );
 }
 
 const styles = StyleSheet.create({
-  // Os chips preenchem a largura quando cabem todos; se não, a linha rola.
-  content: {
-    flexGrow: 1,
-    gap: spacing.xs,
-  },
   chip: {
-    flexGrow: 1,
     minWidth: layout.touchTarget,
     minHeight: layout.touchTarget,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
     backgroundColor: colors.papel,
     borderWidth: 1,
     borderColor: colors.borda,

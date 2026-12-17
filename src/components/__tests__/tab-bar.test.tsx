@@ -1,6 +1,6 @@
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { act } from 'react';
-import { Keyboard } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 import { createRoot, type TestInstance } from 'test-renderer';
 
 import { TabBar } from '../tab-bar';
@@ -39,9 +39,15 @@ function props(ativa: number): BottomTabBarProps {
   } as unknown as BottomTabBarProps;
 }
 
-async function desenhar(ativa = 0): Promise<TestInstance> {
+async function desenhar(ativa = 0, informarAltura?: (altura: number) => void): Promise<TestInstance> {
   const raiz = createRoot();
-  await act(async () => raiz.render(<TabBar {...props(ativa)} />));
+  await act(async () =>
+    raiz.render(
+      <BottomTabBarHeightCallbackContext.Provider value={informarAltura}>
+        <TabBar {...props(ativa)} />
+      </BottomTabBarHeightCallbackContext.Provider>,
+    ),
+  );
   return raiz.container;
 }
 
@@ -136,5 +142,34 @@ describe('TabBar', () => {
 
     await act(async () => ouvintes.keyboardDidHide());
     expect(abas(tela)).toHaveLength(4);
+  });
+
+  it('flutua sobre o fim da tela e deixa os cantos sem fundo, para o conteúdo aparecer', async () => {
+    const tela = await desenhar();
+    const [raiz] = tela.queryAll((no) => typeof no.props.onLayout === 'function');
+    const [lista] = tela.queryAll((no) => no.props.role === 'tablist');
+    const estilo = StyleSheet.flatten(raiz.props.style);
+    const barra = StyleSheet.flatten(lista.props.style);
+
+    expect(estilo).toMatchObject({ position: 'absolute', bottom: 0 });
+    expect(barra.backgroundColor).toBeUndefined();
+    expect(barra.borderTopLeftRadius).toBeGreaterThan(0);
+  });
+
+  it('diz às telas quanto da base ela cobre, e zero com o teclado aberto', async () => {
+    const ouvintes: Record<string, () => void> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((evento: string, fn: () => void) => {
+      ouvintes[evento] = fn;
+      return { remove: jest.fn() };
+    }) as never);
+    const informar = jest.fn();
+    const tela = await desenhar(0, informar);
+    const [raiz] = tela.queryAll((no) => typeof no.props.onLayout === 'function');
+
+    await act(async () => raiz.props.onLayout({ nativeEvent: { layout: { height: 107 } } }));
+    expect(informar).toHaveBeenLastCalledWith(107);
+
+    await act(async () => ouvintes.keyboardDidShow());
+    expect(informar).toHaveBeenLastCalledWith(0);
   });
 });
