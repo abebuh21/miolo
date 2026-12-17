@@ -75,13 +75,13 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 ## Estrutura
 
 - `src/app`: rotas (Expo Router). Ver `docs/rotas.md`
-  - `(tabs)`: abas Estante (`index`), Trocas, Calculadora (provisória) e Perfil
+  - `(tabs)`: abas Estante (`index`), Trocas, Calculadora (o conversor de medidas) e Perfil
   - `receita/nova` e `receita/[id]/editar`: formulário de cadastro e edição
   - `receita/[id]`: a Bancada da receita
   - `receita/[id]/preparo` e `receita/[id]/pronta`: o modo Mão na massa e a tela final
   - `(auth)/login`, `(auth)/cadastro` e `(auth)/recuperar-senha`; `perfil/` (editar, senha); `lixeira`
 - `src/components`: componentes compartilhados (barra de navegação, cabeçalho, estrutura de tela, campos e botões de formulário, modal de confirmação, folha de ações, aviso breve)
-- `src/features`: uma pasta por área (recipes, calculator, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `bench`, a Bancada
+- `src/features`: uma pasta por área (recipes, calculator, measures, converter, bench, cook-mode, swaps, splash, auth, profile, trash). Em `recipes` ficam os tipos, as regras e os componentes da Estante e do formulário; em `calculator`, as funções puras de escala e formatação; em `measures`, as regras de conversão de medidas; em `converter`, a tela da Calculadora e as peças do conversor; em `bench`, a Bancada
 - `src/db`: banco local (expo-sqlite). Ver `docs/banco-de-dados.md`
 - `src/data`: o catálogo de receitas nativas
 - `src/lib/firebase`: configuração e acesso ao Firebase, carregado só quando usado. Ver `docs/nuvem.md`

@@ -13,7 +13,7 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/receita/[id]/pronta` | `receita/[id]/pronta.tsx` | Receita pronta |
 | `/login` | `(auth)/login.tsx` | Entrar (só sem sessão) |
 | `/cadastro` | `(auth)/cadastro.tsx` | Criar conta (só sem sessão) |
-| `/calculadora` | `(tabs)/calculadora.tsx` | Calculadora. **Provisória** (só um aviso de "em construção") até a issue #47 trazer o conversor |
+| `/calculadora` | `(tabs)/calculadora.tsx` | Calculadora: conversor de medidas (ver "A Calculadora") |
 | `/perfil` | `(tabs)/perfil.tsx` | Perfil, uma aba da barra; sem conta mostra só o convite e a lixeira |
 | `/perfil/editar` | `perfil/editar.tsx` | Nome e foto (só com conta) |
 | `/perfil/senha` | `perfil/senha.tsx` | Alterar senha (só com conta) |
@@ -23,9 +23,21 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 
 ## A barra de abas
 
-A barra tem quatro abas e o "+" no centro: Estante, Trocas, (+), Calculadora e Perfil. Não há rótulo visível: cada aba é um ícone de 26 px, e a ativa tem o ícone em creme e um pontinho embaixo. O nome continua em `accessibilityLabel`, com o papel de aba e o estado "selecionada". A barra some com o teclado aberto, e o "+" leva a `/receita/nova`.
+A barra tem quatro abas e o "+" no centro: Estante, Trocas, (+), Calculadora e Perfil. Não há rótulo visível: cada aba é um ícone de 26 px, e a ativa tem o ícone em creme e um pontinho embaixo. O nome continua em `accessibilityLabel`, com o papel de aba e o estado "selecionada". A barra some com o teclado aberto, e o "+" leva a `/receita/nova`. A barra flutua sobre o fim das telas (posição absoluta): o que ela não cobre, como os cantos arredondados, deixa o conteúdo aparecer, e cada aba reserva o espaço dela no fim da rolagem com `useTabBarHeight` (`src/components/use-tab-bar-height.ts`), que lê a altura que a própria barra informa.
 
 Só as quatro rotas de `(tabs)` mostram a barra. Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, a Bancada, o formulário e o preparo são telas de pilha por cima das abas e **não** têm a barra. Isso é provisório: o protótipo ainda não decide (issue #56). O Perfil, por ser uma aba, não tem botão "Voltar"; o avatar saiu do cabeçalho da Estante.
+
+## A Calculadora
+
+A aba é o conversor de medidas ("Sem medidor? A gente te ajuda!"). O arquivo da rota só renderiza `CalculatorScreen`, de `src/features/converter/`; as regras de conta e de texto vêm de `src/features/measures/`.
+
+- **Estado inicial:** Óleo vegetal, 100, ml. A tela não grava nada e não lembra o último ingrediente nem a última unidade: ao reabrir o app, volta ao padrão. Trocar de aba não zera o que foi digitado enquanto a tela está montada.
+- **Ingrediente:** o cartão abre uma folha de baixo com busca (sem acento, sem diferenciar maiúsculas, também pelos apelidos). A lista é a da tabela de densidades; ingrediente digitado à mão não aparece, porque sem densidade não há peso.
+- **Valor:** teclado decimal, vírgula ou ponto, até 8 caracteres. Vazio mostra traços; zero, negativo ou texto inválido mostram traços e "Digite um valor maior que zero.".
+- **Unidades:** g, ml, xícara, col. sopa e col. chá, num carrossel com degradê no fim. A quarta caixa é "Peso" quando a entrada é volume e "Volume" quando é peso.
+- **Referência rápida:** o peso de 1 xícara de quatro ingredientes, lido da mesma tabela.
+- **Leitor de tela:** as caixas são uma região viva com uma frase só, anunciada quando a pessoa para de digitar.
+- **Reuso:** `Conversor` aceita ingrediente, valor e unidade iniciais e uma lista própria de ingredientes, para a gaveta do Mão na massa (issue #54).
 
 O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 
