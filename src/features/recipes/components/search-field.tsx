@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react-native';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
@@ -9,11 +9,13 @@ type SearchFieldProps = {
   value: string;
   placeholder: string;
   onChangeText: (texto: string) => void;
+  /** Para mudar as cores do campo, por exemplo sobre um fundo de papel. */
+  style?: StyleProp<ViewStyle>;
 };
 
-export function SearchField({ value, placeholder, onChangeText }: SearchFieldProps) {
+export function SearchField({ value, placeholder, onChangeText, style }: SearchFieldProps) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <TextInput
         value={value}
         onChangeText={onChangeText}
