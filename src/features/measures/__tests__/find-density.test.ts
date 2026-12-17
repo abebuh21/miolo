@@ -46,9 +46,26 @@ describe('buscarDensidade', () => {
   });
 
   it('não confunde ingredientes parecidos', () => {
-    expect(buscarDensidade('leite condensado')).toBeNull();
+    expect(buscarDensidade('leite condensado')?.nome).toBe('leite condensado');
+    expect(buscarDensidade('creme de leite')?.nome).toBe('creme de leite');
+    expect(buscarDensidade('Leite em pó')?.nome).toBe('leite em pó');
     expect(buscarDensidade('farinha de trigo integral')?.nome).toBe('farinha integral');
     expect(buscarDensidade('açúcar de confeiteiro (glacê)')?.nome).toBe('açúcar de confeiteiro');
+  });
+
+  it('reconhece os ingredientes do catálogo, também com observação entre parênteses', () => {
+    const esperado: Record<string, string> = {
+      Fubá: 'fubá',
+      'Leite condensado': 'leite condensado',
+      'Creme de leite': 'creme de leite',
+      'Creme de leite (cobertura)': 'creme de leite',
+      'Chocolate meio amargo (cobertura)': 'chocolate meio amargo',
+      'Batata cozida e amassada': 'batata cozida e amassada',
+      'Queijo gruyère ou muçarela ralado': 'queijo ralado',
+    };
+    for (const [nome, referencia] of Object.entries(esperado)) {
+      expect(buscarDensidade(nome)?.nome).toBe(referencia);
+    }
   });
 
   it('devolve null quando não conhece', () => {
