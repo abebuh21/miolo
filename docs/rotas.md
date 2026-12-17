@@ -6,6 +6,8 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | :-- | :-- | :-- |
 | `/` | `(tabs)/index.tsx` | Estante: catálogo e Minhas Receitas |
 | `/trocas` | `(tabs)/trocas.tsx` | Guia de trocas (ver `trocas.md`) |
+| `/calculadora` | `(tabs)/calculadora.tsx` | **Planejado (#47):** aba Calculadora, o conversor de medidas (ver [`medidas.md`](medidas.md)) |
+| `/perfil` | `(tabs)/perfil` | **Planejado (#46):** o Perfil vira aba da navbar (hoje é a rota `perfil/index.tsx`, abaixo) |
 | `/receita/nova` | `receita/nova.tsx` | Formulário de cadastro |
 | `/receita/[id]` | `receita/[id]/index.tsx` | Bancada |
 | `/receita/[id]/editar` | `receita/[id]/editar.tsx` | Formulário de edição |
@@ -19,6 +21,16 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/lixeira` | `lixeira.tsx` | Lixeira (ver `lixeira.md`) |
 | `/termos` | `termos.tsx` | Termos de uso (com ou sem sessão) |
 | `/privacidade` | `privacidade.tsx` | Política de privacidade (com ou sem sessão) |
+
+## Navbar de quatro abas (planejado, #46)
+
+A barra passa a ter o "+" no centro e quatro abas: Estante, Trocas, Calculadora e Perfil, sem rótulos visíveis. O avatar sai do cabeçalho, o Perfil deixa de ter o botão "Voltar" e Editar perfil e Alterar senha abrem por cima. Se a barra aparece em Editar perfil, Alterar senha, Lixeira, Termos e Privacidade, e no Perfil sem conta, é a definir (#46). Hoje existem só as abas `index` e `trocas`.
+
+## Preparo em andamento (planejado, #51 a #54)
+
+* **Modal do preparo:** "Já tem um preparo em andamento" abre ao tentar começar outra receita (#53), sobre a tela atual, sem rota própria. Quando exatamente abre é a definir (#53).
+* **Gaveta da calculadora:** abre no Mão na massa pelo botão da barra de baixo, por cima de `/receita/[id]/preparo`, e não é uma rota (#54).
+* **Minimizar:** "<" no Mão na massa volta para a tela de onde a pessoa veio, e o mini card (#52) fica acima da navbar. Hoje a saída pelo X ou pelo voltar do Android descarta o preparo, como descrito abaixo. Estados e transições em [`preparo-ativo.md`](preparo-ativo.md).
 
 O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 
@@ -67,4 +79,4 @@ Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo bot
 
 `/receita/[id]` abre ao tocar em um card da Estante. O parâmetro opcional `quantidade` define o rendimento inicial. O lápis, no topo, existe apenas nas receitas criadas pelo usuário. Uma receita inexistente ou na lixeira mostra uma mensagem com um botão de voltar. Detalhes em `docs/bancada.md`.
 
-`/receita/[id]/preparo` recebe `id` e `quantidade` (sem ela, vale o rendimento base). Não há volta por gesto no iOS; o botão voltar do Android e o X pedem confirmação antes de sair, e a saída volta à Bancada com a mesma `quantidade`. Concluir o último passo troca a rota por `/receita/[id]/pronta`, que recebe os mesmos parâmetros. Nada do preparo é gravado.
+`/receita/[id]/preparo` recebe `id` e `quantidade` (sem ela, vale o rendimento base). Não há volta por gesto no iOS; o botão voltar do Android e o X pedem confirmação antes de sair, e a saída volta à Bancada com a mesma `quantidade`. Concluir o último passo troca a rota por `/receita/[id]/pronta`, que recebe os mesmos parâmetros. Nada do preparo é gravado. **Planejado (v1.5):** "<" passa a minimizar o preparo e só o X encerra (ver [`preparo-ativo.md`](preparo-ativo.md)).

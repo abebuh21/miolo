@@ -2,6 +2,8 @@
 
 A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo total, o seletor "Quanto você quer fazer?" e os ingredientes recalculados (RF06). A quantidade escolhida vale só enquanto a tela está aberta: nada é gravado no banco.
 
+> **Planejado (v1.5):** a Bancada ganha o seletor "Original | Medidas caseiras" (regras em [`medidas.md`](medidas.md)), a lista "Modo de preparo" com o botão "Mão na massa" no fim da página e, nas receitas com vídeo, o card "Assistir ao vídeo". Ver RF25, RF29 e RF30 no [PRD](PRD.md).
+
 ## Onde está cada coisa
 
 | Arquivo | Conteúdo |

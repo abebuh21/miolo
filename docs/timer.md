@@ -2,6 +2,8 @@
 
 Os passos com duração cadastrada (`duracao_seg`) ganham um cronômetro regressivo no modo Mão na massa. Passos sem duração mostram "Sem timer neste passo".
 
+> **Planejado (v1.5):** com o preparo minimizado ("<"), o timer continua e o fim do passo avisa também pelo mini card; a regra "sair do preparo desmonta o timer" vale só ao encerrar ou concluir. Ver [`preparo-ativo.md`](preparo-ativo.md).
+
 ## Peças
 
 Tudo fica em `src/features/cook-mode/`.
