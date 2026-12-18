@@ -15,6 +15,14 @@ export function abrirPronta(id: number, quantidade: string, duracaoSeg: number) 
   });
 }
 
+/** Abre a tela "pronta" por cima das abas, para quem conclui a receita sem abrir o preparo. */
+export function empilharPronta(id: number, quantidade: string, duracaoSeg: number) {
+  router.push({
+    pathname: '/receita/[id]/pronta',
+    params: { id: String(id), quantidade, duracaoSeg: String(duracaoSeg) },
+  });
+}
+
 export function irParaEstante() {
   router.dismissTo('/');
 }
