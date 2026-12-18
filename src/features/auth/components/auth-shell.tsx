@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
+import { CAPA_ALTURA, CapaDaRecuperacao } from '../art/capa-da-recuperacao';
+
 /** Ilustrações exportadas do Figma (telas A5 Login e A6 Cadastro), com as medidas de lá. */
 const FAIXAS = {
   morango: {
@@ -23,6 +25,14 @@ const FAIXAS = {
     sobreposicao: 36,
     descricao: undefined,
   },
+  // Capa própria da recuperação de senha, desenhada no app (crosta, pão com dúvida e cadeado).
+  recuperar: {
+    arte: null,
+    altura: CAPA_ALTURA,
+    cor: colors.crosta,
+    sobreposicao: 36,
+    descricao: undefined,
+  },
 };
 
 const LARGURA_DO_FIGMA = 390;
@@ -30,7 +40,7 @@ const LARGURA_DO_FIGMA = 390;
 const FOLGA_DO_TOPO = 24;
 
 type AuthShellProps = {
-  /** `morango` para entrar; `folha` para criar a conta. */
+  /** `morango` para entrar; `folha` para criar a conta; `recuperar` para a nova senha. */
   tom: keyof typeof FAIXAS;
   /** Título no topo, com botão de voltar. */
   titulo?: string;
@@ -54,14 +64,18 @@ export function AuthShell({ tom, titulo, onVoltar, children }: AuthShellProps) {
           showsVerticalScrollIndicator={false}>
           <View style={[styles.faixa, { paddingTop: topo }]}>
             <View style={styles.moldura}>
-              <Image
-                source={arte}
-                style={[styles.arte, { aspectRatio: LARGURA_DO_FIGMA / altura }]}
-                contentFit="contain"
-                accessible={!!descricao}
-                accessibilityLabel={descricao}
-                aria-hidden={!descricao}
-              />
+              {arte ? (
+                <Image
+                  source={arte}
+                  style={[styles.arte, { aspectRatio: LARGURA_DO_FIGMA / altura }]}
+                  contentFit="contain"
+                  accessible={!!descricao}
+                  accessibilityLabel={descricao}
+                  aria-hidden={!descricao}
+                />
+              ) : (
+                <CapaDaRecuperacao />
+              )}
               {titulo ? (
                 <View style={styles.cabecalho}>
                   <Pressable
