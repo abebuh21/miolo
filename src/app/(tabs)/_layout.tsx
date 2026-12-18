@@ -2,12 +2,20 @@ import { Tabs } from 'expo-router';
 import { ArrowLeftRight, Book, Calculator, User } from 'lucide-react-native';
 
 import { TabBar } from '@/components/tab-bar';
+import { MiniCardDasAbas } from '@/features/cook-mode/components/mini-card-tabs';
 
 const ICON_STROKE = 2.75;
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => (
+        <TabBar
+          {...props}
+          acima={<MiniCardDasAbas rota={props.state.routes[props.state.index]?.name ?? ''} />}
+        />
+      )}>
       <Tabs.Screen
         name="index"
         options={{

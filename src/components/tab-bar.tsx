@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/js-tabs';
-import { Fragment, useContext, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useContext, useEffect, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -21,7 +21,12 @@ const ADD_BUTTON_BORDER = 6.75;
 const ADD_BUTTON_RISE = 23;
 const ADD_ICON_SIZE = 36;
 
-export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+type TabBarProps = BottomTabBarProps & {
+  /** Algo que flutua logo acima da barra, como o mini card do preparo. Entra na altura que a barra informa. */
+  acima?: ReactNode;
+};
+
+export function TabBar({ state, descriptors, emitter, navigateToTab, insets, acima }: TabBarProps) {
   const middle = Math.floor(state.routes.length / 2);
   const keyboardVisible = useKeyboardVisible();
   const informarAltura = useContext(BottomTabBarHeightCallbackContext);
@@ -47,54 +52,57 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           paddingRight: insets.right + BAR_SIDE_MARGIN,
         },
       ]}>
-      <View
-        role="tablist"
-        style={[styles.bar, { height: BAR_HEIGHT + insets.bottom }]}>
-        <BarBackground />
-        <View style={[styles.items, { paddingBottom: insets.bottom }]}>
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const focused = index === state.index;
-          const color = focused ? colors.papel : colors.morangoClaro;
-          const label = options.title ?? route.name;
+      {acima}
+      <View style={styles.area}>
+        <View
+          role="tablist"
+          style={[styles.bar, { height: BAR_HEIGHT + insets.bottom }]}>
+          <BarBackground />
+          <View style={[styles.items, { paddingBottom: insets.bottom }]}>
+          {state.routes.map((route, index) => {
+            const { options } = descriptors[route.key];
+            const focused = index === state.index;
+            const color = focused ? colors.papel : colors.morangoClaro;
+            const label = options.title ?? route.name;
 
-          const onPress = () => {
-            const event = emitter.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!focused && !event.defaultPrevented) {
-              navigateToTab(route.key);
-            }
-          };
+            const onPress = () => {
+              const event = emitter.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!focused && !event.defaultPrevented) {
+                navigateToTab(route.key);
+              }
+            };
 
-          return (
-            <Fragment key={route.key}>
-              {index === middle && <View style={styles.addButtonSpace} />}
-              <Pressable
-                role="tab"
-                aria-selected={focused}
-                accessibilityLabel={label}
-                onPress={onPress}
-                onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-                {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
-                {focused && <View style={styles.dot} aria-hidden />}
-              </Pressable>
-            </Fragment>
-          );
-        })}
+            return (
+              <Fragment key={route.key}>
+                {index === middle && <View style={styles.addButtonSpace} />}
+                <Pressable
+                  role="tab"
+                  aria-selected={focused}
+                  accessibilityLabel={label}
+                  onPress={onPress}
+                  onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+                  style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+                  {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
+                  {focused && <View style={styles.dot} aria-hidden />}
+                </Pressable>
+              </Fragment>
+            );
+          })}
+          </View>
         </View>
-      </View>
 
-      <Pressable
-        role="button"
-        accessibilityLabel="Nova receita"
-        onPress={() => router.push('/receita/nova')}
-        style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
-        <PlusIcon />
-      </Pressable>
+        <Pressable
+          role="button"
+          accessibilityLabel="Nova receita"
+          onPress={() => router.push('/receita/nova')}
+          style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
+          <PlusIcon />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -154,6 +162,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    pointerEvents: 'box-none',
+  },
+  // O botão "+" sobe além da barra, por isso a área começa acima dela.
+  area: {
     paddingTop: ADD_BUTTON_RISE,
     pointerEvents: 'box-none',
   },
