@@ -50,7 +50,7 @@ export function RecuperarSenhaScreen() {
   };
 
   return (
-    <AuthShell tom="folha" titulo="Recuperar senha" onVoltar={voltarParaLogin}>
+    <AuthShell tom="recuperar" titulo="Recuperar senha" onVoltar={voltarParaLogin}>
       <Text style={styles.subtitulo}>
         Informe o e-mail da sua conta para receber um link de nova senha.
       </Text>

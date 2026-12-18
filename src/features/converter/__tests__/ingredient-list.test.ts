@@ -3,6 +3,7 @@ import { ICONES_TROCA } from '@/features/swaps/icons';
 
 import { iconeDoIngrediente, NOMES_COM_ICONE } from '../ingredient-icon';
 import {
+  CATEGORIAS_DE_INGREDIENTE,
   filtrarIngredientes,
   INGREDIENTES_DO_CONVERSOR,
   mesmoIngrediente,
@@ -96,5 +97,27 @@ describe('ícones dos ingredientes', () => {
     expect(iconeDoIngrediente('Óleo')).toBe('oleo');
     expect(iconeDoIngrediente('maisena')).toBe('amido-de-milho');
     expect(iconeDoIngrediente('pimenta')).toBeNull();
+  });
+});
+
+describe('categorias dos ingredientes', () => {
+  it('cada categoria tem pelo menos um ingrediente na lista do conversor', () => {
+    for (const categoria of CATEGORIAS_DE_INGREDIENTE) {
+      expect(INGREDIENTES_DO_CONVERSOR.some((i) => i.categoria === categoria)).toBe(true);
+    }
+  });
+
+  it('filtra pela categoria, e a categoria se soma à busca', () => {
+    const itens = [
+      { nome: 'manteiga', apelidos: [], categoria: 'Gorduras' as const },
+      { nome: 'azeite', apelidos: [], categoria: 'Gorduras' as const },
+      { nome: 'mel', apelidos: [], categoria: 'Açúcares' as const },
+      { nome: 'sal', apelidos: [] },
+    ];
+
+    expect(filtrarIngredientes(itens, '', 'Gorduras').map((i) => i.nome)).toEqual(['manteiga', 'azeite']);
+    expect(filtrarIngredientes(itens, 'aze', 'Gorduras').map((i) => i.nome)).toEqual(['azeite']);
+    expect(filtrarIngredientes(itens, 'mel', 'Gorduras')).toEqual([]);
+    expect(filtrarIngredientes(itens, '').map((i) => i.nome)).toHaveLength(4);
   });
 });

@@ -4,9 +4,17 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { NotebookIllustration } from './notebook-illustration';
+import { SearchIllustration } from './search-illustration';
 
 const BUTTON_HEIGHT = 60;
 const BUTTON_MAX_WIDTH = 320;
+const ALTURA_DO_DESENHO = 200;
+// Altura fixa da mensagem (título + até 3 linhas): assim o botão de baixo fica no mesmo lugar
+// no caderno vazio e na tela sem resultado, não importa quantas linhas o texto ocupe.
+const ALTURA_DA_MENSAGEM = 108;
+// Só um pouco menor que o caderno (200); o resto do vão da linha de filtros (44 + 12) vem da mensagem.
+const ALTURA_DA_LUPA = 176;
+const ALTURA_DA_MENSAGEM_SEM_RESULTADO = 84;
 
 export function LoadingState() {
   return (
@@ -31,10 +39,12 @@ export function EmptyNotebook({ onExplorar, onCriar }: EmptyNotebookProps) {
       <View style={styles.illustration} aria-hidden>
         <NotebookIllustration />
       </View>
-      <Message
-        title="Seu caderno está vazio"
-        text="Salve receitas do catálogo ou crie a sua, e tenha tudo à mão na hora de assar."
-      />
+      <View style={styles.areaDaMensagem}>
+        <Message
+          title="Seu caderno está vazio"
+          text="Salve receitas do catálogo ou crie a sua, e tenha tudo à mão na hora de assar."
+        />
+      </View>
       <View style={styles.actions}>
         <Button label="Explorar o catálogo" onPress={onExplorar} />
         <Button label="Criar minha receita" onPress={onCriar} secondary withPlus />
@@ -45,12 +55,19 @@ export function EmptyNotebook({ onExplorar, onCriar }: EmptyNotebookProps) {
 
 export function NoResults({ onLimpar }: { onLimpar: () => void }) {
   return (
-    <View style={styles.container}>
-      <Message
-        title="Nenhuma receita encontrada"
-        text="Tente outro nome, ou limpe a busca e o filtro para ver todas."
-      />
+    <View style={[styles.container, styles.notebook]}>
+      <View style={styles.lupa} aria-hidden>
+        <SearchIllustration />
+      </View>
+      <View style={styles.areaDaMensagemSemResultado}>
+        <Message
+          title="Nenhuma receita encontrada"
+          text="Tente outro nome, ou limpe a busca e o filtro para ver todas."
+        />
+      </View>
       <View style={styles.actions}>
+        {/* Ocupa o lugar do "Explorar o catálogo": o resto fica como no caderno vazio. */}
+        <View style={styles.lugarDoPrimeiroBotao} />
         <Button label="Limpar filtros" onPress={onLimpar} />
       </View>
     </View>
@@ -129,13 +146,30 @@ const styles = StyleSheet.create({
     gap: spacing.xxl,
     paddingTop: spacing.xxxl,
   },
+  // A linha de filtros (44 + 12) que só esta tela mostra empurra o resto para baixo. A lupa 24 px mais
+  // baixa e a mensagem de 2 linhas (84, e não os 108 do caderno) compensam quase tudo, e o botão cai
+  // perto de onde cai o "Criar minha receita".
+  lupa: {
+    width: (ALTURA_DA_LUPA * 240) / 200,
+    height: ALTURA_DA_LUPA,
+    marginBottom: -spacing.sm,
+  },
+  areaDaMensagemSemResultado: {
+    height: ALTURA_DA_MENSAGEM_SEM_RESULTADO,
+  },
+  areaDaMensagem: {
+    height: ALTURA_DA_MENSAGEM,
+  },
+  lugarDoPrimeiroBotao: {
+    height: BUTTON_HEIGHT,
+  },
   notebook: {
     paddingTop: spacing.md,
   },
   illustration: {
     // Medidas fixas: com largura em % e aspectRatio, a altura sobra acima e abaixo do desenho.
     width: 240,
-    height: 200,
+    height: ALTURA_DO_DESENHO,
     // Compensa a margem vazia embaixo do desenho.
     marginBottom: -spacing.sm,
   },

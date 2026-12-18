@@ -161,6 +161,7 @@ describe('Calculadora', () => {
 
     await act(async () => porRotulo(tela, 'Ingrediente: Óleo vegetal').props.onClick({}));
     await act(async () => porRotulo(tela, 'Fechar').props.onClick({}));
+    await act(async () => jest.advanceTimersByTimeAsync(400));
 
     expect(tela.queryAll((no) => no.props.role === 'dialog')).toHaveLength(0);
     expect(textos(tela)).toContain('Óleo vegetal');

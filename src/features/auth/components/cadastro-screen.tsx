@@ -137,32 +137,29 @@ export function CadastroScreen() {
           onPress={alternarAceite}
           style={styles.alvoDaCaixa}>
           <View style={[styles.caixa, aceitouTermos && styles.caixaMarcada]} aria-hidden>
-            {aceitouTermos && <Check size={18} strokeWidth={3.5} color={colors.papel} />}
+            {aceitouTermos && <Check size={16} strokeWidth={3.5} color={colors.papel} />}
           </View>
         </Pressable>
-        <View style={styles.frase}>
-          {/* O leitor de tela já ouve a frase inteira no rótulo da caixa. */}
-          <Text style={styles.termosTexto} onPress={alternarAceite} aria-hidden>
-            Li e aceito os
-          </Text>
-          <Pressable
+        {/* Uma frase só, como no protótipo: os links ficam dentro do texto e quebram com ele. */}
+        <Text style={styles.termosTexto} onPress={alternarAceite}>
+          Li e aceito os{' '}
+          <Text
             accessibilityRole="link"
             accessibilityLabel="Termos de uso"
             onPress={() => router.push('/termos')}
-            style={styles.linkDoAceite}>
-            <Text style={[styles.termosTexto, styles.destaque]}>Termos de uso</Text>
-          </Pressable>
-          <Text style={styles.termosTexto} onPress={alternarAceite} aria-hidden>
-            e a
-          </Text>
-          <Pressable
+            style={styles.destaque}>
+            Termos de uso
+          </Text>{' '}
+          e a{' '}
+          <Text
             accessibilityRole="link"
             accessibilityLabel="Política de privacidade"
             onPress={() => router.push('/privacidade')}
-            style={styles.linkDoAceite}>
-            <Text style={[styles.termosTexto, styles.destaque]}>Política de privacidade</Text>
-          </Pressable>
-        </View>
+            style={styles.destaque}>
+            Política de privacidade
+          </Text>
+          .
+        </Text>
       </View>
 
       {naNuvem ? (
@@ -213,8 +210,8 @@ const styles = StyleSheet.create({
   },
   termos: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+    alignItems: 'flex-start',
+    gap: 2,
   },
   alvoDaCaixa: {
     width: 44,
@@ -222,39 +219,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  frase: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: spacing.xs,
-  },
-  linkDoAceite: {
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: 'center',
-    flexShrink: 1,
-  },
   caixa: {
-    width: 28,
-    height: 28,
+    width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2.5,
+    borderWidth: 2,
     borderColor: colors.chocolate,
-    borderRadius: 8,
+    borderRadius: 7,
     backgroundColor: colors.papel,
   },
   caixaMarcada: {
     backgroundColor: colors.morangoDoce,
     borderColor: colors.morangoDoce,
   },
+  // Protótipo: 14 SemiBold, entrelinha de 21, em chocolate, com os links em vermelho. O respiro
+  // de cima alinha a primeira linha ao centro da caixa de 44 px de toque.
   termosTexto: {
     ...typography.fieldHint,
-    color: colors.textoMedio,
+    flex: 1,
+    paddingTop: 11,
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.chocolate,
   },
   destaque: {
-    textDecorationLine: 'underline',
     color: colors.morangoDoce,
   },
   rodape: {

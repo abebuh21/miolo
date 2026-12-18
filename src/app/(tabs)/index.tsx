@@ -4,10 +4,10 @@ import { Alert, FlatList, StyleSheet, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
+import { CategoryFilter } from '@/components/category-filter';
 import { useToast } from '@/components/toast';
 import { useTabBarHeight } from '@/components/use-tab-bar-height';
 import { CatalogNotice } from '@/features/recipes/components/catalog-notice';
-import { CategoryChips } from '@/features/recipes/components/category-chips';
 import { RecipeCard } from '@/features/recipes/components/recipe-card';
 import { SearchField } from '@/features/recipes/components/search-field';
 import {
@@ -18,14 +18,19 @@ import {
   ReadError,
 } from '@/features/recipes/components/shelf-states';
 import { ShelfTabs, type Aba } from '@/features/recipes/components/shelf-tabs';
+import { rotuloCategoria } from '@/features/recipes/formatters';
 import { agruparEmLinhas, colunasDoCatalogo } from '@/features/recipes/grid';
-import type { Categoria, ResumoReceita } from '@/features/recipes/types';
+import { CATEGORIAS, type Categoria, type ResumoReceita } from '@/features/recipes/types';
 import { useDebouncedValue } from '@/features/recipes/use-debounced-value';
 import { useRecipes } from '@/features/recipes/use-recipes';
 import { registrarAviso } from '@/lib/log';
 import { colors, layout, spacing } from '@/theme';
 
 const ATRASO_DA_BUSCA_MS = 250;
+const OPCOES_DE_CATEGORIA = CATEGORIAS.map((categoria) => ({
+  valor: categoria,
+  rotulo: rotuloCategoria(categoria),
+}));
 
 const PLACEHOLDERS: Record<Aba, string> = {
   catalogo: 'Buscar receitas',
@@ -192,7 +197,8 @@ export default function EstanteScreen() {
           />
           <ShelfTabs ativa={aba} totalMinhas={totalMinhas} onMudar={setAba} />
           {!cadernoVazio && (
-            <CategoryChips
+            <CategoryFilter
+              opcoes={OPCOES_DE_CATEGORIA}
               selecionada={filtro.categoria}
               onSelecionar={(categoria) => mudarFiltro({ categoria })}
             />
@@ -201,7 +207,8 @@ export default function EstanteScreen() {
       }
       ListEmptyComponent={estadoSemLista()}
       ListFooterComponent={
-        aba === 'minhas' && !cadernoVazio && !carregando && !falhou ? (
+        // Sem receitas na lista (busca ou filtro sem resultado) o aviso só atrapalha.
+        aba === 'minhas' && !cadernoVazio && !carregando && !falhou && receitas.length > 0 ? (
           <View style={styles.footer}>
             <CatalogNotice />
           </View>

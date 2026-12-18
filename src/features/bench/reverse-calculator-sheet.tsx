@@ -1,22 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
-  PanResponder,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SheetHandle, useArrastoParaFechar } from '@/components/sheet-handle';
 import { medidaPratica } from '@/features/calculator/discrete-units';
 import {
   formatarMultiplicador,
@@ -68,31 +67,7 @@ export function ReverseCalculatorSheet({
     };
   }, []);
 
-  const { height: alturaDaTela } = useWindowDimensions();
-  const [arrasto] = useState(() => new Animated.Value(0));
-  // Na web, soltar um arrasto também dispara o toque na alça.
-  const [arrastou, setArrastou] = useState(false);
-  const gesto = useMemo(() => {
-    const voltar = () =>
-      Animated.spring(arrasto, { toValue: 0, useNativeDriver: true }).start();
-    return PanResponder.create({
-      // Captura só o arrasto para baixo; o toque simples continua indo para a alça.
-      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => dy > 6 && dy > Math.abs(dx),
-      onPanResponderGrant: () => {
-        setArrastou(true);
-      },
-      onPanResponderMove: (_, { dy }) => arrasto.setValue(Math.max(0, dy)),
-      onPanResponderRelease: (_, { dy, vy }) => {
-        if (dy < 100 && vy < 0.8) return voltar();
-        Animated.timing(arrasto, {
-          toValue: alturaDaTela,
-          duration: 180,
-          useNativeDriver: true,
-        }).start(onFechar);
-      },
-      onPanResponderTerminate: voltar,
-    });
-  }, [arrasto, alturaDaTela, onFechar]);
+  const { arrasto, fechar, gestos, aoPressionar, aoTocar } = useArrastoParaFechar(onFechar);
 
   const valor = lerNumero(texto);
   const resultado =
@@ -198,23 +173,9 @@ export function ReverseCalculatorSheet({
           role="dialog"
           aria-label={pergunta}
           accessibilityViewIsModal
-          onAccessibilityEscape={onFechar}>
-          <View {...gesto.panHandlers}>
-            {/* O toque fecha para quem usa leitor de tela e não consegue arrastar. */}
-            <Pressable
-              role="button"
-              accessibilityLabel="Fechar cálculo reverso"
-              onPressIn={() => {
-                setArrastou(false);
-              }}
-              onPress={() => {
-                if (!arrastou) onFechar();
-              }}
-              style={styles.grabber}>
-              <View style={styles.handle} />
-              <Text style={styles.overline}>Cálculo reverso</Text>
-            </Pressable>
-          </View>
+          onAccessibilityEscape={fechar}>
+          <SheetHandle gestos={gestos} onPressIn={aoPressionar} onPress={aoTocar} />
+          <Text style={styles.overline}>Cálculo reverso</Text>
           <ScrollView
             style={styles.scroll}
             keyboardShouldPersistTaps="handled"
@@ -417,19 +378,6 @@ const styles = StyleSheet.create({
   sheetWithKeyboard: {
     maxHeight: '100%',
   },
-  grabber: {
-    minHeight: layout.touchTarget,
-    gap: spacing.lg,
-    paddingTop: spacing.md,
-    paddingHorizontal: layout.sheetPadding,
-  },
-  handle: {
-    width: 50,
-    height: 4,
-    alignSelf: 'center',
-    backgroundColor: colors.borda,
-    borderRadius: radius.full,
-  },
   scroll: {
     flexGrow: 0,
     flexShrink: 1,
@@ -446,6 +394,7 @@ const styles = StyleSheet.create({
   },
   overline: {
     ...typography.overline,
+    paddingHorizontal: layout.sheetPadding,
     color: colors.folhaEscura,
   },
   title: {

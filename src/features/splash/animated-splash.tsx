@@ -86,6 +86,11 @@ export function AnimatedSplash({
   const { width, height } = useWindowDimensions();
   const [inicio] = useState(() => Date.now());
   const saindo = useRef(false);
+  const desenhada = useRef(false);
+  const avisarDesenhada = useRef(onDesenhada);
+  useEffect(() => {
+    avisarDesenhada.current = onDesenhada;
+  }, [onDesenhada]);
 
   const entrada = useSharedValue(reduzir ? 0 : 1);
   const saida = useSharedValue(1);
@@ -95,6 +100,25 @@ export function AnimatedSplash({
   const pulo = useSharedValue(0);
   const olhoAberto = useSharedValue(1);
   const olhoPiscando = useSharedValue(0);
+
+  // A splash nativa só sai depois que a animação foi disparada e o quadro inicial foi pintado.
+  // Se o JS estiver ocupado na abertura, a nativa (igual ao quadro inicial) segue na tela em vez
+  // de aparecer uma animada parada no centro. O tempo limite evita que ela fique para sempre.
+  useEffect(() => {
+    const liberar = () => {
+      if (desenhada.current) return;
+      desenhada.current = true;
+      avisarDesenhada.current();
+    };
+    let quadro = requestAnimationFrame(() => {
+      quadro = requestAnimationFrame(liberar);
+    });
+    const limite = setTimeout(liberar, 1500);
+    return () => {
+      cancelAnimationFrame(quadro);
+      clearTimeout(limite);
+    };
+  }, []);
 
   useEffect(() => {
     if (reduzir) {
@@ -160,8 +184,7 @@ export function AnimatedSplash({
       accessible
       accessibilityRole="image"
       accessibilityLabel="Miolo, carregando"
-      style={[styles.raiz, estiloDaRaiz]}
-      onLayout={onDesenhada}>
+      style={[styles.raiz, estiloDaRaiz]}>
       <Animated.View style={[StyleSheet.absoluteFill, estiloDaEntrada]}>
         <Animated.View style={[StyleSheet.absoluteFill, estiloDosUtensilios]}>
           <Utensilios />

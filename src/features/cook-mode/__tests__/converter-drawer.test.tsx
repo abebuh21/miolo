@@ -2,10 +2,12 @@ import { act } from 'react';
 import { StyleSheet } from 'react-native';
 import { createRoot, type Root, type TestInstance } from 'test-renderer';
 
+import { ARRASTO_PARA_FECHAR, deveFecharAoArrastar } from '@/components/sheet-handle';
+import { colors } from '@/theme';
+
 import { comecarPreparo, encerrarPreparo, iniciarTimerDoPasso, obterPreparo } from '../active-prep';
 import type { EntradaDoPreparo } from '../active-state';
-import { ARRASTO_PARA_FECHAR, ConverterDrawer, deveFecharAoArrastar } from '../components/converter-drawer';
-import { colors } from '@/theme';
+import { ConverterDrawer } from '../components/converter-drawer';
 
 import type { IngredienteDaGaveta } from '../drawer-ingredients';
 
@@ -237,7 +239,7 @@ describe('ConverterDrawer: sem ingredientes elegíveis', () => {
     );
     expect(campo(tela)).toBeUndefined();
     expect(chips(tela, 'Ingrediente da receita')).toHaveLength(0);
-    expect(botao(tela, 'Fechar o conversor')).toBeDefined();
+    expect(botao(tela, 'Fechar')).toBeDefined();
   });
 });
 
@@ -246,7 +248,7 @@ describe('ConverterDrawer: fechar e abrir', () => {
     const tela = await desenhar();
 
     expect(textos(tela)).not.toContain('Fechar');
-    expect(botao(tela, 'Fechar o conversor').props.accessibilityHint).toBe(
+    expect(botao(tela, 'Fechar').props.accessibilityHint).toBe(
       'Também dá para arrastar a barra para baixo',
     );
   });
@@ -255,7 +257,7 @@ describe('ConverterDrawer: fechar e abrir', () => {
     jest.useFakeTimers();
     const tela = await desenhar();
 
-    await tocar(botao(tela, 'Fechar o conversor'));
+    await tocar(botao(tela, 'Fechar'));
     await act(async () => jest.advanceTimersByTimeAsync(400));
 
     expect(aoFechar).toHaveBeenCalledTimes(1);

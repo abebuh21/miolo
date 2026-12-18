@@ -116,10 +116,13 @@ export default function RootLayout() {
   const { pronto, fontesResolvidas, marcarBancoPronto, marcarSessaoPronta } = useAppReady();
   // Só a abertura a frio tem splash: o estado vive no layout raiz, que não remonta ao voltar do segundo plano.
   const [splashVisivel, setSplashVisivel] = useState(true);
+  // O app (banco, sessão, rotas) só monta depois que a animação da splash começou: montá-lo antes
+  // ocupa o JS e a animação podia ficar parada no primeiro quadro.
+  const [splashIniciada, setSplashIniciada] = useState(false);
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      {fontesResolvidas && (
+      {fontesResolvidas && splashIniciada && (
         <ThemeProvider value={navigationTheme}>
           <StatusBar style="dark" />
           <Suspense fallback={<DatabaseLoading />}>
@@ -143,7 +146,10 @@ export default function RootLayout() {
         <AnimatedSplash
           pronto={pronto}
           fontesResolvidas={fontesResolvidas}
-          onDesenhada={ocultarSplashNativa}
+          onDesenhada={() => {
+            ocultarSplashNativa();
+            setSplashIniciada(true);
+          }}
           onTerminar={() => setSplashVisivel(false)}
         />
       )}

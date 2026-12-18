@@ -98,10 +98,10 @@ export function ProfileScreen() {
   if (!usuario) {
     return (
       <Pagina titulo="Meu perfil" emAba>
-        <View style={styles.cartao}>
-          <View style={styles.centro}>
+        <View style={[styles.cartao, styles.convite]}>
+          <View style={[styles.centro, styles.centroDoConvite]}>
             <AvatarPlaceholder tamanho={96} />
-            <Text role="heading" style={styles.nome}>
+            <Text role="heading" style={[styles.nome, styles.nomeDoConvite]}>
               Você está sem conta
             </Text>
             <Text style={styles.email}>
@@ -217,6 +217,17 @@ const styles = StyleSheet.create({
     ...typography.body,
     textAlign: 'center',
     color: colors.textoSuave,
+  },
+  // Protótipo F2: 22 px entre o texto e o botão, 7 px entre avatar, título e descrição.
+  convite: {
+    gap: 22,
+    paddingTop: 22,
+  },
+  centroDoConvite: {
+    gap: 7,
+  },
+  nomeDoConvite: {
+    marginTop: 0,
   },
   cartao: {
     gap: spacing.xs,

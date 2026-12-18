@@ -36,7 +36,10 @@ jest.mock('@/features/auth/auth-provider', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
   SinalDaSessao: () => null,
 }));
-jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn() }));
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(),
+  hideAsync: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('expo-sqlite', () => ({
   SQLiteProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -60,7 +63,15 @@ jest.mock('@/features/auth/components/pergunta-de-adocao', () => ({
   PerguntaDeAdocao: () => null,
 }));
 jest.mock('@/features/cook-mode/preparo-vigia', () => ({ PreparoVigia: () => null }));
-jest.mock('@/features/splash/animated-splash', () => ({ AnimatedSplash: () => null }));
+jest.mock('@/features/splash/animated-splash', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    AnimatedSplash: ({ onDesenhada }: { onDesenhada: () => void }) => {
+      useEffect(() => onDesenhada(), [onDesenhada]);
+      return null;
+    },
+  };
+});
 jest.mock('@/features/splash/banco-pronto', () => ({ SinalDoBanco: () => null }));
 jest.mock('@/features/splash/use-app-ready', () => ({
   useAppReady: () => ({ pronto: true, fontesResolvidas: true }),
@@ -95,7 +106,8 @@ async function tocarNosLinks(tela: TestInstance, rotulo: string, quantos: number
     (no) => no.props.accessibilityRole === 'link' && no.props.accessibilityLabel === rotulo,
   );
   expect(links).toHaveLength(quantos);
-  for (const link of links) await act(async () => link.props.onClick({}));
+  // Os links dentro da frase do aceite são texto aninhado, que guarda o toque em `onPress`.
+  for (const link of links) await act(async () => (link.props.onClick ?? link.props.onPress)({}));
 }
 
 // No cadastro são dois de cada: na linha do aceite e no rodapé.

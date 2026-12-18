@@ -2,8 +2,9 @@ import { act } from 'react';
 import { StyleSheet } from 'react-native';
 import { createRoot, type TestInstance } from 'test-renderer';
 
+import { Chip } from '@/components/chip';
+
 import { calcularVista } from '../calculate';
-import { OptionChip } from '../option-chip';
 import { QuantityCard } from '../quantity-card';
 import { ResultCard } from '../result-card';
 
@@ -62,13 +63,13 @@ describe('QuantityCard e ResultCard planos', () => {
   });
 });
 
-describe('OptionChip', () => {
+describe('Chip', () => {
   it('é uma opção com nome falado, e só o marcado ganha o check e o estado "selecionado"', async () => {
     const aoTocar = jest.fn();
     const tela = await desenhar(
       <>
-        <OptionChip rotulo="Açúcar" falado="Açúcar" marcada={false} onPress={aoTocar} />
-        <OptionChip rotulo="Sal" falado="Sal da receita" marcada onPress={aoTocar} />
+        <Chip rotulo="Açúcar" falado="Açúcar" marcada={false} onPress={aoTocar} />
+        <Chip rotulo="Sal" falado="Sal da receita" marcada onPress={aoTocar} />
       </>,
     );
     const [um, dois] = tela.queryAll((no) => no.props.role === 'radio');
@@ -84,7 +85,7 @@ describe('OptionChip', () => {
   });
 
   it('tem 44 de altura e 14 de margem lateral', async () => {
-    const tela = await desenhar(<OptionChip rotulo="g" falado="gramas" marcada={false} onPress={() => {}} />);
+    const tela = await desenhar(<Chip rotulo="g" falado="gramas" marcada={false} onPress={() => {}} />);
     const chip = tela.queryAll((no) => no.props.role === 'radio')[0];
 
     expect(StyleSheet.flatten(chip.props.style)).toMatchObject({ height: 44, paddingHorizontal: 14 });

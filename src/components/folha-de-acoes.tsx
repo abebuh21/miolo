@@ -1,8 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, layout, radius, spacing, typography } from '@/theme';
+
+import { SheetHandle, useArrastoParaFechar } from './sheet-handle';
 
 export type AcaoDaFolha = {
   rotulo: string;
@@ -18,10 +20,8 @@ type FolhaDeAcoesProps = {
   onFechar: () => void;
 };
 
-/** Lista de ações que sobe do rodapé. O "Cancelar" vem sempre no fim. */
+/** Lista de ações que sobe do rodapé. O "Cancelar" vem sempre no fim; a barrinha do topo também fecha. */
 export function FolhaDeAcoes({ visivel, titulo, acoes, onFechar }: FolhaDeAcoesProps) {
-  const insets = useSafeAreaInsets();
-
   return (
     <Modal
       visible={visivel}
@@ -30,6 +30,16 @@ export function FolhaDeAcoes({ visivel, titulo, acoes, onFechar }: FolhaDeAcoesP
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onFechar}>
+      <Folha titulo={titulo} acoes={acoes} onFechar={onFechar} />
+    </Modal>
+  );
+}
+
+function Folha({ titulo, acoes, onFechar }: Omit<FolhaDeAcoesProps, 'visivel'>) {
+  const insets = useSafeAreaInsets();
+  const { arrasto, fechar, gestos, aoPressionar, aoTocar } = useArrastoParaFechar(onFechar);
+
+  return (
       <View style={styles.overlay}>
         <Pressable
           style={styles.fundo}
@@ -38,11 +48,16 @@ export function FolhaDeAcoes({ visivel, titulo, acoes, onFechar }: FolhaDeAcoesP
           focusable={false}
           importantForAccessibility="no"
         />
-        <View
-          style={[styles.folha, { paddingBottom: insets.bottom + spacing.lg }]}
+        <Animated.View
+          style={[
+            styles.folha,
+            { paddingBottom: insets.bottom + spacing.lg, transform: [{ translateY: arrasto }] },
+          ]}
           accessibilityViewIsModal
           role="dialog"
-          aria-label={titulo}>
+          aria-label={titulo}
+          onAccessibilityEscape={fechar}>
+          <SheetHandle gestos={gestos} onPressIn={aoPressionar} onPress={aoTocar} />
           <Text role="heading" style={styles.titulo}>
             {titulo}
           </Text>
@@ -70,9 +85,8 @@ export function FolhaDeAcoes({ visivel, titulo, acoes, onFechar }: FolhaDeAcoesP
             style={({ pressed }) => [styles.cancelar, pressed && styles.pressionada]}>
             <Text style={styles.rotulo}>Cancelar</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       </View>
-    </Modal>
   );
 }
 
@@ -87,8 +101,7 @@ const styles = StyleSheet.create({
   },
   folha: {
     gap: spacing.xs,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    paddingHorizontal: layout.sheetPadding,
     backgroundColor: colors.papel,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,

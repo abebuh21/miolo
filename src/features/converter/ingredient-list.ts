@@ -3,10 +3,52 @@ import { buscarDensidade, normalizarNome } from '@/features/measures/find-densit
 
 import { iconeDoIngrediente } from './ingredient-icon';
 
+export const CATEGORIAS_DE_INGREDIENTE = [
+  'Laticínios',
+  'Gorduras',
+  'Farinhas',
+  'Fermentos',
+  'Açúcares',
+] as const;
+export type CategoriaDeIngrediente = (typeof CATEGORIAS_DE_INGREDIENTE)[number];
+
+// Escolha editorial para o filtro da folha: a tabela de densidades não tem categoria. Quem não está
+// aqui (sal, água, cacau, aveia...) aparece só em "Todas".
+const CATEGORIA_POR_NOME: Readonly<Record<string, CategoriaDeIngrediente>> = {
+  leite: 'Laticínios',
+  'leite em pó': 'Laticínios',
+  'leite condensado': 'Laticínios',
+  'creme de leite': 'Laticínios',
+  iogurte: 'Laticínios',
+  'cream cheese': 'Laticínios',
+  'queijo parmesão ralado': 'Laticínios',
+  'queijo ralado': 'Laticínios',
+  manteiga: 'Gorduras',
+  'óleo vegetal': 'Gorduras',
+  azeite: 'Gorduras',
+  banha: 'Gorduras',
+  'gordura vegetal': 'Gorduras',
+  'farinha de trigo': 'Farinhas',
+  'farinha integral': 'Farinhas',
+  'amido de milho': 'Farinhas',
+  'fubá': 'Farinhas',
+  'fermento biológico seco': 'Fermentos',
+  'fermento químico': 'Fermentos',
+  'bicarbonato de sódio': 'Fermentos',
+  'açúcar refinado': 'Açúcares',
+  'açúcar mascavo': 'Açúcares',
+  'açúcar de confeiteiro': 'Açúcares',
+  mel: 'Açúcares',
+};
+
 export type OpcaoDeIngrediente = {
   nome: string;
   /** Outros nomes que a busca também encontra. */
   apelidos: readonly string[];
+  /** Para o filtro da folha de escolha. */
+  categoria?: string;
+  /** O ícone das trocas, quando a lista vem delas; sem ele, o ícone é achado pelo nome. */
+  slug?: string;
 };
 
 /**
@@ -16,18 +58,21 @@ export type OpcaoDeIngrediente = {
 export const INGREDIENTES_DO_CONVERSOR: readonly OpcaoDeIngrediente[] = DENSIDADES.filter(
   ({ nome }) => iconeDoIngrediente(nome) !== null,
 )
-  .map(({ nome, apelidos }) => ({ nome, apelidos }))
+  .map(({ nome, apelidos }) => ({ nome, apelidos, categoria: CATEGORIA_POR_NOME[nome] }))
   .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
-/** Procura no nome e nos apelidos, sem diferenciar acento nem maiúsculas. */
+/** Procura no nome e nos apelidos, sem diferenciar acento nem maiúsculas; com `categoria`, só nela. */
 export function filtrarIngredientes(
   lista: readonly OpcaoDeIngrediente[],
   busca: string,
+  categoria?: string,
 ): OpcaoDeIngrediente[] {
   const termo = normalizarNome(busca);
-  if (termo === '') return [...lista];
-  return lista.filter(({ nome, apelidos }) =>
-    [nome, ...apelidos].some((texto) => normalizarNome(texto).includes(termo)),
+  return lista.filter(
+    (item) =>
+      (categoria === undefined || item.categoria === categoria) &&
+      (termo === '' ||
+        [item.nome, ...item.apelidos].some((texto) => normalizarNome(texto).includes(termo))),
   );
 }
 

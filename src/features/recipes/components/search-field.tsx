@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle 
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 const HEIGHT = 55;
+/** Nas folhas de baixo a busca é mais baixa e traz a lupa à esquerda (protótipo G9). */
+const HEIGHT_NA_FOLHA = 48;
 
 type SearchFieldProps = {
   value: string;
@@ -11,11 +13,24 @@ type SearchFieldProps = {
   onChangeText: (texto: string) => void;
   /** Para mudar as cores do campo, por exemplo sobre um fundo de papel. */
   style?: StyleProp<ViewStyle>;
+  /** O formato das folhas de baixo: 48 px de altura e a lupa antes do texto. */
+  naFolha?: boolean;
 };
 
-export function SearchField({ value, placeholder, onChangeText, style }: SearchFieldProps) {
+export function SearchField({
+  value,
+  placeholder,
+  onChangeText,
+  style,
+  naFolha = false,
+}: SearchFieldProps) {
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, naFolha && styles.containerNaFolha, style]}>
+      {naFolha && (
+        <View aria-hidden style={styles.lupaNaFolha}>
+          <Search size={20} strokeWidth={3.6} color={colors.textoSuave} />
+        </View>
+      )}
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -34,7 +49,7 @@ export function SearchField({ value, placeholder, onChangeText, style }: SearchF
           style={styles.icon}>
           <X size={20} strokeWidth={3} color={colors.textoSuave} />
         </Pressable>
-      ) : (
+      ) : naFolha ? null : (
         <View style={styles.icon} aria-hidden>
           <Search size={20} strokeWidth={3.6} color={colors.textoSuave} />
         </View>
@@ -52,6 +67,16 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
     backgroundColor: colors.papel,
     borderRadius: radius.full,
+  },
+  containerNaFolha: {
+    minHeight: HEIGHT_NA_FOLHA,
+    gap: spacing.sm + 2,
+    paddingLeft: spacing.lg,
+    paddingRight: 0,
+  },
+  lupaNaFolha: {
+    width: 20,
+    height: 20,
   },
   input: {
     ...typography.search,
