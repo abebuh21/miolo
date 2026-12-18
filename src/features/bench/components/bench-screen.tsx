@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator,ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Receita } from '@/features/recipes/types';
@@ -10,12 +10,15 @@ import { CookButton } from '@/features/cook-mode/components/cook-button';
 
 import { ChecklistSection } from '../checklist-section';
 import { ReverseCalculatorSheet } from '../reverse-calculator-sheet';
+import { StepsSection } from '../steps-section';
 import { useBenchRecipe } from '../use-bench-recipe';
+import { useKeyboardVisible } from '../use-keyboard-visible';
 import { MODO_INICIAL, type ModoDeMedida } from '../measure-mode';
 import { limparMarcacoes } from '../use-checklist';
 import { useScale } from '../use-scale';
 import { BenchHeader } from './bench-header';
 import { BenchMessage } from './bench-message';
+import { FooterFade } from './footer-fade';
 import { YieldCard } from './yield-card';
 
 const voltar = () => {
@@ -89,7 +92,15 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
   useEffect(() => () => limparMarcacoes(receita.id), [receita.id]);
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <CookButton
+          receitaId={receita.id}
+          ingredientes={receita.ingredientes}
+          quantidade={escala.desejada}
+          desabilitado={receita.passos.length === 0}
+        />
+      }>
       <BenchHeader
         receita={receita}
         onVoltar={voltar}
@@ -106,12 +117,7 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
         onMudarModo={setModo}
         onCalcular={setCalculandoId}
       />
-      <CookButton
-        receitaId={receita.id}
-        ingredientes={receita.ingredientes}
-        quantidade={escala.desejada}
-        desabilitado={receita.passos.length === 0}
-      />
+      <StepsSection passos={receita.passos} />
       {calculando && (
         <ReverseCalculatorSheet
           receita={receita}
@@ -127,26 +133,57 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
   );
 }
 
-function Screen({ children, centered }: { children: React.ReactNode; centered?: boolean }) {
+type ScreenProps = {
+  children: React.ReactNode;
+  centered?: boolean;
+  /** Fica fixo na parte de baixo, com fundo transparente, sobre o fim da rolagem. Some com o teclado aberto. */
+  footer?: React.ReactNode;
+};
+
+function Screen({ children, centered, footer }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const tecladoAberto = useKeyboardVisible();
+  const comRodape = footer !== undefined && !tecladoAberto;
+  // O rodapé flutua sobre a rolagem; o fim da lista reserva o espaço dele.
+  const [alturaDoRodape, setAlturaDoRodape] = useState(0);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[
-        styles.content,
-        centered && styles.centered,
-        {
-          paddingTop: insets.top + spacing.xl,
-          paddingBottom: insets.bottom + spacing.xxxl,
-          paddingLeft: insets.left + spacing.xl,
-          paddingRight: insets.right + spacing.xl,
-        },
-      ]}>
-      <View style={styles.column}>{children}</View>
-    </ScrollView>
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[
+          styles.content,
+          centered && styles.centered,
+          {
+            paddingTop: insets.top + spacing.xl,
+            paddingBottom: comRodape
+              ? alturaDoRodape + spacing.xl
+              : insets.bottom + spacing.xxxl,
+            paddingLeft: insets.left + spacing.xl,
+            paddingRight: insets.right + spacing.xl,
+          },
+        ]}>
+        <View style={styles.column}>{children}</View>
+      </ScrollView>
+      {comRodape && (
+        <View
+          onLayout={({ nativeEvent }) => setAlturaDoRodape(nativeEvent.layout.height)}
+          pointerEvents="box-none"
+          style={[
+            styles.footer,
+            {
+              paddingBottom: insets.bottom + spacing.md,
+              paddingLeft: insets.left + spacing.xl,
+              paddingRight: insets.right + spacing.xl,
+            },
+          ]}>
+          <FooterFade />
+          <View style={styles.footerContent}>{footer}</View>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -155,11 +192,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.creme,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
     flexGrow: 1,
   },
   centered: {
     justifyContent: 'center',
+  },
+  // Sem fundo sólido: a lista rola por trás e some num degradê da cor da tela, por isso o rodapé
+  // começa um pouco acima do botão.
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: spacing.xxxl,
+  },
+  footerContent: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
   },
   column: {
     width: '100%',
