@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/toast';
 import { NOME_DO_BANCO, prepararBanco } from '@/db/init';
 import { AuthProvider, SinalDaSessao, useAuth } from '@/features/auth/auth-provider';
 import { PerguntaDeAdocao } from '@/features/auth/components/pergunta-de-adocao';
+import { PreparoVigia } from '@/features/cook-mode/preparo-vigia';
 import { AnimatedSplash } from '@/features/splash/animated-splash';
 import { SinalDoBanco } from '@/features/splash/banco-pronto';
 import { useAppReady } from '@/features/splash/use-app-ready';
@@ -130,6 +131,7 @@ export default function RootLayout() {
                   <SincronizacaoProvider>
                     <Rotas />
                     <PerguntaDeAdocao />
+                    <PreparoVigia />
                   </SincronizacaoProvider>
                 </AuthProvider>
               </ToastProvider>
