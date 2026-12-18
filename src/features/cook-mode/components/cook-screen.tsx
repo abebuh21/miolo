@@ -5,16 +5,32 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { focarNoAcessivel } from '@/components/accessibility-focus';
+import { useToast } from '@/components/toast';
 import { quantidadeInicial } from '@/features/bench/desired-quantity';
 import type { Receita } from '@/features/recipes/types';
 import { colors, fontFamily, layout, radius, spacing, typography } from '@/theme';
 
-import { limparMarcacoes } from '@/features/bench/use-checklist';
+import {
+  avancarPreparo,
+  comecarPreparo,
+  concluirPreparo,
+  encerrarPreparo,
+  minimizarPreparo,
+  obterPreparo,
+  retomarPreparo,
+  voltarPreparo,
+  type VisaoDoPreparo,
+} from '../active-prep';
+import {
+  AVISO_OUTRO_PREPARO,
+  AVISO_RECEITA_MUDOU,
+  progressoDoPreparo,
+  situacaoDoPreparo,
+} from '../active-state';
 import { toqueLeve } from '../haptics';
-import { abrirPronta, voltarParaBancada } from '../navigation';
+import { abrirPronta, irParaEstante, voltarParaBancada } from '../navigation';
 import { rotuloDeEscala } from '../scale-label';
-import { configurarNotificacoes } from '../timer-notifications';
-import { useCookSession } from '../use-cook-session';
+import { usePreparoAtivo } from '../use-active-prep';
 import { useExitGuard } from '../use-exit-guard';
 import { useKeepAwake } from '../use-keep-awake';
 import { CookGate } from './cook-gate';
@@ -44,29 +60,68 @@ export function CookScreen({ id, quantidade }: CookScreenProps) {
   );
 }
 
+/** Começa o preparo desta receita, ou retoma o que já está em andamento. */
+function abrirPreparo(receita: Receita, quantidade: string): 'aberto' | 'outra' | 'mudou' {
+  const ativo = obterPreparo();
+  const situacao = situacaoDoPreparo(ativo, receita.id);
+
+  if (situacao === 'outra') return 'outra';
+  if (situacao === 'mesma' && ativo?.versaoDaReceita === receita.atualizadaEm) {
+    retomarPreparo();
+    return 'aberto';
+  }
+
+  if (situacao === 'mesma') encerrarPreparo();
+  comecarPreparo({
+    receitaId: receita.id,
+    titulo: receita.titulo,
+    quantidade,
+    versaoDaReceita: receita.atualizadaEm,
+    passos: receita.passos.map(({ id, titulo, duracaoSeg }) => ({ id, titulo, duracaoSeg })),
+  });
+  return situacao === 'mesma' ? 'mudou' : 'aberto';
+}
+
 function Cook({ receita, quantidade }: { receita: Receita; quantidade: number }) {
+  const preparo = usePreparoAtivo();
+  const mostrarAviso = useToast();
+  const abriu = useRef(false);
+
+  // Abrir a tela não recomeça nada: o preparo mora fora dela, e fechá-la não o encerra.
+  useEffect(() => {
+    if (abriu.current) return;
+    abriu.current = true;
+
+    const resultado = abrirPreparo(receita, String(quantidade));
+    if (resultado === 'outra') {
+      mostrarAviso(AVISO_OUTRO_PREPARO);
+      voltarParaBancada(receita.id, String(quantidade));
+    } else if (resultado === 'mudou') {
+      mostrarAviso(AVISO_RECEITA_MUDOU);
+    }
+  }, [receita, quantidade, mostrarAviso]);
+
+  if (!preparo || preparo.receitaId !== receita.id) return <View style={styles.tela} />;
+  return <CookTela receita={receita} preparo={preparo} />;
+}
+
+function CookTela({ receita, preparo }: { receita: Receita; preparo: VisaoDoPreparo }) {
   const insets = useSafeAreaInsets();
-  const sessao = useCookSession(receita.passos);
-  const [inicio] = useState(() => Date.now());
   const { ativo: telaLigada } = useKeepAwake();
   const [saindo, setSaindo] = useState(false);
-  const [aviso, setAviso] = useState<{ passo: number | null; mostrado: boolean }>({
-    passo: null,
-    mostrado: false,
-  });
   const tituloDoPasso = useRef<ComponentRef<typeof Text>>(null);
-  const { atual, total, ehPrimeiro, ehUltimo } = sessao.progresso;
-  const parametro = String(quantidade);
+  const { atual, total, ehPrimeiro, ehUltimo } = progressoDoPreparo(preparo);
+  const parametro = preparo.quantidade;
+  const quantidade = quantidadeInicial(parametro, receita.rendimentoQtd);
+  const passo = receita.passos[preparo.indice] ?? receita.passos[0];
 
-  useExitGuard(() => setSaindo(true));
+  const minimizar = () => {
+    minimizarPreparo();
+    irParaEstante();
+  };
 
-  useEffect(() => {
-    void configurarNotificacoes();
-  }, []);
-
-  // O aviso de notificações desligadas aparece uma vez por preparo, no passo em que foi percebido.
-  const avisarSemNotificacao = () =>
-    setAviso((anterior) => (anterior.mostrado ? anterior : { passo: atual, mostrado: true }));
+  // O voltar do Android minimiza, como o "<". O "X" é que encerra, com confirmação.
+  useExitGuard(minimizar, !saindo);
 
   // Cada passo novo é anunciado pelo leitor de tela, com o foco no título.
   useEffect(() => {
@@ -76,14 +131,19 @@ function Cook({ receita, quantidade }: { receita: Receita; quantidade: number })
 
   const concluirPasso = () => {
     void toqueLeve();
-    if (!sessao.avancar()) return;
-    limparMarcacoes(receita.id);
-    abrirPronta(receita.id, parametro, Math.round((Date.now() - inicio) / 1000));
+    if (!avancarPreparo()) return;
+    const concluido = concluirPreparo();
+    if (concluido) abrirPronta(concluido.receitaId, concluido.quantidade, concluido.duracaoSeg);
   };
 
   const voltarPasso = () => {
     void toqueLeve();
-    sessao.voltar();
+    voltarPreparo();
+  };
+
+  const encerrar = () => {
+    encerrarPreparo();
+    voltarParaBancada(receita.id, parametro);
   };
 
   return (
@@ -102,10 +162,10 @@ function Cook({ receita, quantidade }: { receita: Receita; quantidade: number })
         <View style={styles.cabecalho}>
           <Pressable
             role="button"
-            accessibilityLabel="Sair do preparo"
-            onPress={() => setSaindo(true)}
-            style={({ pressed }) => [styles.botaoX, pressed && styles.pressionado]}>
-            <X size={22} strokeWidth={3} color={colors.papel} />
+            accessibilityLabel="Minimizar preparo"
+            onPress={minimizar}
+            style={({ pressed }) => [styles.botaoRedondo, pressed && styles.pressionado]}>
+            <ChevronLeft size={22} strokeWidth={3} color={colors.papel} />
           </Pressable>
           <View style={styles.titulos}>
             <Text numberOfLines={2} style={styles.receita}>
@@ -115,7 +175,13 @@ function Cook({ receita, quantidade }: { receita: Receita; quantidade: number })
               {rotuloDeEscala({ receita, quantidade })}
             </Text>
           </View>
-          <View style={styles.botaoX} aria-hidden />
+          <Pressable
+            role="button"
+            accessibilityLabel="Encerrar preparo"
+            onPress={() => setSaindo(true)}
+            style={({ pressed }) => [styles.botaoRedondo, pressed && styles.pressionado]}>
+            <X size={22} strokeWidth={3} color={colors.papel} />
+          </Pressable>
         </View>
 
         <View style={styles.progresso}>
@@ -134,12 +200,11 @@ function Cook({ receita, quantidade }: { receita: Receita; quantidade: number })
         </View>
 
         <StepPanel
-          key={sessao.passoAtual.id}
+          key={passo.id}
           tituloRef={tituloDoPasso}
-          passo={sessao.passoAtual}
+          passo={passo}
           numero={atual}
-          avisarSemNotificacao={aviso.passo === atual}
-          aoNegarPermissao={avisarSemNotificacao}
+          avisarSemNotificacao={preparo.avisoSemNotificacaoNoPasso === preparo.indice}
         />
 
         <View style={styles.rodape}>
@@ -171,7 +236,7 @@ function Cook({ receita, quantidade }: { receita: Receita; quantidade: number })
         atual={atual}
         total={total}
         onContinuar={() => setSaindo(false)}
-        onSair={() => voltarParaBancada(receita.id, parametro)}
+        onSair={encerrar}
       />
     </View>
   );
@@ -194,7 +259,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  botaoX: {
+  botaoRedondo: {
     width: layout.touchTarget,
     height: layout.touchTarget,
     alignItems: 'center',
@@ -204,20 +269,20 @@ const styles = StyleSheet.create({
   },
   titulos: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   receita: {
     fontFamily: fontFamily.title,
     fontSize: 22,
     lineHeight: 28,
-    textAlign: 'center',
+    textAlign: 'left',
     color: colors.papel,
   },
   escala: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
     lineHeight: 20,
-    textAlign: 'center',
+    textAlign: 'left',
     color: colors.borda,
   },
   progresso: {

@@ -59,6 +59,7 @@ jest.mock('@/components/confirm-modal', () => ({ ConfirmModal: () => null }));
 jest.mock('@/features/auth/components/pergunta-de-adocao', () => ({
   PerguntaDeAdocao: () => null,
 }));
+jest.mock('@/features/cook-mode/preparo-vigia', () => ({ PreparoVigia: () => null }));
 jest.mock('@/features/splash/animated-splash', () => ({ AnimatedSplash: () => null }));
 jest.mock('@/features/splash/banco-pronto', () => ({ SinalDoBanco: () => null }));
 jest.mock('@/features/splash/use-app-ready', () => ({

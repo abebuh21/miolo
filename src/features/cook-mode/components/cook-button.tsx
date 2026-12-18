@@ -4,10 +4,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmModal } from '@/components/confirm-modal';
+import { useToast } from '@/components/toast';
 import { useChecklist } from '@/features/bench/use-checklist';
 import type { Ingrediente } from '@/features/recipes/types';
 import { colors, radius, spacing, typography } from '@/theme';
 
+import { obterPreparo } from '../active-prep';
+import { AVISO_OUTRO_PREPARO, situacaoDoPreparo } from '../active-state';
 import { resumirFaltantes } from '../missing-items';
 
 type CookButtonProps = {
@@ -27,13 +30,32 @@ export function CookButton({
 }: CookButtonProps) {
   const { marcados } = useChecklist(receitaId, ingredientes);
   const [aviso, setAviso] = useState<ReturnType<typeof resumirFaltantes>>(null);
+  const mostrarAviso = useToast();
+
+  const abrirPreparo = (escala: string) =>
+    router.push({
+      pathname: '/receita/[id]/preparo',
+      params: { id: String(receitaId), quantidade: escala },
+    });
 
   const comecar = () => {
     setAviso(null);
-    router.push({
-      pathname: '/receita/[id]/preparo',
-      params: { id: String(receitaId), quantidade: String(quantidade) },
-    });
+    abrirPreparo(String(quantidade));
+  };
+
+  const aoTocar = () => {
+    const ativo = obterPreparo();
+    const situacao = situacaoDoPreparo(ativo, receitaId);
+
+    // Preparo desta receita em andamento: retoma de onde parou, com a escala que ele já tem.
+    if (ativo && situacao === 'mesma') return abrirPreparo(ativo.quantidade);
+
+    // TODO(#53): trocar este aviso pelo modal "Já tem um preparo em andamento".
+    if (situacao === 'outra') return mostrarAviso(AVISO_OUTRO_PREPARO);
+
+    const faltantes = resumirFaltantes(ingredientes, marcados);
+    if (faltantes) setAviso(faltantes);
+    else comecar();
   };
 
   return (
@@ -42,11 +64,7 @@ export function CookButton({
         role="button"
         accessibilityState={{ disabled: desabilitado }}
         disabled={desabilitado}
-        onPress={() => {
-          const faltantes = resumirFaltantes(ingredientes, marcados);
-          if (faltantes) setAviso(faltantes);
-          else comecar();
-        }}
+        onPress={aoTocar}
         style={({ pressed }) => [styles.botao, (pressed || desabilitado) && styles.apagado]}>
         <ChefHat size={24} strokeWidth={2.75} color={colors.papel} aria-hidden />
         <Text style={styles.texto}>Mão na massa</Text>

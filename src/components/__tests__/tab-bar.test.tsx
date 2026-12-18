@@ -1,6 +1,6 @@
 import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { act } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet, Text } from 'react-native';
 import { createRoot, type TestInstance } from 'test-renderer';
 
 import { TabBar } from '../tab-bar';
@@ -39,12 +39,16 @@ function props(ativa: number): BottomTabBarProps {
   } as unknown as BottomTabBarProps;
 }
 
-async function desenhar(ativa = 0, informarAltura?: (altura: number) => void): Promise<TestInstance> {
+async function desenhar(
+  ativa = 0,
+  informarAltura?: (altura: number) => void,
+  acima?: React.ReactNode,
+): Promise<TestInstance> {
   const raiz = createRoot();
   await act(async () =>
     raiz.render(
       <BottomTabBarHeightCallbackContext.Provider value={informarAltura}>
-        <TabBar {...props(ativa)} />
+        <TabBar {...props(ativa)} acima={acima} />
       </BottomTabBarHeightCallbackContext.Provider>,
     ),
   );
@@ -171,5 +175,49 @@ describe('TabBar', () => {
 
     await act(async () => ouvintes.keyboardDidShow());
     expect(informar).toHaveBeenLastCalledWith(0);
+  });
+
+  describe('com algo acima da barra', () => {
+    const card = <Text testID="card">Preparo em andamento</Text>;
+
+    it('desenha dentro do contêiner que informa a altura, antes das abas', async () => {
+      const tela = await desenhar(0, undefined, card);
+      const [raiz] = tela.queryAll((no) => typeof no.props.onLayout === 'function');
+      const filhos = raiz.children.filter((filho): filho is TestInstance => typeof filho !== 'string');
+
+      expect(filhos[0].props.testID).toBe('card');
+      expect(filhos[1].queryAll((no) => no.props.role === 'tablist')).toHaveLength(1);
+    });
+
+    it('o botão + continua alinhado à barra, e não ao card', async () => {
+      const tela = await desenhar(0, undefined, card);
+      const [area] = tela.queryAll(
+        (no) => no.queryAll((filho) => filho.props.role === 'tablist').length > 0 && no.props.onLayout === undefined,
+      );
+      const mais = botaoNovo(tela);
+
+      expect(area.queryAll((no) => no.props.accessibilityLabel === 'Nova receita')).toHaveLength(1);
+      expect(StyleSheet.flatten(mais.props.style)).toMatchObject({ position: 'absolute', top: 0 });
+    });
+
+    it('some com a barra quando o teclado abre', async () => {
+      const ouvintes: Record<string, () => void> = {};
+      jest.spyOn(Keyboard, 'addListener').mockImplementation(((evento: string, fn: () => void) => {
+        ouvintes[evento] = fn;
+        return { remove: jest.fn() };
+      }) as never);
+      const tela = await desenhar(0, undefined, card);
+      expect(tela.queryAll((no) => no.props.testID === 'card')).toHaveLength(1);
+
+      await act(async () => ouvintes.keyboardDidShow());
+      expect(tela.queryAll((no) => no.props.testID === 'card')).toHaveLength(0);
+    });
+
+    it('sem nada acima, o contêiner só tem a área da barra', async () => {
+      const tela = await desenhar();
+      const [raiz] = tela.queryAll((no) => typeof no.props.onLayout === 'function');
+
+      expect(raiz.children).toHaveLength(1);
+    });
   });
 });

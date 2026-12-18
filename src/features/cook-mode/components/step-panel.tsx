@@ -20,22 +20,11 @@ type StepPanelProps = {
   tituloRef: Ref<ComponentRef<typeof Text>>;
   /** Mostra o aviso de notificações desligadas abaixo dos controles. */
   avisarSemNotificacao: boolean;
-  aoNegarPermissao: () => void;
 };
 
-/** O card do passo com o timer. Use com `key` do passo: cada passo tem o seu timer. */
-export function StepPanel({
-  passo,
-  numero,
-  tituloRef,
-  avisarSemNotificacao,
-  aoNegarPermissao,
-}: StepPanelProps) {
-  const timer = useStepTimer({
-    duracaoSeg: passo.duracaoSeg,
-    titulo: passo.titulo,
-    aoNegarPermissao,
-  });
+/** O card do passo com o timer do preparo em andamento. Use com `key` do passo. */
+export function StepPanel({ passo, numero, tituloRef, avisarSemNotificacao }: StepPanelProps) {
+  const timer = useStepTimer();
 
   if (!timer.semTimer && timer.status === 'terminado' && passo.duracaoSeg) {
     return (
