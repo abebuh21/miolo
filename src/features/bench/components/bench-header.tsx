@@ -7,6 +7,8 @@ import { rotuloNivel } from '@/features/recipes/formatters';
 import type { Nivel, Receita } from '@/features/recipes/types';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
+import { VideoCard } from './video-card';
+
 const TILE_WIDTH = 230;
 const TILE_HEIGHT = 136;
 const ICON_SIZE = 200;
@@ -74,6 +76,8 @@ export function BenchHeader({ receita, onVoltar, onEditar }: BenchHeaderProps) {
           )}
         </View>
       )}
+
+      <VideoCard url={receita.videoUrl} />
     </View>
   );
 }

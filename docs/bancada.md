@@ -19,6 +19,8 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 | `src/features/bench/checklist-section.tsx` | A seção "Separe na bancada" |
 | `src/features/bench/checklist-item.tsx` | Uma linha do checklist |
 | `src/features/bench/steps-section.tsx` | A seção "Modo de preparo" |
+| `src/features/bench/components/video-card.tsx` | O card "Assistir ao vídeo" |
+| `src/features/recipes/video-link.ts` | Confere o link do vídeo e a origem dele |
 | `src/features/bench/components/measure-mode-selector.tsx` | O seletor "Original / Medidas caseiras" |
 | `src/features/bench/measure-mode.ts` | O tipo do modo e o valor inicial |
 | `src/features/measures/home-measure.ts` | Escolhe a medida caseira de um ingrediente |
@@ -75,6 +77,14 @@ Depois dos ingredientes, a Bancada lista os passos da receita: título "Modo de 
 - Os textos são os da receita, na ordem de `posicao`, e **não escalam**: o "×2" não muda a instrução, igual ao Mão na massa. A duração do passo não aparece aqui.
 - Sem passos, a seção some inteira (título e dica) e o botão, que continua fixo, fica desabilitado, com o aviso "Esta receita ainda não tem passos para preparar."
 - Para o leitor de tela, a seção é uma lista e cada passo é lido de uma vez ("Passo 1, Misture os secos. …"), sem ler o número em círculo; o título da seção é um cabeçalho.
+
+## Vídeo da receita
+
+Se a receita tem um link de vídeo, o cabeçalho mostra, abaixo da dificuldade e do tempo, o card "Assistir ao vídeo", com o subtítulo "Abre no YouTube" (hosts `youtube.com`, `www.youtube.com`, `m.youtube.com` e `youtu.be`) ou "Abre no navegador" (qualquer outro site). Tocar nele abre o link fora do app, com `Linking.openURL`; se não abrir, um aviso diz "Não deu para abrir o vídeo." Não há player dentro do app.
+
+- Só `http://` e `https://` abrem. O link vem do que a pessoa digitou, do catálogo e da nuvem, então qualquer outro esquema (`javascript:`, `intent:`, `file:`, `tel:`…), link sem esquema, vazio ou com espaços no meio não mostra o card. A conferência é em `video-link.ts`, por expressão regular, e vale na hora de mostrar e de abrir.
+- O link não vai para log, nem para a mensagem de erro. O app não usa `canOpenURL`.
+- O formulário da receita recusa um link preenchido que não comece com http:// ou https:// (campo vazio continua permitido). A regra fica só no formulário: receitas já salvas ou vindas da nuvem com um link ruim continuam valendo, e só o card some.
 
 ## Cálculo reverso (RF07)
 

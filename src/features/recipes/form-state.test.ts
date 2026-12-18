@@ -320,4 +320,40 @@ describe('validarFormulario', () => {
     const { erros } = validarFormulario({ ...formPreenchido(), rendimentoQtd: '0' });
     expect(erros.rendimentoQtd).toBeDefined();
   });
+
+  describe('link do vídeo', () => {
+    it.each(['', '   ', 'https://youtu.be/abc123', '  https://exemplo.com/video  ', 'http://exemplo.com'])(
+      'aceita %p',
+      (videoUrl) => {
+        expect(validarFormulario({ ...formPreenchido(), videoUrl })).toMatchObject({
+          erros: {},
+          primeiroErro: null,
+        });
+      },
+    );
+
+    it.each([
+      'youtube.com/watch?v=abc123',
+      'javascript:alert(1)',
+      'intent://scan/#Intent;end',
+      'file:///etc/passwd',
+      'https://youtu.be/abc 123',
+      'veja https://youtu.be/abc123',
+    ])('recusa %p, com a mensagem no campo do link, e impede salvar', (videoUrl) => {
+      const { erros, primeiroErro } = validarFormulario({ ...formPreenchido(), videoUrl });
+
+      expect(erros).toEqual({ videoUrl: 'O link do vídeo precisa começar com http:// ou https://.' });
+      expect(primeiroErro).toBe('videoUrl');
+    });
+
+    it('o erro do link vem antes dos de baixo na tela', () => {
+      const { primeiroErro } = validarFormulario({
+        ...formPreenchido(),
+        videoUrl: 'javascript:alert(1)',
+        rendimentoQtd: '0',
+      });
+
+      expect(primeiroErro).toBe('videoUrl');
+    });
+  });
 });
