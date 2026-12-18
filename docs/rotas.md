@@ -39,7 +39,7 @@ A aba é o conversor de medidas ("Sem medidor? A gente te ajuda!"). O arquivo da
 - **Unidades:** g, ml, xícara, col. sopa e col. chá, num carrossel com degradê no fim. A quarta caixa é "Peso" quando a entrada é volume e "Volume" quando é peso.
 - **Referência rápida:** o peso de 1 xícara de quatro ingredientes, lido da mesma tabela.
 - **Leitor de tela:** as caixas são uma região viva com uma frase só, anunciada quando a pessoa para de digitar.
-- **Reuso:** `Conversor` aceita ingrediente, valor e unidade iniciais e uma lista própria de ingredientes, para a gaveta do Mão na massa (issue #54).
+- **Reuso:** `QuantityCard` e `ResultCard` têm a versão `plano` (sem cartão e, no resultado, sem o título "EQUIVALE A"), e o chip de escolha é o `OptionChip`; a gaveta do Mão na massa monta o conversor com essas peças e os ingredientes da receita (ver `docs/timer.md`).
 
 O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 
@@ -101,6 +101,7 @@ O preparo existe fora da tela (`src/features/cook-mode/active-prep.ts`), então 
 | "X" (Encerrar preparo) | Pede confirmação ("Sair do preparo?"). Confirmando, encerra, cancela os avisos e volta à Bancada com a mesma `quantidade` |
 | Mini card | Abre `/receita/[id]/preparo` com o `id` e a `quantidade` do preparo, no passo em que ele estava |
 | "Mão na massa" da mesma receita | Retoma o preparo, com a escala que ele já tinha. Sem preparo, começa um novo |
-| "Mão na massa" de outra receita | Não começa: mostra o aviso "Já tem um preparo em andamento. Volte a ele ou encerre para começar outro." (provisório, até a issue #53) |
+| "Mão na massa" de outra receita | Não começa: abre o modal "Já tem um preparo em andamento", com "Voltar ao preparo" e "Encerrar e começar este" |
+| Botão da calculadora | Abre a gaveta do conversor, sem sair da rota nem mexer no preparo |
 
 Só existe um preparo por vez. Ele termina com o "X" confirmado, ao concluir o último passo, ao sair da conta ou excluí-la e quando a receita é editada, apagada ou vai para a lixeira. Detalhes e a limitação do app fechado em `docs/timer.md`.
