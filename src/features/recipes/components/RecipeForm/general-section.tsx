@@ -11,6 +11,10 @@ import { FieldError, FieldLabel, TextField } from './field';
 import { useFormContext } from './form-context';
 
 const ICON_SIZE = 50;
+/** Cantos do ícone mais redondos, para a borda de seleção ficar rente a ele, sem vão nas laterais. */
+const ICON_RADIUS = 0.24;
+const RING_PADDING = 2;
+const RING_BORDER = 3;
 
 type GeneralSectionProps = {
   form: FormReceita;
@@ -43,7 +47,7 @@ export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
                 onPress={() => onMudar({ icone: categoria })}
                 style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
                 <View style={[styles.ring, checked && styles.checkedRing]} aria-hidden>
-                  <RecipeIcon icone={categoria} categoria={categoria} tamanho={ICON_SIZE} />
+                  <RecipeIcon icone={categoria} categoria={categoria} tamanho={ICON_SIZE} raio={ICON_RADIUS} />
                 </View>
                 <Text style={[styles.optionText, checked && styles.checkedText]}>
                   {rotuloCategoria(categoria)}
@@ -58,7 +62,7 @@ export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
       <TextField
         campo="titulo"
         rotulo="Título da receita (obrigatório)"
-        placeholder="Ex.: Pão de leite macio"
+        placeholder="Ex: Pão de leite macio"
         maxLength={maximoDoCampo(LIMITE_TITULO, form.titulo)}
         value={form.titulo}
         onChangeText={(titulo) => onMudar({ titulo })}
@@ -106,10 +110,11 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   ring: {
-    padding: 2,
-    borderWidth: 3,
+    padding: RING_PADDING,
+    borderWidth: RING_BORDER,
     borderColor: 'transparent',
-    borderRadius: radius.tile,
+    // Concêntrico com o ícone: o raio dele mais o que vem entre os dois.
+    borderRadius: ICON_SIZE * ICON_RADIUS + RING_PADDING + RING_BORDER,
   },
   checkedRing: {
     borderColor: colors.morangoDoce,

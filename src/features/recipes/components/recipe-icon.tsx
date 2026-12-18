@@ -33,9 +33,11 @@ type RecipeIconProps = {
   icone: string;
   categoria: Categoria;
   tamanho: number;
+  /** Raio dos cantos, em fração do tamanho. Sem ele, o do azulejo desenhado. */
+  raio?: number;
 };
 
-export function RecipeIcon({ icone, categoria, tamanho }: RecipeIconProps) {
+export function RecipeIcon({ icone, categoria, tamanho, raio = RAIO_DA_ILUSTRACAO }: RecipeIconProps) {
   const Ilustracao = ICONES_RECEITA[desenhoDe(icone, categoria)];
 
   return (
@@ -43,7 +45,7 @@ export function RecipeIcon({ icone, categoria, tamanho }: RecipeIconProps) {
       aria-hidden
       style={[
         styles.ilustracao,
-        { width: tamanho, height: tamanho, borderRadius: tamanho * RAIO_DA_ILUSTRACAO },
+        { width: tamanho, height: tamanho, borderRadius: tamanho * raio },
       ]}>
       <Ilustracao width={tamanho} height={tamanho} />
     </View>

@@ -1,5 +1,14 @@
+import { List } from 'lucide-react-native';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { focarNoAcessivel } from '@/components/accessibility-focus';
+import { IngredientSheet } from '@/features/converter/ingredient-sheet';
+import {
+  CATEGORIAS_DAS_TROCAS,
+  INGREDIENTES_DAS_TROCAS,
+  unidadeUsualDaTroca,
+} from '@/features/swaps/ingredient-options';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 import { campoDoIngrediente, type IngredienteForm } from '../../form-state';
@@ -25,6 +34,14 @@ export function IngredientCard({
 }: IngredientCardProps) {
   const campo = (nome: keyof IngredienteForm) => campoDoIngrediente(ingrediente.chave, nome);
   const doIngrediente = `do ingrediente ${numero}`;
+  const [escolhendo, setEscolhendo] = useState(false);
+  const botao = useRef<ComponentRef<typeof Pressable>>(null);
+
+  const fecharEscolha = () => {
+    setEscolhendo(false);
+    // O foco volta ao botão que abriu a folha.
+    setTimeout(() => focarNoAcessivel(botao.current), 300);
+  };
 
   return (
     <View style={styles.card}>
@@ -44,10 +61,32 @@ export function IngredientCard({
         campo={campo('nome')}
         rotulo="Nome (obrigatório)"
         descricao={`Nome ${doIngrediente}, obrigatório`}
-        placeholder="Ex.: Farinha de trigo"
+        placeholder="Ex: Farinha de trigo"
         maxLength={maximoDoCampo(LIMITE_NOME_INGREDIENTE, ingrediente.nome)}
         value={ingrediente.nome}
         onChangeText={(nome) => onMudar({ nome })}
+        acao={
+          <Pressable
+            ref={botao}
+            role="button"
+            accessibilityLabel={`Escolher da lista o nome ${doIngrediente}`}
+            onPress={() => setEscolhendo(true)}
+            style={({ pressed }) => [styles.escolher, pressed && styles.escolherPressionado]}>
+            <List size={20} strokeWidth={2.5} color={colors.chocolate} />
+          </Pressable>
+        }
+      />
+      <IngredientSheet
+        visivel={escolhendo}
+        ingredientes={INGREDIENTES_DAS_TROCAS}
+        categorias={CATEGORIAS_DAS_TROCAS}
+        selecionado={ingrediente.nome}
+        aviso="Não achou? Arraste para baixo e digite o nome no campo."
+        onEscolher={(nome) => {
+          onMudar({ nome, unidade: unidadeUsualDaTroca(nome) });
+          fecharEscolha();
+        }}
+        onFechar={fecharEscolha}
       />
 
       <View style={styles.row}>
@@ -92,7 +131,7 @@ export function IngredientCard({
         rotulo="Substituto testado"
         opcional
         descricao={`Substituto testado ${doIngrediente}`}
-        placeholder="Ex.: 1 col. de linhaça + 3 de água"
+        placeholder="Ex: 1 col. de linhaça + 3 de água"
         maxLength={maximoDoCampo(LIMITE_SUBSTITUTO, ingrediente.substituto)}
         value={ingrediente.substituto}
         onChangeText={(substituto) => onMudar({ substituto })}
@@ -119,6 +158,18 @@ const styles = StyleSheet.create({
     ...typography.itemTitle,
     flex: 1,
     color: colors.textoSuave,
+  },
+  // 36 px, com o fundo `miolo` a 55%, como no protótipo (D5).
+  escolher: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: `${colors.miolo}8C`,
+    borderRadius: radius.full,
+  },
+  escolherPressionado: {
+    opacity: 0.7,
   },
   row: {
     flexDirection: 'row',

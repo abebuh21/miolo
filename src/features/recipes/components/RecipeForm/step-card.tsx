@@ -92,7 +92,7 @@ export function StepCard({
         campo={campo('titulo')}
         rotulo="Título curto"
         descricao={`Título curto ${doPasso}`}
-        placeholder="Ex.: Sove a massa"
+        placeholder="Ex: Sove a massa"
         maxLength={maximoDoCampo(LIMITE_TITULO_PASSO, passo.titulo)}
         value={passo.titulo}
         onChangeText={(titulo) => onMudar({ titulo })}
