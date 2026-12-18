@@ -25,6 +25,8 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 
 A barra tem quatro abas e o "+" no centro: Estante, Trocas, (+), Calculadora e Perfil. Não há rótulo visível: cada aba é um ícone de 26 px, e a ativa tem o ícone em creme e um pontinho embaixo. O nome continua em `accessibilityLabel`, com o papel de aba e o estado "selecionada". A barra some com o teclado aberto, e o "+" leva a `/receita/nova`. A barra flutua sobre o fim das telas (posição absoluta): o que ela não cobre, como os cantos arredondados, deixa o conteúdo aparecer, e cada aba reserva o espaço dela no fim da rolagem com `useTabBarHeight` (`src/components/use-tab-bar-height.ts`), que lê a altura que a própria barra informa.
 
+Com o preparo minimizado, um card flutua logo acima da barra, só na Estante, no Guia de trocas e na Calculadora (ver "O preparo em andamento"). Ele entra na altura que a barra informa, então as listas já reservam o espaço dele no fim da rolagem, qualquer que seja o tamanho da fonte.
+
 Só as quatro rotas de `(tabs)` mostram a barra. Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, a Bancada, o formulário e o preparo são telas de pilha por cima das abas e **não** têm a barra. Isso é provisório: o protótipo ainda não decide (issue #56). O Perfil, por ser uma aba, não tem botão "Voltar"; o avatar saiu do cabeçalho da Estante.
 
 ## A Calculadora
@@ -86,4 +88,19 @@ Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo bot
 
 `/receita/[id]` abre ao tocar em um card da Estante. O parâmetro opcional `quantidade` define o rendimento inicial. O lápis, no topo, existe apenas nas receitas criadas pelo usuário. Uma receita inexistente ou na lixeira mostra uma mensagem com um botão de voltar. Detalhes em `docs/bancada.md`.
 
-`/receita/[id]/preparo` recebe `id` e `quantidade` (sem ela, vale o rendimento base). Não há volta por gesto no iOS; o botão voltar do Android e o X pedem confirmação antes de sair, e a saída volta à Bancada com a mesma `quantidade`. Concluir o último passo troca a rota por `/receita/[id]/pronta`, que recebe os mesmos parâmetros. Nada do preparo é gravado.
+`/receita/[id]/preparo` recebe `id` e `quantidade` (sem ela, vale o rendimento base). Não há volta por gesto no iOS. Concluir o último passo troca a rota por `/receita/[id]/pronta`, que recebe os mesmos parâmetros e leva `duracaoSeg`. Nada do preparo é gravado.
+
+## O preparo em andamento
+
+O preparo existe fora da tela (`src/features/cook-mode/active-prep.ts`), então sair da rota não o descarta. No topo da tela há dois botões:
+
+| Ação | O que faz |
+| :-- | :-- |
+| "<" (Minimizar preparo) | Minimiza e leva à Estante (`router.dismissTo('/')`), sem confirmar. O timer e a notificação continuam |
+| Voltar do Android | O mesmo que o "<" |
+| "X" (Encerrar preparo) | Pede confirmação ("Sair do preparo?"). Confirmando, encerra, cancela os avisos e volta à Bancada com a mesma `quantidade` |
+| Mini card | Abre `/receita/[id]/preparo` com o `id` e a `quantidade` do preparo, no passo em que ele estava |
+| "Mão na massa" da mesma receita | Retoma o preparo, com a escala que ele já tinha. Sem preparo, começa um novo |
+| "Mão na massa" de outra receita | Não começa: mostra o aviso "Já tem um preparo em andamento. Volte a ele ou encerre para começar outro." (provisório, até a issue #53) |
+
+Só existe um preparo por vez. Ele termina com o "X" confirmado, ao concluir o último passo, ao sair da conta ou excluí-la e quando a receita é editada, apagada ou vai para a lixeira. Detalhes e a limitação do app fechado em `docs/timer.md`.
