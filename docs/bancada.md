@@ -18,6 +18,7 @@ A Bancada (`/receita/[id]`) abre ao tocar numa receita. Ela mostra nível, tempo
 | `src/features/bench/use-checklist.ts` | Marcações por receita e resposta tátil |
 | `src/features/bench/checklist-section.tsx` | A seção "Separe na bancada" |
 | `src/features/bench/checklist-item.tsx` | Uma linha do checklist |
+| `src/features/bench/steps-section.tsx` | A seção "Modo de preparo" |
 | `src/features/bench/components/measure-mode-selector.tsx` | O seletor "Original / Medidas caseiras" |
 | `src/features/bench/measure-mode.ts` | O tipo do modo e o valor inicial |
 | `src/features/measures/home-measure.ts` | Escolhe a medida caseira de um ingrediente |
@@ -66,6 +67,14 @@ Ficam como estão, sem conversão: "2 un", pitada, "a gosto", unidades que já s
 - O modo vale só enquanto a Bancada da receita está aberta: começa sempre em Original e não é gravado em lugar nenhum.
 - O cálculo reverso funciona nos dois modos. O botão da quantidade lê a medida caseira, mas a folha continua pedindo o valor na unidade original da receita.
 - "Faltam ingredientes" e o Mão na massa não mudam com o modo e seguem nas unidades originais.
+
+## Modo de preparo
+
+Depois dos ingredientes, a Bancada lista os passos da receita: título "Modo de preparo", a contagem ("6 passos"), a dica "Dê uma olhada antes de começar…" e um cartão por passo, com o número em um círculo rosa, o título e a instrução. O botão "Mão na massa" não faz parte da rolagem: fica fixo na parte de baixo da tela, sempre à mão, e some enquanto o teclado está aberto (por exemplo, ao digitar o rendimento). Atrás dele há um degradê da cor da tela (`footer-fade.tsx`), de transparente em cima a quase opaco embaixo: a lista rola por trás e some antes de chegar ao botão, sem desfoque, para as cores não ganharem tom de cinza.
+
+- Os textos são os da receita, na ordem de `posicao`, e **não escalam**: o "×2" não muda a instrução, igual ao Mão na massa. A duração do passo não aparece aqui.
+- Sem passos, a seção some inteira (título e dica) e o botão, que continua fixo, fica desabilitado, com o aviso "Esta receita ainda não tem passos para preparar."
+- Para o leitor de tela, a seção é uma lista e cada passo é lido de uma vez ("Passo 1, Misture os secos. …"), sem ler o número em círculo; o título da seção é um cabeçalho.
 
 ## Cálculo reverso (RF07)
 
