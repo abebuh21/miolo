@@ -4,17 +4,20 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmModal } from '@/components/confirm-modal';
-import { useToast } from '@/components/toast';
 import { useChecklist } from '@/features/bench/use-checklist';
 import type { Ingrediente } from '@/features/recipes/types';
 import { colors, radius, spacing, typography } from '@/theme';
 
-import { obterPreparo } from '../active-prep';
-import { AVISO_OUTRO_PREPARO, situacaoDoPreparo } from '../active-state';
+import { encerrarPreparo, obterPreparo } from '../active-prep';
+import { situacaoDoPreparo } from '../active-state';
 import { resumirFaltantes } from '../missing-items';
+import { voltarAoPreparo } from '../voltar-ao-preparo';
+import { OutroPreparoModal } from './outro-preparo-modal';
 
 type CookButtonProps = {
   receitaId: number;
+  /** O nome da receita, para dizer o que ficaria no lugar do preparo em andamento. */
+  titulo: string;
   ingredientes: Ingrediente[];
   quantidade: number;
   /** Sem passos não há o que preparar. */
@@ -24,13 +27,14 @@ type CookButtonProps = {
 /** RF11: abre o modo Mão na massa com a escala escolhida na Bancada. */
 export function CookButton({
   receitaId,
+  titulo,
   ingredientes,
   quantidade,
   desabilitado = false,
 }: CookButtonProps) {
   const { marcados } = useChecklist(receitaId, ingredientes);
   const [aviso, setAviso] = useState<ReturnType<typeof resumirFaltantes>>(null);
-  const mostrarAviso = useToast();
+  const [perguntando, setPerguntando] = useState(false);
 
   const abrirPreparo = (escala: string) =>
     router.push({
@@ -43,6 +47,25 @@ export function CookButton({
     abrirPreparo(String(quantidade));
   };
 
+  /** Antes de abrir o preparo, avisa dos itens por separar, se houver. */
+  const comecarOuAvisar = () => {
+    const faltantes = resumirFaltantes(ingredientes, marcados);
+    if (faltantes) setAviso(faltantes);
+    else comecar();
+  };
+
+  const encerrarEComecar = () => {
+    setPerguntando(false);
+    encerrarPreparo();
+    comecarOuAvisar();
+  };
+
+  const voltarAoPreparoAtivo = () => {
+    setPerguntando(false);
+    const ativo = obterPreparo();
+    if (ativo) voltarAoPreparo(ativo);
+  };
+
   const aoTocar = () => {
     const ativo = obterPreparo();
     const situacao = situacaoDoPreparo(ativo, receitaId);
@@ -50,12 +73,9 @@ export function CookButton({
     // Preparo desta receita em andamento: retoma de onde parou, com a escala que ele já tem.
     if (ativo && situacao === 'mesma') return abrirPreparo(ativo.quantidade);
 
-    // TODO(#53): trocar este aviso pelo modal "Já tem um preparo em andamento".
-    if (situacao === 'outra') return mostrarAviso(AVISO_OUTRO_PREPARO);
+    if (situacao === 'outra') return setPerguntando(true);
 
-    const faltantes = resumirFaltantes(ingredientes, marcados);
-    if (faltantes) setAviso(faltantes);
-    else comecar();
+    comecarOuAvisar();
   };
 
   return (
@@ -72,6 +92,14 @@ export function CookButton({
       {desabilitado && (
         <Text style={styles.aviso}>Esta receita ainda não tem passos para preparar.</Text>
       )}
+      <OutroPreparoModal
+        visivel={perguntando}
+        receitaId={receitaId}
+        tituloDaReceita={titulo}
+        onVoltarAoPreparo={voltarAoPreparoAtivo}
+        onEncerrarEComecar={encerrarEComecar}
+        onFechar={() => setPerguntando(false)}
+      />
       <ConfirmModal
         visivel={aviso !== null}
         Icone={ListChecks}

@@ -1,12 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import { Check, ChevronLeft, Sun, X } from 'lucide-react-native';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Calculator, Check, ChevronLeft, Sun, X } from 'lucide-react-native';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { focarNoAcessivel } from '@/components/accessibility-focus';
 import { useToast } from '@/components/toast';
 import { quantidadeInicial } from '@/features/bench/desired-quantity';
+import { fatorDeEscala } from '@/features/calculator/scale';
 import type { Receita } from '@/features/recipes/types';
 import { colors, fontFamily, layout, radius, spacing, typography } from '@/theme';
 
@@ -27,6 +28,7 @@ import {
   progressoDoPreparo,
   situacaoDoPreparo,
 } from '../active-state';
+import { ingredientesDaGaveta } from '../drawer-ingredients';
 import { toqueLeve } from '../haptics';
 import { abrirPronta, irParaEstante, voltarParaBancada } from '../navigation';
 import { rotuloDeEscala } from '../scale-label';
@@ -34,6 +36,7 @@ import { usePreparoAtivo } from '../use-active-prep';
 import { useExitGuard } from '../use-exit-guard';
 import { useKeepAwake } from '../use-keep-awake';
 import { CookGate } from './cook-gate';
+import { ConverterDrawer } from './converter-drawer';
 import { ExitModal } from './exit-modal';
 import { ProgressBar } from './progress-bar';
 import { StepPanel } from './step-panel';
@@ -109,11 +112,18 @@ function CookTela({ receita, preparo }: { receita: Receita; preparo: VisaoDoPrep
   const insets = useSafeAreaInsets();
   const { ativo: telaLigada } = useKeepAwake();
   const [saindo, setSaindo] = useState(false);
+  const [gavetaAberta, setGavetaAberta] = useState(false);
+  const botaoDaCalculadora = useRef<ComponentRef<typeof Pressable>>(null);
+  const gavetaEstavaAberta = useRef(false);
   const tituloDoPasso = useRef<ComponentRef<typeof Text>>(null);
   const { atual, total, ehPrimeiro, ehUltimo } = progressoDoPreparo(preparo);
   const parametro = preparo.quantidade;
   const quantidade = quantidadeInicial(parametro, receita.rendimentoQtd);
   const passo = receita.passos[preparo.indice] ?? receita.passos[0];
+  const ingredientesDaCalculadora = useMemo(
+    () => ingredientesDaGaveta(receita.ingredientes, fatorDeEscala(quantidade, receita.rendimentoQtd)),
+    [receita.ingredientes, receita.rendimentoQtd, quantidade],
+  );
 
   const minimizar = () => {
     minimizarPreparo();
@@ -121,7 +131,13 @@ function CookTela({ receita, preparo }: { receita: Receita; preparo: VisaoDoPrep
   };
 
   // O voltar do Android minimiza, como o "<". O "X" é que encerra, com confirmação.
-  useExitGuard(minimizar, !saindo);
+  useExitGuard(minimizar, !saindo && !gavetaAberta);
+
+  // Ao fechar a gaveta, o foco do leitor de tela volta ao botão que a abriu.
+  useEffect(() => {
+    if (gavetaEstavaAberta.current && !gavetaAberta) focarNoAcessivel(botaoDaCalculadora.current);
+    gavetaEstavaAberta.current = gavetaAberta;
+  }, [gavetaAberta]);
 
   // Cada passo novo é anunciado pelo leitor de tela, com o foco no título.
   useEffect(() => {
@@ -222,14 +238,35 @@ function CookTela({ receita, preparo }: { receita: Receita; preparo: VisaoDoPrep
             <ChevronLeft size={26} strokeWidth={3} color={colors.papel} />
           </Pressable>
           <Pressable
+            ref={botaoDaCalculadora}
+            role="button"
+            accessibilityLabel="Abrir o conversor de medidas"
+            onPress={() => setGavetaAberta(true)}
+            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressionado]}>
+            <Calculator size={26} strokeWidth={2.75} color={colors.papel} aria-hidden />
+          </Pressable>
+          <Pressable
             role="button"
             onPress={concluirPasso}
             style={({ pressed }) => [styles.botaoPrincipal, pressed && styles.pressionado]}>
             <Check size={24} strokeWidth={3} color={colors.chocolate} aria-hidden />
-            <Text style={styles.botaoTexto}>{ehUltimo ? 'Concluir receita' : 'Concluí este passo'}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              maxFontSizeMultiplier={1.2}
+              style={styles.botaoTexto}>
+              {ehUltimo ? 'Concluir receita' : 'Concluí este passo'}
+            </Text>
           </Pressable>
         </View>
       </View>
+
+      <ConverterDrawer
+        visivel={gavetaAberta}
+        ingredientes={ingredientesDaCalculadora}
+        onFechar={() => setGavetaAberta(false)}
+      />
 
       <ExitModal
         visivel={saindo}
@@ -330,12 +367,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     backgroundColor: colors.salvia,
     borderRadius: radius.full,
   },
   botaoTexto: {
     ...typography.button,
+    fontSize: 17,
+    lineHeight: 24,
     flexShrink: 1,
     textAlign: 'center',
     color: colors.chocolate,

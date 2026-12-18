@@ -96,6 +96,7 @@ function Bench({ receita, quantidade }: { receita: Receita; quantidade?: string 
       footer={
         <CookButton
           receitaId={receita.id}
+          titulo={receita.titulo}
           ingredientes={receita.ingredientes}
           quantidade={escala.desejada}
           desabilitado={receita.passos.length === 0}

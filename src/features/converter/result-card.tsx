@@ -14,18 +14,22 @@ export const ATRASO_DO_ANUNCIO_MS = 700;
 
 type ResultCardProps = {
   vista: Pick<VistaDoConversor, 'caixas' | 'aviso' | 'falado'>;
+  /** Sem o cartão e sem o título "EQUIVALE A": só as quatro caixas. */
+  plano?: boolean;
 };
 
 /** "Equivale a": as quatro caixas. O leitor de tela lê uma frase só, e só quando o resultado assenta. */
-export function ResultCard({ vista }: ResultCardProps) {
+export function ResultCard({ vista, plano }: ResultCardProps) {
   const anunciado = useTextoAdiado(vista.falado, ATRASO_DO_ANUNCIO_MS);
   const [sopa, cha, xicara, quarta] = vista.caixas;
 
   return (
-    <Cartao style={styles.cartao}>
-      <Text role="heading" style={styles.titulo}>
-        EQUIVALE A
-      </Text>
+    <Cartao plano={plano} style={styles.cartao}>
+      {!plano && (
+        <Text role="heading" style={styles.titulo}>
+          EQUIVALE A
+        </Text>
+      )}
       <View
         accessible
         accessibilityRole="summary"

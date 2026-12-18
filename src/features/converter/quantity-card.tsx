@@ -5,6 +5,7 @@ import type { UnidadeDeMedida } from '@/features/measures/units';
 import { colors, fontFamily, layout, radius, spacing, typography } from '@/theme';
 
 import { Cartao } from './card';
+import type { TomDoChip } from './option-chip';
 import { UNIDADES_DO_CONVERSOR, UnitChips } from './unit-chips';
 
 const TAMANHO_MAXIMO_DO_VALOR = 8;
@@ -19,6 +20,10 @@ type QuantityCardProps = {
   onSelecionarUnidade: (unidade: UnidadeDeMedida) => void;
   /** Mensagem curta abaixo do campo. */
   erro?: string | null;
+  /** Sem o cartão em volta. */
+  plano?: boolean;
+  /** A cor da unidade escolhida. */
+  tomDosChips?: TomDoChip;
 };
 
 /** O valor a converter e as unidades. */
@@ -28,11 +33,13 @@ export function QuantityCard({
   unidade,
   onSelecionarUnidade,
   erro,
+  plano,
+  tomDosChips,
 }: QuantityCardProps) {
   const opcao = UNIDADES_DO_CONVERSOR.find((u) => u.valor === unidade);
 
   return (
-    <Cartao style={styles.cartao}>
+    <Cartao plano={plano} style={styles.cartao}>
       <View style={[styles.campo, erro ? styles.invalido : null]}>
         <TextInput
           value={texto}
@@ -64,7 +71,7 @@ export function QuantityCard({
           <Text style={styles.erroTexto}>{erro}</Text>
         </View>
       ) : null}
-      <UnitChips selecionada={unidade} onSelecionar={onSelecionarUnidade} />
+      <UnitChips selecionada={unidade} onSelecionar={onSelecionarUnidade} tom={tomDosChips} />
     </Cartao>
   );
 }
