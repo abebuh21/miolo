@@ -30,6 +30,11 @@ describe('validarReceita', () => {
     ).toEqual([]);
   });
 
+  it('não recusa um link de vídeo ruim: só o formulário confere, para a nuvem não perder a receita', () => {
+    expect(camposComErro({ videoUrl: 'javascript:alert(1)' })).toEqual([]);
+    expect(camposComErro({ videoUrl: 'youtube.com/watch?v=abc' })).toEqual([]);
+  });
+
   describe('título', () => {
     it.each(['', '   '])('é obrigatório (%p)', (titulo) => {
       expect(camposComErro({ titulo })).toEqual(['titulo']);

@@ -8,6 +8,7 @@ import {
   type UnidadeIngrediente,
 } from './types';
 import { validarReceita } from './validation';
+import { erroDoLinkDoVideo } from './video-link';
 
 export type IngredienteForm = {
   /** Identifica o cartão na tela; não vai para o banco. */
@@ -322,6 +323,10 @@ export type ResultadoDaValidacao = {
 export function validarFormulario(form: FormReceita): ResultadoDaValidacao {
   const entrada = paraEntrada(form);
   const erros: ErrosDoForm = {};
+  // Só o formulário recusa o link; `validarReceita` também vale para a nuvem, onde um link ruim não
+  // pode derrubar a receita inteira.
+  const erroDoLink = erroDoLinkDoVideo(entrada.videoUrl);
+  if (erroDoLink) erros.videoUrl = erroDoLink;
   for (const { campo, mensagem } of validarReceita(entrada)) {
     erros[campoNaTela(form, campo)] ??= mensagem;
   }
