@@ -68,7 +68,11 @@ export function TrashScreen() {
             Quando você mover uma receita para cá, ela espera {DIAS_NA_LIXEIRA} dias antes de ser
             apagada de vez.
           </Text>
-          <Botao rotulo="Voltar ao meu caderno" onPress={voltarAoCaderno} />
+          <Botao
+            rotulo="Voltar ao meu caderno"
+            onPress={voltarAoCaderno}
+            style={styles.botaoDoVazio}
+          />
         </View>
       ) : (
         <>
@@ -115,10 +119,16 @@ export function TrashScreen() {
 }
 
 const styles = StyleSheet.create({
+  // No meio da área livre da tela, não colado no cabeçalho.
   centro: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.md,
     paddingVertical: spacing.xxxl,
+  },
+  botaoDoVazio: {
+    marginTop: spacing.sm,
   },
   vazioIcone: {
     width: 80,

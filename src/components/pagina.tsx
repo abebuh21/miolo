@@ -57,6 +57,8 @@ const styles = StyleSheet.create({
   coluna: {
     width: '100%',
     maxWidth: layout.maxContentWidth,
+    // Ocupa a altura da tela, para um bloco com `flex: 1` poder ficar no centro dela.
+    flexGrow: 1,
     gap: spacing.xl,
   },
 });
