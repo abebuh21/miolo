@@ -1,7 +1,8 @@
 import { act } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 import { createRoot, type Root, type TestInstance } from 'test-renderer';
 
+import { focarNoAcessivel } from '@/components/accessibility-focus';
 import { limparMarcacoes } from '@/features/bench/use-checklist';
 import { useBenchRecipe } from '@/features/bench/use-bench-recipe';
 import type { Passo, Receita } from '@/features/recipes/types';
@@ -32,6 +33,11 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('react-native-svg', () => {
+  const { View } = jest.requireActual('react-native');
+  const Vazio = () => <View />;
+  return { __esModule: true, default: Vazio, Defs: Vazio, LinearGradient: Vazio, Rect: Vazio, Stop: Vazio };
+});
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
@@ -95,7 +101,11 @@ const passos: Passo[] = [
 const receita = {
   id: 7,
   titulo: 'Pão de leite macio',
-  ingredientes: [],
+  ingredientes: [
+    { id: 1, posicao: 1, nome: 'Fermento biológico seco', quantidade: 5, unidade: 'g', escala: true, substituto: null },
+    { id: 2, posicao: 2, nome: 'Ovo', quantidade: 2, unidade: 'un', escala: true, substituto: null },
+    { id: 3, posicao: 3, nome: 'Leite', quantidade: 250, unidade: 'ml', escala: true, substituto: null },
+  ],
   passos,
   rendimentoQtd: 8,
   rendimentoUnidade: 'pães',
@@ -112,6 +122,7 @@ const entrada: EntradaDoPreparo = {
 
 let raiz: Root;
 let voltarDoAndroid: () => boolean = () => false;
+let inscricoes: jest.Mock[] = [];
 
 async function desenhar(quantidade?: string) {
   jest.mocked(useBenchRecipe).mockReturnValue({
@@ -135,12 +146,15 @@ beforeEach(() => {
   jest.useFakeTimers({ now: 1_700_000_000_000 });
   encerrarPreparo();
   jest.clearAllMocks();
+  inscricoes = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((
     _evento: string,
     ouvinte: () => boolean,
   ) => {
     voltarDoAndroid = ouvinte;
-    return { remove: jest.fn() };
+    const remove = jest.fn();
+    inscricoes.push(remove);
+    return { remove };
   }) as never);
 });
 
@@ -319,5 +333,157 @@ describe('CookScreen: passos', () => {
       pathname: '/receita/[id]/pronta',
       params: { id: '7', quantidade: '8', duracaoSeg: '95' },
     });
+  });
+});
+
+describe('CookScreen: conversor', () => {
+  const rotulos = (tela: TestInstance) =>
+    tela.queryAll((no) => no.props.role === 'button').map((no) => no.props.accessibilityLabel);
+  const abrir = (tela: TestInstance) => apertar(botao(tela, 'Abrir o conversor de medidas'));
+  const gaveta = (tela: TestInstance) => tela.queryAll((no) => no.props.role === 'dialog')[0];
+  const campo = (tela: TestInstance) =>
+    tela.queryAll((no) => no.props.accessibilityLabel === 'Valor a converter')[0];
+
+  it('o botão da calculadora fica entre "Passo anterior" e "Concluí este passo"', async () => {
+    const tela = await desenhar();
+
+    expect(rotulos(tela)).toEqual([
+      'Minimizar preparo',
+      'Encerrar preparo',
+      'Passo anterior',
+      'Abrir o conversor de medidas',
+      undefined,
+    ]);
+  });
+
+  it('"Concluí este passo" fica numa linha só: encolhe a fonte em vez de quebrar o texto', async () => {
+    const tela = await desenhar();
+    const texto = tela.queryAll((no) => no.type === 'Text' && no.children.join('') === 'Concluí este passo')[0];
+
+    expect(texto.props.numberOfLines).toBe(1);
+    expect(texto.props.adjustsFontSizeToFit).toBe(true);
+    expect(texto.props.minimumFontScale).toBeLessThan(1);
+    expect(texto.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.2);
+    expect(StyleSheet.flatten(texto.props.style).fontSize).toBeLessThanOrEqual(17);
+  });
+
+  it('o botão tem alvo de pelo menos 44 px, como o do passo anterior', async () => {
+    const tela = await desenhar();
+    const estilo = (no: TestInstance) => StyleSheet.flatten(no.props.style);
+
+    expect(estilo(botao(tela, 'Abrir o conversor de medidas'))).toMatchObject({ width: 60, height: 60 });
+    expect(estilo(botao(tela, 'Passo anterior'))).toMatchObject({ width: 60, height: 60 });
+  });
+
+  it('abre a gaveta com os ingredientes da receita; os sem densidade, os em "un" e o resto ficam fora', async () => {
+    const tela = await desenhar();
+    expect(gaveta(tela)).toBeUndefined();
+
+    await abrir(tela);
+
+    expect(gaveta(tela).props['aria-label']).toBe('Conversor de medidas');
+    const chips = tela
+      .queryAll((no) => no.props.role === 'radiogroup' && no.props.accessibilityLabel === 'Ingrediente da receita')[0]
+      .queryAll((no) => no.props.role === 'radio')
+      .map((no) => no.props.accessibilityLabel);
+    expect(chips).toEqual(['Fermento biológico seco', 'Leite']);
+  });
+
+  it('na escala ×2, o campo vem com a quantidade da receita dobrada', async () => {
+    const tela = await desenhar('16');
+
+    await abrir(tela);
+
+    expect(campo(tela).props.value).toBe('10');
+  });
+
+  it('retomando com outra escala na rota, a gaveta segue a escala do preparo, não a da Bancada', async () => {
+    comecarPreparo({ ...entrada, quantidade: '16' });
+    minimizarPreparo();
+    const tela = await desenhar('4');
+
+    await abrir(tela);
+
+    expect(obterPreparo()?.quantidade).toBe('16');
+    expect(campo(tela).props.value).toBe('10'); // 5 g × 2, e não 5 g × 0,5
+  });
+
+  it('abrir, usar e fechar a gaveta não mexe no passo nem no timer', async () => {
+    comecarPreparo(entrada);
+    avancarPreparo();
+    iniciarTimerDoPasso();
+    const tela = await desenhar();
+    await act(async () => jest.advanceTimersByTimeAsync(18_000));
+    expect(textoDoPasso(tela)).toBe('Sove | rodando 09:42');
+    jest.mocked(cancelarTudo).mockClear(); // o setup já trocou de passo
+
+    await abrir(tela);
+    await act(async () => campo(tela).props.onChangeText('3'));
+    await act(async () => jest.advanceTimersByTimeAsync(2_000));
+    expect(textoDoPasso(tela)).toBe('Sove | rodando 09:40');
+    expect(textos(tela)).toContain('09:40 rodando');
+
+    await apertar(botao(tela, 'Fechar o conversor'));
+    await act(async () => jest.advanceTimersByTimeAsync(400)); // a gaveta desce antes de sair
+    expect(gaveta(tela)).toBeUndefined();
+    expect(obterPreparo()).toMatchObject({ indice: 1, minimizado: false });
+    expect(obterPreparo()?.timer?.status).toBe('rodando');
+    expect(cancelarTudo).not.toHaveBeenCalled();
+  });
+
+  it('com a gaveta aberta, o voltar do Android não minimiza o preparo: só o diálogo reage', async () => {
+    const tela = await desenhar();
+    const inscricoesAntes = inscricoes.length;
+
+    await abrir(tela);
+
+    // O guarda do voltar sai de cena enquanto a gaveta está aberta; o Modal cuida do botão.
+    expect(inscricoes[inscricoesAntes - 1]).toHaveBeenCalled();
+    expect(inscricoes.length).toBe(inscricoesAntes);
+    const modal = tela.queryAll((no) => typeof no.props.onRequestClose === 'function')[0];
+    act(() => modal.props.onRequestClose());
+    expect(gaveta(tela)).toBeUndefined();
+    expect(obterPreparo()?.minimizado).toBe(false);
+  });
+
+  it.each([
+    ['a barrinha do topo', (tela: TestInstance) => apertar(botao(tela, 'Fechar o conversor'))],
+    [
+      'o toque no fundo',
+      (tela: TestInstance) =>
+        apertar(
+          tela.queryAll((no) => no.props['aria-hidden'] === true && typeof no.props.onClick === 'function')[0],
+        ),
+    ],
+    [
+      'o voltar do Android',
+      async (tela: TestInstance) => {
+        const modal = tela.queryAll((no) => typeof no.props.onRequestClose === 'function')[0];
+        act(() => modal.props.onRequestClose());
+      },
+    ],
+  ])('fecha por %s e devolve o foco ao botão da calculadora', async (_nome, fechar) => {
+    const tela = await desenhar();
+    await abrir(tela);
+    await act(async () => jest.advanceTimersByTimeAsync(400));
+    jest.mocked(focarNoAcessivel).mockClear();
+
+    await fechar(tela);
+    await act(async () => jest.advanceTimersByTimeAsync(400)); // a gaveta desce antes de sair
+
+    expect(gaveta(tela)).toBeUndefined();
+    expect(focarNoAcessivel).toHaveBeenCalledTimes(1);
+  });
+
+  it('o estado da gaveta não persiste: reabrir recomeça do primeiro ingrediente', async () => {
+    const tela = await desenhar('16');
+    await abrir(tela);
+    await act(async () => campo(tela).props.onChangeText('777'));
+    await apertar(botao(tela, 'Fechar o conversor'));
+    await act(async () => jest.advanceTimersByTimeAsync(400)); // a gaveta desce antes de sair
+
+    await abrir(tela);
+
+    expect(campo(tela).props.value).toBe('10');
   });
 });
