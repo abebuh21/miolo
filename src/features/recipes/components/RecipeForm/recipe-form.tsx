@@ -58,6 +58,8 @@ import { YieldSection } from './yield-section';
 const MARGEM = spacing.lg;
 /** Tempo para o teclado abrir antes de conferir se o campo ficou visível. */
 const ESPERA_DO_TECLADO_MS = 300;
+/** Tempo máximo que o atalho do topo espera a rolagem chegar, para a etapa não ficar presa. */
+const DURACAO_MAXIMA_DA_ROLAGEM_MS = 800;
 
 export function fecharFormulario() {
   if (router.canGoBack()) router.back();
@@ -108,6 +110,8 @@ export function RecipeForm(props: RecipeFormProps) {
   const blocos = useRef(new Map<string, Bloco>());
   const focos = useRef(new Map<string, Alvo>());
   const campoFocado = useRef<string | null>(null);
+  /** Enquanto a rolagem vai até uma etapa escolhida no topo, a etapa não acompanha as seções do caminho. */
+  const irParaAlvo = useRef<{ y: number; ate: number } | null>(null);
 
   const rolarPara = (y: number, animated = true) =>
     scroll.current?.scrollTo({ y: Math.max(0, y), animated });
@@ -180,11 +184,20 @@ export function RecipeForm(props: RecipeFormProps) {
   const irParaEtapa = (destino: Etapa) => {
     Keyboard.dismiss();
     setEtapa(destino);
-    rolarPara(destino === 'dados' ? 0 : secoes.current[destino] - MARGEM / 2);
+    const y = Math.max(0, destino === 'dados' ? 0 : secoes.current[destino] - MARGEM / 2);
+    irParaAlvo.current = { y, ate: Date.now() + DURACAO_MAXIMA_DA_ROLAGEM_MS };
+    rolarPara(y);
   };
 
   const acompanharRolagem = (y: number) => {
     posicao.current = y;
+    const alvo = irParaAlvo.current;
+    if (alvo) {
+      const chegou = Math.abs(y - alvo.y) < 2 || Date.now() > alvo.ate;
+      if (!chegou) return;
+      irParaAlvo.current = null;
+      return;
+    }
     const noFim = y + alturaVisivel.current >= alturaDoConteudo.current - MARGEM;
     const visivel = noFim
       ? 'passos'
@@ -291,6 +304,9 @@ export function RecipeForm(props: RecipeFormProps) {
             scrollEnabled={!rolagemTravada}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={32}
+            onScrollBeginDrag={() => {
+              irParaAlvo.current = null;
+            }}
             onScroll={(e) => acompanharRolagem(e.nativeEvent.contentOffset.y)}
             onContentSizeChange={(_largura, altura) => {
               alturaDoConteudo.current = altura;

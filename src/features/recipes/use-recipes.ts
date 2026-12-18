@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   contarMinhasReceitas,
@@ -14,18 +14,19 @@ import { useAuth } from '@/features/auth/auth-provider';
 import { registrarAviso } from '@/lib/log';
 
 import { aoMudarReceitas } from './recipes-changes';
+import { normalizarTexto } from './search';
 import type { ResumoReceita } from './types';
 
 type Leitura = {
-  filtro: FiltroDeReceitas;
+  aba: FiltroDeReceitas['aba'];
   receitas: ResumoReceita[];
   totalMinhas: number;
   pedido: number;
 };
 
 /**
- * Lê as receitas do banco quando o filtro muda, quando a tela ganha foco e depois de
- * salvar ou remover.
+ * Lê as receitas da aba no banco quando a aba muda, quando a tela ganha foco e depois de
+ * salvar ou remover. Categoria e busca filtram a lista já lida, na hora, sem nova ida ao banco.
  */
 export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
   const db = useSQLiteContext();
@@ -44,12 +45,11 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
       // Uma leitura antiga pode terminar depois da nova; o cancelamento impede
       // que o resultado de uma busca velha apareça por cima do atual.
       let cancelada = false;
-      const filtro = { aba, categoria, busca };
 
-      Promise.all([listarReceitas(db, usuarioId, filtro), contarMinhasReceitas(db, usuarioId)])
+      Promise.all([listarReceitas(db, usuarioId, { aba }), contarMinhasReceitas(db, usuarioId)])
         .then(([receitas, totalMinhas]) => {
           if (cancelada) return;
-          setLeitura({ filtro, receitas, totalMinhas, pedido });
+          setLeitura({ aba, receitas, totalMinhas, pedido });
           setFalhou(false);
         })
         .catch((erro) => {
@@ -61,7 +61,7 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
       return () => {
         cancelada = true;
       };
-    }, [db, usuarioId, aba, categoria, busca, pedido]),
+    }, [db, usuarioId, aba, pedido]),
   );
 
   useEffect(() => aoMudarReceitas(recarregar), [recarregar]);
@@ -100,12 +100,19 @@ export function useRecipes({ aba, categoria, busca }: FiltroDeReceitas) {
   );
 
   // O que já foi lido de outra aba não serve para esta.
-  const atual = leitura?.filtro.aba === aba ? leitura : null;
+  const atual = leitura?.aba === aba ? leitura : null;
+  const receitas = useMemo(() => {
+    const termo = normalizarTexto(busca ?? '');
+    return (atual?.receitas ?? []).filter(
+      (r) =>
+        (!categoria || r.categoria === categoria) && normalizarTexto(r.titulo).includes(termo),
+    );
+  }, [atual, categoria, busca]);
 
   return {
-    receitas: atual?.receitas ?? [],
-    /** Filtro que gerou `receitas`. Pode estar um passo atrás do que foi digitado. */
-    filtroLido: atual?.filtro,
+    receitas,
+    /** O filtro aplicado a `receitas`; só existe depois que a aba foi lida. */
+    filtroLido: atual ? { aba, categoria, busca } : undefined,
     totalMinhas: leitura?.totalMinhas,
     carregando: !atual && !falhou,
     falhou,
