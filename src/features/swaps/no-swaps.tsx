@@ -1,14 +1,20 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SearchIllustration } from '@/features/recipes/components/search-illustration';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 
 export function NoSwaps({ onLimpar }: { onLimpar: () => void }) {
   return (
     <View style={styles.container}>
-      <Text role="heading" style={styles.title}>
-        Nenhuma troca encontrada
-      </Text>
-      <Text style={styles.text}>Tente outro nome ou limpe os filtros.</Text>
+      <View style={styles.desenho} aria-hidden>
+        <SearchIllustration />
+      </View>
+      <View style={styles.mensagem}>
+        <Text role="heading" style={styles.title}>
+          Nenhuma troca encontrada
+        </Text>
+        <Text style={styles.text}>Tente outro nome ou limpe os filtros.</Text>
+      </View>
       <Pressable
         role="button"
         onPress={onLimpar}
@@ -20,10 +26,20 @@ export function NoSwaps({ onLimpar }: { onLimpar: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  // A mensagem fica no meio do espaço da lista e o botão bem abaixo dela.
   container: {
+    minHeight: 400,
     alignItems: 'center',
-    gap: spacing.md,
-    paddingTop: spacing.xxl,
+    justifyContent: 'center',
+    gap: spacing.xxxl + spacing.lg,
+  },
+  desenho: {
+    width: 180,
+    height: 150,
+  },
+  mensagem: {
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   title: {
     ...typography.title,

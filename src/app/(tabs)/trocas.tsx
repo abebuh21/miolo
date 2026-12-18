@@ -2,17 +2,17 @@ import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CategoryFilter } from '@/components/category-filter';
 import { ScreenHeading } from '@/components/screen';
 import { useTabBarHeight } from '@/components/use-tab-bar-height';
 import { SearchField } from '@/features/recipes/components/search-field';
-import { CategoryFilter } from '@/features/swaps/category-filter';
 import { TROCAS } from '@/features/swaps/data';
 import { categoriasDasTrocas, filtrarTrocas, type FiltroDeTrocas } from '@/features/swaps/filter';
 import { NoSwaps } from '@/features/swaps/no-swaps';
 import { SwapCard } from '@/features/swaps/swap-card';
 import { colors, layout, spacing } from '@/theme';
 
-const CATEGORIAS = categoriasDasTrocas(TROCAS);
+const OPCOES = categoriasDasTrocas(TROCAS).map((categoria) => ({ valor: categoria, rotulo: categoria }));
 const SEM_FILTRO: FiltroDeTrocas = { busca: '', categoria: undefined };
 
 export default function TrocasScreen() {
@@ -57,7 +57,7 @@ export default function TrocasScreen() {
             onChangeText={(busca) => mudar({ busca })}
           />
           <CategoryFilter
-            categorias={CATEGORIAS}
+            opcoes={OPCOES}
             selecionada={filtro.categoria}
             onSelecionar={(categoria) => mudar({ categoria })}
           />
