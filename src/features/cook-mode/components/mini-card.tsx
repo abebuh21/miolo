@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Bell, Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { falarRestante, formatarDuracaoExtenso, formatarRelogio, type EstadoDoTi
 import { toqueLeve } from '../haptics';
 import { empilharPronta } from '../navigation';
 import { usePreparoAtivo, useRelogioDoPasso } from '../use-active-prep';
+import { voltarAoPreparo } from '../voltar-ao-preparo';
 
 const CIRCULO = 44;
 const AUMENTO_MAXIMO_DA_FONTE = 1.3;
@@ -43,15 +43,6 @@ function nomeAcessivel(visao: VisaoDoPreparo, titulo: string, timer: EstadoDoTim
     return `Tempo! ${titulo}. Preparo em andamento: ${visao.titulo}. Toque para voltar ao preparo`;
   }
   return `Preparo em andamento. ${visao.titulo}, passo ${atual} de ${total}, ${falarTimer(timer)}. Toque para voltar ao preparo`;
-}
-
-function voltarAoPreparo(visao: VisaoDoPreparo) {
-  // Se o alarme está tocando, tocar no card já é a resposta a ele.
-  silenciarAlarme();
-  router.push({
-    pathname: '/receita/[id]/preparo',
-    params: { id: String(visao.receitaId), quantidade: visao.quantidade },
-  });
 }
 
 /** O atalho verde: conclui o passo sem abrir o preparo. No último, conclui a receita. */

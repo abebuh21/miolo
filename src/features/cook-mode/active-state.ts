@@ -118,7 +118,7 @@ export function duracaoDoPreparoSeg(preparo: PreparoAtivo, agora: number): numbe
   return Math.max(Math.round((agora - preparo.iniciadoEm) / 1000), 0);
 }
 
-/** Provisório: a issue #53 troca este aviso por um modal com "Voltar ao preparo" e "Encerrar e começar este". */
+/** Quem abre a tela do preparo por um link, sem passar pela Bancada, não tem onde ser perguntado: só é avisado. */
 export const AVISO_OUTRO_PREPARO =
   'Já tem um preparo em andamento. Volte a ele ou encerre para começar outro.';
 
