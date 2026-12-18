@@ -1,4 +1,5 @@
 import { act } from 'react';
+import { StyleSheet } from 'react-native';
 import { createRoot, type TestInstance } from 'test-renderer';
 
 import { IngredientCard } from '../ingredient-card';
@@ -10,9 +11,9 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 const LISTA = [
-  { nome: 'amido de milho', apelidos: ['maisena'] },
-  { nome: 'farinha de trigo', apelidos: ['farinha'] },
-  { nome: 'óleo vegetal', apelidos: ['óleo'] },
+  { nome: 'amido de milho', apelidos: ['maisena'], categoria: 'Farinhas' as const },
+  { nome: 'farinha de trigo', apelidos: ['farinha'], categoria: 'Farinhas' as const },
+  { nome: 'óleo vegetal', apelidos: ['óleo'], categoria: 'Gorduras' as const },
 ];
 
 const aoEscolher = jest.fn();
@@ -36,14 +37,26 @@ async function desenhar(visivel = true, selecionado = 'Óleo vegetal') {
 
 const textos = (no: TestInstance) =>
   no.queryAll((n) => n.type === 'Text').map((n) => n.children.join(''));
+const ROTULOS_DOS_FILTROS = ['Todos', 'Laticínios', 'Gorduras', 'Farinhas', 'Fermentos', 'Açúcares'];
 const linhas = (tela: TestInstance) =>
-  tela.queryAll((no) => no.props.accessibilityState?.selected !== undefined);
+  tela.queryAll(
+    (no) =>
+      no.props.accessibilityState?.selected !== undefined &&
+      !ROTULOS_DOS_FILTROS.includes(no.props.accessibilityLabel),
+  );
+const filtro = (tela: TestInstance, rotulo: string) =>
+  tela.queryAll((no) => no.props.accessibilityLabel === rotulo && no.props.role === 'button')[0];
 const campo = (tela: TestInstance) =>
   tela.queryAll((no) => no.props.accessibilityLabel === 'Buscar ingrediente')[0];
 const botao = (tela: TestInstance, rotulo: string) =>
   tela.queryAll((no) => no.props.accessibilityLabel === rotulo && no.props.onClick)[0];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.useFakeTimers();
+});
+
+afterEach(() => jest.useRealTimers());
 
 describe('IngredientSheet', () => {
   it('fechada, não mostra nada', async () => {
@@ -108,6 +121,7 @@ describe('IngredientSheet', () => {
     const raiz = await desenhar();
 
     await act(async () => botao(raiz.container, 'Fechar').props.onClick({}));
+    await act(async () => jest.advanceTimersByTimeAsync(400));
     expect(aoFechar).toHaveBeenCalledTimes(1);
 
     const [fundo] = raiz.container.queryAll((no) => no.props['aria-hidden'] === true && no.props.onClick);
@@ -127,6 +141,63 @@ describe('IngredientSheet', () => {
     expect(container.queryAll((no) => no.props.accessibilityLabel === 'Fechar' && no.props.onClick)).toHaveLength(1);
     expect(textos(container)).not.toContain('Fechar');
     expect(container.queryAll((no) => typeof no.props.onResponderRelease === 'function')).not.toHaveLength(0);
+  });
+
+  it('a barrinha tem 48 × 5 px e fica centralizada, num contêiner de largura total', async () => {
+    const { container } = await desenhar();
+    const toque = botao(container, 'Fechar');
+    const barra = toque.children[0] as TestInstance;
+    const zona = container.queryAll((no) => no.props.onResponderRelease && no.props.style?.width === '100%')[0];
+
+    expect(StyleSheet.flatten(barra.props.style)).toMatchObject({ width: 48, height: 5 });
+    expect(StyleSheet.flatten(toque.props.style).alignItems).toBe('center');
+    expect(StyleSheet.flatten(zona.props.style).width).toBe('100%');
+  });
+
+  it('o filtro de categorias começa em "Todas" e restringe a lista', async () => {
+    const { container } = await desenhar();
+
+    expect(filtro(container, 'Todos').props.accessibilityState.selected).toBe(true);
+
+    await act(async () => filtro(container, 'Gorduras').props.onClick({}));
+    expect(linhas(container).map((l) => l.props.accessibilityLabel)).toEqual(['Óleo vegetal']);
+    expect(filtro(container, 'Gorduras').props.accessibilityState.selected).toBe(true);
+
+    await act(async () => filtro(container, 'Gorduras').props.onClick({}));
+    expect(linhas(container)).toHaveLength(3);
+  });
+
+  it('a categoria e a busca se somam', async () => {
+    const { container } = await desenhar();
+
+    await act(async () => filtro(container, 'Farinhas').props.onClick({}));
+    await act(async () => campo(container).props.onChangeText('maisena'));
+    expect(linhas(container).map((l) => l.props.accessibilityLabel)).toEqual(['Amido de milho']);
+
+    await act(async () => campo(container).props.onChangeText('óleo'));
+    expect(linhas(container)).toHaveLength(0);
+  });
+
+  it('a folha tem altura fixa, não importa quantos ingredientes sobrem no filtro', async () => {
+    const { container } = await desenhar();
+    const altura = () => StyleSheet.flatten(container.queryAll((no) => no.props.role === 'dialog')[0].props.style);
+
+    const antes = altura();
+    await act(async () => campo(container).props.onChangeText('maisena'));
+    const depois = altura();
+
+    expect(antes.height).toBe('83%');
+    expect(depois.height).toBe('83%');
+    expect(antes.maxHeight).toBeUndefined();
+  });
+
+  it('as linhas têm 60 px, divisória de 1 px e a última fica sem ela', async () => {
+    const { container } = await desenhar();
+    const estilos = linhas(container).map((l) => StyleSheet.flatten(l.props.style));
+
+    expect(estilos.every((e) => e.minHeight === 60)).toBe(true);
+    expect(estilos[0].borderBottomWidth).toBe(1);
+    expect(estilos[2].borderBottomWidth).toBe(0);
   });
 
   it('a busca de uma abertura não vale para a seguinte', async () => {

@@ -6,20 +6,23 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Modal,
-  PanResponder,
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { CategoryFilter } from '@/components/category-filter';
+import { SheetHandle, useArrastoParaFechar } from '@/components/sheet-handle';
 import { SearchField } from '@/features/recipes/components/search-field';
+import { SwapIcon } from '@/features/swaps/swap-icon';
 import { colors, fontFamily, layout, radius, spacing, typography } from '@/theme';
 
 import { IngredientIcon } from './ingredient-icon';
 import {
+  CATEGORIAS_DE_INGREDIENTE,
   filtrarIngredientes,
   mesmoIngrediente,
   nomeParaExibir,
@@ -27,7 +30,11 @@ import {
 } from './ingredient-list';
 
 const ICONE = 44;
-const ALTURA_DA_LINHA = 52;
+const ALTURA_DO_FADE = 32;
+const ALTURA_DA_LINHA = 60;
+const comoOpcoes = (categorias: readonly string[]) =>
+  categorias.map((categoria) => ({ valor: categoria, rotulo: categoria }));
+const OPCOES_DO_CONVERSOR = comoOpcoes(CATEGORIAS_DE_INGREDIENTE);
 /** Só as linhas à vista são montadas: cada uma desenha um ícone em SVG. */
 const LINHAS_INICIAIS = 8;
 
@@ -38,6 +45,10 @@ type IngredientSheetProps = {
   selecionado: string;
   onEscolher: (nome: string) => void;
   onFechar: () => void;
+  /** As categorias do filtro, sem a "Todas". Sem elas, as do conversor. */
+  categorias?: readonly string[];
+  /** Uma dica que fica logo abaixo da lista, sempre à vista. */
+  aviso?: string;
 };
 
 /** Folha de baixo com busca e a lista de ingredientes. Fecha arrastando a alça para baixo. */
@@ -61,13 +72,23 @@ function Folha({
   selecionado,
   onEscolher,
   onFechar,
+  categorias,
+  aviso,
 }: Omit<IngredientSheetProps, 'visivel'>) {
+  const opcoesDeCategoria = useMemo(
+    () => (categorias ? comoOpcoes(categorias) : OPCOES_DO_CONVERSOR),
+    [categorias],
+  );
   const insets = useSafeAreaInsets();
   // Com o teclado aberto, o Android soma a altura dele a `insets.bottom`.
   const [margemInferior] = useState(insets.bottom);
   const [tecladoAberto, setTecladoAberto] = useState(false);
   const [busca, setBusca] = useState('');
-  const achados = useMemo(() => filtrarIngredientes(ingredientes, busca), [ingredientes, busca]);
+  const [categoria, setCategoria] = useState<string>();
+  const achados = useMemo(
+    () => filtrarIngredientes(ingredientes, busca, categoria),
+    [ingredientes, busca, categoria],
+  );
 
   useEffect(() => {
     const abriu = Keyboard.addListener('keyboardDidShow', () => setTecladoAberto(true));
@@ -78,30 +99,8 @@ function Folha({
     };
   }, []);
 
-  const { height: alturaDaTela } = useWindowDimensions();
-  const [arrasto] = useState(() => new Animated.Value(0));
-  // Na web, soltar um arrasto também dispara o toque na alça.
-  const [arrastou, setArrastou] = useState(false);
-  const gesto = useMemo(() => {
-    const voltar = () => Animated.spring(arrasto, { toValue: 0, useNativeDriver: true }).start();
-    return PanResponder.create({
-      // Captura só o arrasto para baixo; o toque simples continua indo para a alça.
-      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => dy > 6 && dy > Math.abs(dx),
-      onPanResponderGrant: () => {
-        setArrastou(true);
-      },
-      onPanResponderMove: (_, { dy }) => arrasto.setValue(Math.max(0, dy)),
-      onPanResponderRelease: (_, { dy, vy }) => {
-        if (dy < 100 && vy < 0.8) return voltar();
-        Animated.timing(arrasto, {
-          toValue: alturaDaTela,
-          duration: 180,
-          useNativeDriver: true,
-        }).start(onFechar);
-      },
-      onPanResponderTerminate: voltar,
-    });
-  }, [arrasto, alturaDaTela, onFechar]);
+  const { arrasto, fechar, gestos, aoPressionar, aoTocar } = useArrastoParaFechar(onFechar);
+  const espacoDeBaixo = tecladoAberto ? spacing.lg : margemInferior + spacing.xxxl;
 
   return (
     <>
@@ -123,22 +122,8 @@ function Folha({
           accessibilityViewIsModal
           role="dialog"
           aria-label="Escolher ingrediente"
-          onAccessibilityEscape={onFechar}>
-          <View {...gesto.panHandlers}>
-            {/* O toque fecha para quem usa leitor de tela e não consegue arrastar. */}
-            <Pressable
-              role="button"
-              accessibilityLabel="Fechar"
-              onPressIn={() => {
-                setArrastou(false);
-              }}
-              onPress={() => {
-                if (!arrastou) onFechar();
-              }}
-              style={styles.alca}>
-              <View style={styles.barrinha} />
-            </Pressable>
-          </View>
+          onAccessibilityEscape={fechar}>
+          <SheetHandle gestos={gestos} onPressIn={aoPressionar} onPress={aoTocar} />
           <View style={styles.cabecalho}>
             <Text role="heading" style={styles.titulo}>
               Escolher ingrediente
@@ -147,7 +132,18 @@ function Folha({
               value={busca}
               placeholder="Buscar ingrediente"
               onChangeText={setBusca}
+              naFolha
               style={styles.busca}
+            />
+          </View>
+          <View style={styles.filtros}>
+            <CategoryFilter
+              opcoes={opcoesDeCategoria}
+              selecionada={categoria}
+              onSelecionar={setCategoria}
+              fundo={colors.papel}
+              accessibilityLabel="Filtrar ingredientes por categoria"
+              rotuloDeTodas="Todos"
             />
           </View>
           <FlatList
@@ -156,7 +152,7 @@ function Folha({
             style={styles.lista}
             contentContainerStyle={[
               styles.conteudo,
-              { paddingBottom: tecladoAberto ? spacing.lg : margemInferior + spacing.xxxl },
+              { paddingBottom: aviso ? spacing.sm : espacoDeBaixo },
             ]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -168,7 +164,7 @@ function Folha({
                 Nenhum ingrediente encontrado.
               </Text>
             }
-            renderItem={({ item: { nome } }) => {
+            renderItem={({ item: { nome, slug }, index }) => {
               const marcado = mesmoIngrediente(nome, selecionado);
               return (
                 <Pressable
@@ -176,8 +172,16 @@ function Folha({
                   accessibilityLabel={nomeParaExibir(nome)}
                   accessibilityState={{ selected: marcado }}
                   onPress={() => onEscolher(nome)}
-                  style={({ pressed }) => [styles.linha, pressed && styles.pressionada]}>
-                  <IngredientIcon nome={nome} tamanho={ICONE} redondo />
+                  style={({ pressed }) => [
+                    styles.linha,
+                    index === achados.length - 1 && styles.semDivisoria,
+                    pressed && styles.pressionada,
+                  ]}>
+                  {slug ? (
+                    <SwapIcon slug={slug} tamanho={ICONE} />
+                  ) : (
+                    <IngredientIcon nome={nome} tamanho={ICONE} redondo />
+                  )}
                   <Text style={styles.nome}>{nomeParaExibir(nome)}</Text>
                   {marcado && (
                     <View aria-hidden>
@@ -188,13 +192,46 @@ function Folha({
               );
             }}
           />
+          {aviso && (
+            <View>
+              <FadeDeCima />
+              <Text style={[styles.aviso, { paddingBottom: espacoDeBaixo }]}>{aviso}</Text>
+            </View>
+          )}
         </Animated.View>
       </KeyboardAvoidingView>
     </>
   );
 }
 
+/** Desmancha o fim da lista no papel da folha, logo acima da dica, para a lista não cortar seca. */
+function FadeDeCima() {
+  return (
+    <View style={styles.fade} pointerEvents="none" aria-hidden>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="fadeDaDica" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.papel} stopOpacity={0} />
+            {/* Opaco antes do fim: a última linha de pixels do degradê nunca fica meio transparente. */}
+            <Stop offset="0.85" stopColor={colors.papel} stopOpacity={1} />
+            <Stop offset="1" stopColor={colors.papel} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#fadeDaDica)" />
+      </Svg>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  fade: {
+    position: 'absolute',
+    top: -ALTURA_DO_FADE,
+    left: 0,
+    right: 0,
+    // 2 px a mais, por cima da área da dica: sem isso arredondamentos deixam uma linha fina entre os dois.
+    height: ALTURA_DO_FADE + 2,
+  },
   fundo: {
     ...StyleSheet.absoluteFill,
     backgroundColor: `${colors.cacau}99`,
@@ -203,9 +240,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  // Altura fixa: não muda com a quantidade de ingredientes que o filtro ou a busca deixam na lista.
   folha: {
-    flexShrink: 1,
-    maxHeight: '83%',
+    height: '83%',
     width: '100%',
     maxWidth: layout.maxBarWidth,
     alignSelf: 'center',
@@ -214,27 +251,20 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
   },
   folhaComTeclado: {
-    maxHeight: '100%',
-  },
-  alca: {
-    minHeight: layout.touchTarget,
-    justifyContent: 'center',
-  },
-  barrinha: {
-    width: 50,
-    height: 4,
-    alignSelf: 'center',
-    backgroundColor: colors.borda,
-    borderRadius: radius.full,
+    height: '100%',
   },
   cabecalho: {
     gap: spacing.md,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: layout.sheetPadding,
     paddingBottom: spacing.md,
+  },
+  filtros: {
+    paddingHorizontal: layout.sheetPadding,
+    paddingBottom: spacing.xs,
   },
   titulo: {
     ...typography.title,
-    fontSize: 22,
+    fontSize: 24,
     color: colors.chocolate,
   },
   // As cores do campo de valor: creme com borda sobre o papel.
@@ -244,19 +274,21 @@ const styles = StyleSheet.create({
     borderColor: colors.borda,
   },
   lista: {
-    flexGrow: 0,
-    flexShrink: 1,
+    flex: 1,
   },
   conteudo: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: layout.sheetPadding,
   },
   linha: {
-    minHeight: Math.max(ALTURA_DA_LINHA, layout.touchTarget),
+    minHeight: ALTURA_DA_LINHA,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.tile,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borda,
+  },
+  semDivisoria: {
+    borderBottomWidth: 0,
   },
   pressionada: {
     backgroundColor: colors.creme,
@@ -267,6 +299,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     color: colors.chocolate,
+  },
+  aviso: {
+    ...typography.fieldHint,
+    paddingHorizontal: layout.sheetPadding,
+    paddingTop: spacing.xl,
+    backgroundColor: colors.papel,
+    color: colors.textoSuave,
   },
   vazio: {
     ...typography.message,
