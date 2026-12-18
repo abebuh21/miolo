@@ -5,7 +5,7 @@ import type { UnidadeDeMedida } from '@/features/measures/units';
 import { colors, fontFamily, layout, radius, spacing, typography } from '@/theme';
 
 import { Cartao } from './card';
-import type { TomDoChip } from './option-chip';
+import type { TomDoChip } from '@/components/chip';
 import { UNIDADES_DO_CONVERSOR, UnitChips } from './unit-chips';
 
 const TAMANHO_MAXIMO_DO_VALOR = 8;

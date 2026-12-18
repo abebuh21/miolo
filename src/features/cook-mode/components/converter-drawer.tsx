@@ -14,10 +14,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { focarNoAcessivel } from '@/components/accessibility-focus';
+import { Chip } from '@/components/chip';
 import { ChipCarousel } from '@/components/chip-carousel';
+import { SheetHandle, deveFecharAoArrastar } from '@/components/sheet-handle';
 import { ApproxNote } from '@/features/converter/approx-note';
-import { ESPACO_ENTRE_CHIPS } from '@/features/converter/layout';
-import { OptionChip } from '@/features/converter/option-chip';
 import { QuantityCard } from '@/features/converter/quantity-card';
 import { ResultCard } from '@/features/converter/result-card';
 import { useConversor } from '@/features/converter/use-converter';
@@ -28,11 +28,6 @@ import { SeloDoTimer } from './timer-seal';
 
 const SEM_INGREDIENTES =
   'Nenhum ingrediente desta receita tem medida conhecida. Use a aba Calculadora.';
-
-/** Quanto a barrinha precisa descer, em px, para a gaveta fechar ao soltar. */
-export const ARRASTO_PARA_FECHAR = 80;
-
-export const deveFecharAoArrastar = (deslocamento: number) => deslocamento >= ARRASTO_PARA_FECHAR;
 
 type ConverterDrawerProps = {
   visivel: boolean;
@@ -126,21 +121,15 @@ function Folha({
       accessibilityViewIsModal
       onAccessibilityEscape={fechar}>
       {/* A barrinha fecha a gaveta ao ser arrastada para baixo. Para quem não arrasta, tocar nela também fecha. */}
-      <View
-        style={styles.zonaDaAlca}
-        onTouchStart={aoComecar}
-        onTouchMove={aoArrastar}
-        onTouchEnd={aoSoltar}
-        onTouchCancel={aoSoltar}>
-        <Pressable
-          role="button"
-          accessibilityLabel="Fechar o conversor"
-          accessibilityHint="Também dá para arrastar a barra para baixo"
-          onPress={fechar}
-          style={styles.alcaToque}>
-          <View style={styles.alca} />
-        </Pressable>
-      </View>
+      <SheetHandle
+        onPress={fechar}
+        gestos={{
+          onTouchStart: aoComecar,
+          onTouchMove: aoArrastar,
+          onTouchEnd: aoSoltar,
+          onTouchCancel: aoSoltar,
+        }}
+      />
       <ScrollView
         contentContainerStyle={[styles.conteudo, { paddingBottom: baixo + spacing.xxxl + spacing.lg }]}
         keyboardShouldPersistTaps="handled"
@@ -186,14 +175,13 @@ function ComIngredientes({ ingredientes }: { ingredientes: readonly IngredienteD
           role="radiogroup"
           accessibilityLabel="Ingrediente da receita"
           fundo={colors.papel}
-          espaco={ESPACO_ENTRE_CHIPS}>
+          espaco={layout.chipGap}>
           {ingredientes.map((ingrediente) => (
-            <OptionChip
+            <Chip
               key={ingrediente.id}
               rotulo={ingrediente.nome}
               falado={ingrediente.nome}
               marcada={ingrediente.id === selecionado}
-              tom="coral"
               onPress={() => escolher(ingrediente)}
             />
           ))}
@@ -201,7 +189,6 @@ function ComIngredientes({ ingredientes }: { ingredientes: readonly IngredienteD
       </View>
       <QuantityCard
         plano
-        tomDosChips="coral"
         texto={conversor.texto}
         onChangeText={conversor.setTexto}
         unidade={conversor.unidade}
@@ -223,7 +210,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     backgroundColor: `${colors.cacau}99`,
   },
-  // Colada ao rodapé, com a margem lateral de 39 px das folhas do protótipo (a #55 padroniza as outras).
+  // Colada ao rodapé, com a margem lateral das folhas (`layout.sheetPadding`).
   folha: {
     maxHeight: '92%',
     backgroundColor: colors.papel,
@@ -236,21 +223,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: spacing.lg,
     paddingHorizontal: layout.sheetPadding,
-  },
-  // 44 px de área para pegar a barrinha, com a barra a 12 px do topo, como no protótipo.
-  zonaDaAlca: {
-    height: layout.touchTarget,
-  },
-  alcaToque: {
-    flex: 1,
-    alignItems: 'center',
-    paddingTop: spacing.md,
-  },
-  alca: {
-    width: 44,
-    height: 5,
-    backgroundColor: colors.borda,
-    borderRadius: 3,
   },
   cabecalho: {
     flexDirection: 'row',

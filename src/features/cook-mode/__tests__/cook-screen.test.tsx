@@ -423,7 +423,7 @@ describe('CookScreen: conversor', () => {
     expect(textoDoPasso(tela)).toBe('Sove | rodando 09:40');
     expect(textos(tela)).toContain('09:40 rodando');
 
-    await apertar(botao(tela, 'Fechar o conversor'));
+    await apertar(botao(tela, 'Fechar'));
     await act(async () => jest.advanceTimersByTimeAsync(400)); // a gaveta desce antes de sair
     expect(gaveta(tela)).toBeUndefined();
     expect(obterPreparo()).toMatchObject({ indice: 1, minimizado: false });
@@ -447,7 +447,7 @@ describe('CookScreen: conversor', () => {
   });
 
   it.each([
-    ['a barrinha do topo', (tela: TestInstance) => apertar(botao(tela, 'Fechar o conversor'))],
+    ['a barrinha do topo', (tela: TestInstance) => apertar(botao(tela, 'Fechar'))],
     [
       'o toque no fundo',
       (tela: TestInstance) =>
@@ -479,7 +479,7 @@ describe('CookScreen: conversor', () => {
     const tela = await desenhar('16');
     await abrir(tela);
     await act(async () => campo(tela).props.onChangeText('777'));
-    await apertar(botao(tela, 'Fechar o conversor'));
+    await apertar(botao(tela, 'Fechar'));
     await act(async () => jest.advanceTimersByTimeAsync(400)); // a gaveta desce antes de sair
 
     await abrir(tela);

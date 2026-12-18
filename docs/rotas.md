@@ -39,7 +39,7 @@ A aba é o conversor de medidas ("Sem medidor? A gente te ajuda!"). O arquivo da
 - **Unidades:** g, ml, xícara, col. sopa e col. chá, num carrossel com degradê no fim. A quarta caixa é "Peso" quando a entrada é volume e "Volume" quando é peso.
 - **Referência rápida:** o peso de 1 xícara de quatro ingredientes, lido da mesma tabela.
 - **Leitor de tela:** as caixas são uma região viva com uma frase só, anunciada quando a pessoa para de digitar.
-- **Reuso:** `QuantityCard` e `ResultCard` têm a versão `plano` (sem cartão e, no resultado, sem o título "EQUIVALE A"), e o chip de escolha é o `OptionChip`; a gaveta do Mão na massa monta o conversor com essas peças e os ingredientes da receita (ver `docs/timer.md`).
+- **Reuso:** `QuantityCard` e `ResultCard` têm a versão `plano` (sem cartão e, no resultado, sem o título "EQUIVALE A"), e o chip de escolha é o `Chip` (`src/components/chip.tsx`); a gaveta do Mão na massa monta o conversor com essas peças e os ingredientes da receita (ver `docs/timer.md`).
 
 O grupo `(auth)` não aparece na URL. As rotas são protegidas por `Stack.Protected` em `src/app/_layout.tsx`: sem sessão (conta ou "Continuar sem conta") só `login` e `cadastro` existem; com sessão, só o resto, e `perfil/editar` e `perfil/senha` exigem conta. `termos` e `privacidade` ficam fora das proteções e são declaradas por último, para não virarem a tela inicial. Ao criar uma sessão ou sair, o roteador leva para a tela certa sozinho. Detalhes em `conta.md`.
 

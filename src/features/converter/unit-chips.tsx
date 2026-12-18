@@ -1,11 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Chip, type TomDoChip } from '@/components/chip';
 import { ChipCarousel } from '@/components/chip-carousel';
 import type { UnidadeDeMedida } from '@/features/measures/units';
 import { colors, layout } from '@/theme';
-
-import { ESPACO_ENTRE_CHIPS } from './layout';
-import { OptionChip, type TomDoChip } from './option-chip';
 
 type Opcao = {
   valor: UnidadeDeMedida;
@@ -37,10 +35,10 @@ export function UnitChips({ selecionada, onSelecionar, tom }: UnitChipsProps) {
         role="radiogroup"
         accessibilityLabel="Unidade"
         fundo={colors.papel}
-        espaco={ESPACO_ENTRE_CHIPS}
+        espaco={layout.chipGap}
         centralizar>
         {UNIDADES_DO_CONVERSOR.map(({ valor, rotulo, falado }) => (
-          <OptionChip
+          <Chip
             key={valor}
             rotulo={rotulo}
             falado={falado}

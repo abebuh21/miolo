@@ -3,32 +3,35 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, layout, radius, typography } from '@/theme';
 
-import { ESPACO_ENTRE_CHIPS, PADDING_DO_CHIP } from './layout';
+export type TomDoChip = 'doce' | 'coral';
 
-type OptionChipProps = {
+type ChipProps = {
   /** Como aparece no chip. */
   rotulo: string;
   /** Como o leitor de tela lê. */
-  falado: string;
+  falado?: string;
   marcada: boolean;
   onPress: () => void;
-  /** `doce` é o padrão do conversor (contraste de 4,5:1); `coral` é o rosa do botão "+", como na gaveta do protótipo. */
+  /** `radio` para escolha única dentro de um `radiogroup`; `button` para filtros que se desmarcam. */
+  papel?: 'radio' | 'button';
+  /** `coral` é o rosa do botão "+", como nos protótipos e em todos os chips; `doce` é o tom escuro, de contraste 4,5:1. */
   tom?: TomDoChip;
 };
 
-export type TomDoChip = 'doce' | 'coral';
-
-/** Um chip de escolha única, com check quando marcado. Vai dentro de um grupo `radiogroup`. */
-export function OptionChip({ rotulo, falado, marcada, onPress, tom = 'doce' }: OptionChipProps) {
+/**
+ * O chip do app: 44 px de altura, 14 px nas laterais, 6 px entre check e texto, texto 15 ExtraBold.
+ * Todas as telas usam este componente, então as medidas ficam só aqui.
+ */
+export function Chip({ rotulo, falado = rotulo, marcada, onPress, papel = 'radio', tom = 'coral' }: ChipProps) {
   return (
     <Pressable
-      role="radio"
+      role={papel}
       accessibilityLabel={falado}
-      accessibilityState={{ selected: marcada, checked: marcada }}
+      accessibilityState={papel === 'radio' ? { selected: marcada, checked: marcada } : { selected: marcada }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        marcada && (tom === 'coral' ? styles.marcadoCoral : styles.marcado),
+        marcada && (tom === 'doce' ? styles.marcado : styles.marcadoCoral),
         pressed && styles.pressionado,
       ]}>
       {/* O check reforça a seleção, mas o estado "selecionado" já vai para o leitor de tela. */}
@@ -48,14 +51,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: ESPACO_ENTRE_CHIPS,
-    paddingHorizontal: PADDING_DO_CHIP,
+    gap: layout.chipGap,
+    paddingHorizontal: layout.chipPadding,
     backgroundColor: colors.papel,
     borderWidth: 1,
     borderColor: colors.borda,
     borderRadius: radius.full,
   },
-  // morangoDoce em vez do morango do Figma: o texto claro precisa de contraste 4,5:1.
   marcado: {
     backgroundColor: colors.morangoDoce,
     borderColor: colors.morangoDoce,
