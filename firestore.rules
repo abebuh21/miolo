@@ -50,7 +50,8 @@ service cloud.firestore {
         && uuidValido(id)
         && dados.uuid == id
         && textoAte(dados.titulo, 60) && dados.titulo.size() > 0
-        && dados.categoria in ['paes', 'tortas', 'bolos', 'doces', 'outros']
+        && dados.categoria in ['paes', 'tortas', 'bolos', 'doces', 'fit', 'primeiros-passos', 'massas',
+          'salgados', 'sopas', 'outros']
         && textoAte(dados.icone, 80)
         && (dados.nivel == null || dados.nivel in ['facil', 'medio', 'dificil'])
         && (dados.tempoTotalMin == null || (dados.tempoTotalMin is int && dados.tempoTotalMin > 0))
