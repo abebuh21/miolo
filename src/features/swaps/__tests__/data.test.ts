@@ -6,8 +6,8 @@ const repetidos = (valores: unknown[]) => valores.filter((v, i) => valores.index
 const preenchido = (texto: unknown) => typeof texto === 'string' && texto.trim() !== '';
 
 describe('base de trocas', () => {
-  it('tem os 48 ingredientes', () => {
-    expect(TROCAS).toHaveLength(48);
+  it('tem os 73 ingredientes', () => {
+    expect(TROCAS).toHaveLength(73);
   });
 
   it.each(TROCAS)('$nome tem todos os campos preenchidos', (item) => {
@@ -31,7 +31,7 @@ describe('base de trocas', () => {
     expect(Object.keys(ICONES_TROCA).sort()).toEqual(TROCAS.map((t) => t.slug).sort());
   });
 
-  it('tem as 9 categorias, todas nos filtros e na ordem de primeira aparição', () => {
+  it('tem as 11 categorias, todas nos filtros e na ordem de primeira aparição', () => {
     expect(categoriasDasTrocas(TROCAS)).toEqual([
       'Ovos',
       'Laticínios',
@@ -42,6 +42,32 @@ describe('base de trocas', () => {
       'Chocolates',
       'Frutas',
       'Temperos e outros',
+      'Grãos e massas',
+      'Proteínas',
     ]);
+  });
+
+  it('tem a quantidade esperada em cada categoria', () => {
+    const total = (categoria: string) => TROCAS.filter((t) => t.categoria === categoria).length;
+
+    expect(categoriasDasTrocas(TROCAS).map((c) => [c, total(c)])).toEqual([
+      ['Ovos', 3],
+      ['Laticínios', 11],
+      ['Gorduras', 8],
+      ['Farinhas', 11],
+      ['Fermentos', 4],
+      ['Açúcares', 5],
+      ['Chocolates', 2],
+      ['Frutas', 5],
+      ['Temperos e outros', 13],
+      ['Grãos e massas', 6],
+      ['Proteínas', 5],
+    ]);
+  });
+
+  it('os ids vão de 1 a 73 e os 25 novos são os de 49 a 73', () => {
+    expect(TROCAS.map((t) => t.id).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 73 }, (_, i) => i + 1),
+    );
   });
 });

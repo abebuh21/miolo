@@ -60,7 +60,7 @@ describe('validarReceita', () => {
       expect(camposComErro({ categoria })).toEqual([]);
     });
 
-    it.each([undefined, '', 'pães', 'salgados'])('rejeita %p', (categoria) => {
+    it.each([undefined, '', 'pães', 'churrasco'])('rejeita %p', (categoria) => {
       expect(camposComErro({ categoria })).toEqual(['categoria']);
     });
   });

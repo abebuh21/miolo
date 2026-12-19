@@ -1,4 +1,16 @@
-export const CATEGORIAS = ['paes', 'tortas', 'bolos', 'doces', 'outros'] as const;
+/** A ordem é a da interface: filtros da Estante e seletor do cadastro. */
+export const CATEGORIAS = [
+  'paes',
+  'tortas',
+  'bolos',
+  'doces',
+  'fit',
+  'primeiros-passos',
+  'massas',
+  'salgados',
+  'sopas',
+  'outros',
+] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 export const NIVEIS = ['facil', 'medio', 'dificil'] as const;

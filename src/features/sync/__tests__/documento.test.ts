@@ -68,7 +68,7 @@ describe('documento recusado', () => {
     ['título acima do limite', { titulo: 'a'.repeat(61) }, 'limite'],
     ['instrução acima do limite', { passos: [{ ...passo, instrucao: 'a'.repeat(2001) }] }, 'limite'],
     ['ícone enorme', { icone: 'a'.repeat(81) }, 'limite'],
-    ['categoria desconhecida', { categoria: 'sopas' }, 'invalida'],
+    ['categoria desconhecida', { categoria: 'churrasco' }, 'invalida'],
     ['unidade desconhecida', { ingredientes: [{ ...ingrediente, unidade: 'kg' }] }, 'invalida'],
     ['sem ingredientes', { ingredientes: [] }, 'invalida'],
     ['data fora do formato', { atualizadaEm: '01/01/2026' }, 'data'],

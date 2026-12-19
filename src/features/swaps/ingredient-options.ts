@@ -15,6 +15,7 @@ const LIQUIDOS = new Set([
   'leitelho',
   'creme-de-leite',
   'leite-condensado',
+  'leite-de-coco',
   'oleo',
   'azeite',
   'mel',

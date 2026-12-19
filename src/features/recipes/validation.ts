@@ -22,7 +22,7 @@ export function validarReceita(entrada: NovaReceita): ErroDeValidacao[] {
   if (!CATEGORIAS.includes(entrada.categoria)) {
     erro(
       'categoria',
-      'Nenhum ícone foi escolhido, e é ele que define a categoria da receita. Escolha Pães, Tortas, Bolos, Doces ou Outros.',
+      'Nenhum ícone foi escolhido, e é ele que define a categoria da receita. Escolha uma das categorias, como Pães, Bolos ou Sopas e caldos.',
     );
   }
 

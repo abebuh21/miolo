@@ -9,7 +9,12 @@ const DA_CATEGORIA: Record<Categoria, IconeReceita> = {
   tortas: 'torta-de-limao',
   bolos: 'bolo-de-cenoura',
   doces: 'brigadeiro',
-  outros: 'pizza-caseira',
+  fit: 'salada-de-quinoa',
+  'primeiros-passos': 'ovo-mexido',
+  massas: 'espaguete-ao-sugo',
+  salgados: 'coxinha',
+  sopas: 'canja-de-galinha',
+  outros: 'geleia-de-morango',
 };
 
 /** Raio do azulejo desenhado dentro das ilustrações: 14,4 em um viewBox de 120. */

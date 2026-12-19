@@ -72,7 +72,7 @@ it('a migração V6 deixa sujas as receitas que já existiam', async () => {
 
   await migrarBanco(antigo);
 
-  expect(await antigo.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 6 });
+  expect(await antigo.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
   expect((await listarReceitasSujas(antigo, 3)).map((r) => r.uuid)).toEqual(['uuid-antigo']);
 });
 

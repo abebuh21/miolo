@@ -140,3 +140,77 @@ CREATE UNIQUE INDEX idx_usuarios_email ON usuarios (email) WHERE firebase_uid IS
 export const SCHEMA_V6 = `
 ALTER TABLE recipes ADD COLUMN enviada_em TEXT;
 `;
+
+/**
+ * Cinco categorias novas (issue #66). O SQLite não altera um CHECK, então `recipes` é recriada.
+ * `ingredients`, `steps` e `receitas_salvas` apontam para ela com ON DELETE CASCADE, e apagar
+ * a tabela antiga apagaria as linhas deles: por isso saem para tabelas temporárias e voltam
+ * no fim, com os mesmos ids. Tudo roda na mesma transação da migração.
+ */
+export const SCHEMA_V7 = `
+CREATE TABLE _recipes_antiga AS SELECT * FROM recipes;
+CREATE TABLE _ingredients_antiga AS SELECT * FROM ingredients;
+CREATE TABLE _steps_antiga AS SELECT * FROM steps;
+CREATE TABLE _receitas_salvas_antiga AS SELECT * FROM receitas_salvas;
+
+DELETE FROM ingredients;
+DELETE FROM steps;
+DELETE FROM receitas_salvas;
+DROP TABLE recipes;
+
+CREATE TABLE recipes (
+  id INTEGER PRIMARY KEY NOT NULL,
+  titulo TEXT NOT NULL,
+  categoria TEXT NOT NULL CHECK (categoria IN (
+    'paes', 'tortas', 'bolos', 'doces', 'fit', 'primeiros-passos', 'massas', 'salgados',
+    'sopas', 'outros'
+  )),
+  icone TEXT NOT NULL,
+  origem TEXT NOT NULL CHECK (origem IN ('nativa', 'usuario')),
+  nivel TEXT CHECK (nivel IN ('facil', 'medio', 'dificil')),
+  tempo_total_min INTEGER,
+  rendimento_qtd REAL NOT NULL CHECK (rendimento_qtd > 0),
+  rendimento_unidade TEXT NOT NULL,
+  video_url TEXT,
+  salva_em TEXT,
+  excluida_em TEXT,
+  criada_em TEXT NOT NULL,
+  atualizada_em TEXT NOT NULL,
+  slug TEXT,
+  usuario_id INTEGER NOT NULL DEFAULT 0,
+  uuid TEXT,
+  enviada_em TEXT,
+  CHECK (origem = 'usuario' OR excluida_em IS NULL)
+);
+
+CREATE INDEX idx_recipes_origem ON recipes (origem);
+CREATE INDEX idx_recipes_categoria ON recipes (categoria);
+CREATE INDEX idx_recipes_salva_em ON recipes (salva_em);
+CREATE INDEX idx_recipes_excluida_em ON recipes (excluida_em);
+CREATE UNIQUE INDEX idx_recipes_slug ON recipes (slug);
+CREATE INDEX idx_recipes_usuario_excluida ON recipes (usuario_id, excluida_em);
+CREATE UNIQUE INDEX idx_recipes_uuid ON recipes (uuid) WHERE uuid IS NOT NULL;
+
+INSERT INTO recipes (id, titulo, categoria, icone, origem, nivel, tempo_total_min, rendimento_qtd,
+    rendimento_unidade, video_url, salva_em, excluida_em, criada_em, atualizada_em, slug,
+    usuario_id, uuid, enviada_em)
+  SELECT id, titulo, categoria, icone, origem, nivel, tempo_total_min, rendimento_qtd,
+    rendimento_unidade, video_url, salva_em, excluida_em, criada_em, atualizada_em, slug,
+    usuario_id, uuid, enviada_em
+  FROM _recipes_antiga;
+
+INSERT INTO ingredients (id, receita_id, posicao, nome, quantidade, unidade, escala, substituto)
+  SELECT id, receita_id, posicao, nome, quantidade, unidade, escala, substituto
+  FROM _ingredients_antiga;
+
+INSERT INTO steps (id, receita_id, posicao, titulo, instrucao, duracao_seg)
+  SELECT id, receita_id, posicao, titulo, instrucao, duracao_seg FROM _steps_antiga;
+
+INSERT INTO receitas_salvas (usuario_id, receita_id, salva_em)
+  SELECT usuario_id, receita_id, salva_em FROM _receitas_salvas_antiga;
+
+DROP TABLE _recipes_antiga;
+DROP TABLE _ingredients_antiga;
+DROP TABLE _steps_antiga;
+DROP TABLE _receitas_salvas_antiga;
+`;

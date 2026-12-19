@@ -33,6 +33,8 @@ describe('unidadeUsualDaTroca', () => {
     expect(unidadeUsualDaTroca('Leite')).toBe('ml');
     expect(unidadeUsualDaTroca('Azeite')).toBe('ml');
     expect(unidadeUsualDaTroca('Vinagre')).toBe('ml');
+    expect(unidadeUsualDaTroca('Leite de coco')).toBe('ml');
+    expect(unidadeUsualDaTroca('Arroz branco')).toBe('g');
     expect(unidadeUsualDaTroca('Ovo')).toBe('un');
     expect(unidadeUsualDaTroca('Farinha de trigo')).toBe('g');
     expect(unidadeUsualDaTroca('Manteiga')).toBe('g');

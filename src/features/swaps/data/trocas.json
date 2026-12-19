@@ -862,5 +862,528 @@
       }
     ],
     "origem": "revisar"
+  },
+  {
+    "id": 49,
+    "slug": "oleo-de-coco",
+    "nome": "Óleo de coco",
+    "icone_figma": "Troca/Óleo de coco",
+    "categoria": "Gorduras",
+    "referencia": "para cada 1 colher (sopa) (≈ 14 g)",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de manteiga derretida",
+        "dica": "Troca direta. Dá sabor de manteiga em vez de coco."
+      },
+      {
+        "troca": "1 col. (sopa) de óleo de girassol ou canola",
+        "dica": "Sem sabor de coco. Funciona em bolos, brownies e granola."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 50,
+    "slug": "pasta-de-amendoim",
+    "nome": "Pasta de amendoim",
+    "icone_figma": "Troca/Pasta de amendoim",
+    "categoria": "Gorduras",
+    "referencia": "para cada 2 colheres (sopa) (≈ 32 g)",
+    "trocas": [
+      {
+        "troca": "2 col. (sopa) de pasta de castanha-de-caju",
+        "dica": "Sabor mais suave. Troca direta em cookies e barrinhas."
+      },
+      {
+        "troca": "2 col. (sopa) de tahine",
+        "dica": "Sabor mais marcante e um pouco amargo. Fica bom em molhos e brownies."
+      },
+      {
+        "troca": "2 col. (sopa) de pasta de amêndoas",
+        "dica": "Troca direta. Textura um pouco mais seca."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 51,
+    "slug": "leite-de-coco",
+    "nome": "Leite de coco",
+    "icone_figma": "Troca/Leite de coco",
+    "categoria": "Laticínios",
+    "referencia": "para cada 1 xícara (240 ml)",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 ml) de leite integral",
+        "dica": "Perde o sabor de coco. Junte 1 col. (sopa) de coco ralado para lembrar."
+      },
+      {
+        "troca": "¾ de xícara (180 g) de creme de leite + ¼ de xícara (60 ml) de água",
+        "dica": "Mais cremoso. Bom em sopas, molhos e sobremesas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 52,
+    "slug": "queijo-mucarela",
+    "nome": "Queijo muçarela",
+    "icone_figma": "Troca/Queijo muçarela",
+    "categoria": "Laticínios",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de queijo prato",
+        "dica": "Derrete bem. Sabor um pouco mais forte."
+      },
+      {
+        "troca": "100 g de queijo minas padrão ralado",
+        "dica": "Derrete menos e é mais salgado. Bom em tortas e pastéis."
+      },
+      {
+        "troca": "100 g de queijo coalho",
+        "dica": "Mais firme e salgado. Fica melhor assado ou grelhado."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 53,
+    "slug": "farinha-de-mandioca",
+    "nome": "Farinha de mandioca",
+    "icone_figma": "Troca/Farinha de mandioca",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (≈ 150 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (≈ 110 g) de farinha de rosca",
+        "dica": "Dá crocância parecida em farofas. Reduza o sal."
+      },
+      {
+        "troca": "1 xícara (≈ 130 g) de flocão de milho",
+        "dica": "Fica mais macio. Bom para farofa e cuscuz."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 54,
+    "slug": "goma-de-tapioca",
+    "nome": "Goma de tapioca",
+    "icone_figma": "Troca/Goma de tapioca",
+    "categoria": "Farinhas",
+    "referencia": "para cada 1 xícara (≈ 150 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (≈ 130 g) de polvilho doce + 3 col. (sopa) de água",
+        "dica": "Misture até esfarelar, deixe 10 min e peneire. É assim que a goma é feita."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 55,
+    "slug": "arroz-branco",
+    "nome": "Arroz branco",
+    "icone_figma": "Troca/Arroz branco",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 1 xícara crua (≈ 190 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de arroz parboilizado",
+        "dica": "Use 2½ xícaras de água e cozinhe uns 5 min a mais. Fica mais soltinho."
+      },
+      {
+        "troca": "1 xícara de arroz integral",
+        "dica": "Use 2½ xícaras de água e cozinhe de 35 a 40 min."
+      },
+      {
+        "troca": "1 xícara de quinoa",
+        "dica": "Use 2 xícaras de água e cozinhe por 15 min. Lave antes."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 56,
+    "slug": "macarrao",
+    "nome": "Macarrão",
+    "icone_figma": "Troca/Macarrão",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 100 g (seco)",
+    "trocas": [
+      {
+        "troca": "100 g de macarrão integral",
+        "dica": "Cozinhe 1 ou 2 min a mais. Tem mais sabor de grão."
+      },
+      {
+        "troca": "100 g de macarrão de arroz",
+        "dica": "Sem glúten. Siga o tempo da embalagem para não desmanchar."
+      },
+      {
+        "troca": "100 g de macarrão de grão-de-bico",
+        "dica": "Mais proteína e mais firme. Fique de olho no tempo."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 57,
+    "slug": "quinoa",
+    "nome": "Quinoa",
+    "icone_figma": "Troca/Quinoa",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 1 xícara crua (≈ 170 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de arroz integral",
+        "dica": "Use 2½ xícaras de água e cozinhe por uns 35 min."
+      },
+      {
+        "troca": "1 xícara de cuscuz marroquino",
+        "dica": "Cobre com água fervente por 5 min. É mais rápido e tem glúten."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 58,
+    "slug": "feijao",
+    "nome": "Feijão",
+    "icone_figma": "Troca/Feijão",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 1 xícara cozida (≈ 170 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de feijão-preto cozido",
+        "dica": "Troca direta na maioria das receitas."
+      },
+      {
+        "troca": "1 xícara de grão-de-bico cozido",
+        "dica": "Mais firme, de sabor neutro."
+      },
+      {
+        "troca": "1 xícara de lentilha cozida",
+        "dica": "Cozinha rápido. Funciona em sopas e saladas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 59,
+    "slug": "grao-de-bico",
+    "nome": "Grão-de-bico",
+    "icone_figma": "Troca/Grão-de-bico",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 1 xícara cozida (≈ 160 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de feijão-branco cozido",
+        "dica": "Mais cremoso. Bom em hambúrguer e pastas."
+      },
+      {
+        "troca": "1 xícara de lentilha cozida",
+        "dica": "Fica menos firme. Seque bem antes de usar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 60,
+    "slug": "lentilha",
+    "nome": "Lentilha",
+    "icone_figma": "Troca/Lentilha",
+    "categoria": "Grãos e massas",
+    "referencia": "para cada 1 xícara crua (≈ 190 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de ervilha seca partida",
+        "dica": "Desmancha mais rápido. Ótima em sopas."
+      },
+      {
+        "troca": "2½ xícaras de feijão cozido",
+        "dica": "Já está cozido: junte no fim, só para aquecer e engrossar o caldo."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 61,
+    "slug": "carne-moida",
+    "nome": "Carne moída",
+    "icone_figma": "Troca/Carne moída",
+    "categoria": "Proteínas",
+    "referencia": "para cada 500 g",
+    "trocas": [
+      {
+        "troca": "500 g de peito de frango moído",
+        "dica": "Mais magro e mais seco. Junte 1 col. (sopa) de azeite."
+      },
+      {
+        "troca": "500 g de carne de porco moída",
+        "dica": "Mais macia e gordurosa. Tempere bem."
+      },
+      {
+        "troca": "2 xícaras de proteína de soja texturizada, já hidratada",
+        "dica": "Vegetariana. Hidrate em caldo quente por 15 min, esprema e tempere bem."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 62,
+    "slug": "peito-de-frango",
+    "nome": "Peito de frango",
+    "icone_figma": "Troca/Peito de frango",
+    "categoria": "Proteínas",
+    "referencia": "para cada 300 g",
+    "trocas": [
+      {
+        "troca": "300 g de sobrecoxa desossada",
+        "dica": "Mais suculenta. Cozinha de 3 a 5 min a mais."
+      },
+      {
+        "troca": "300 g de filé de peixe firme",
+        "dica": "Cozinha mais rápido e quebra fácil. Vire uma vez só."
+      },
+      {
+        "troca": "300 g de tofu firme",
+        "dica": "Seque bem com papel antes de grelhar."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 63,
+    "slug": "bacon",
+    "nome": "Bacon",
+    "icone_figma": "Troca/Bacon",
+    "categoria": "Proteínas",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de linguiça calabresa em cubos",
+        "dica": "Mais temperada. Reduza o sal da receita."
+      },
+      {
+        "troca": "100 g de peito de peru defumado",
+        "dica": "Menos gordura. Doure em um fio de azeite."
+      },
+      {
+        "troca": "1 col. (sopa) de páprica defumada + 1 col. (sopa) de azeite",
+        "dica": "Dá o sabor defumado sem carne."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 64,
+    "slug": "atum-em-lata",
+    "nome": "Atum em lata",
+    "icone_figma": "Troca/Atum em lata",
+    "categoria": "Proteínas",
+    "referencia": "para cada 1 lata (≈ 170 g)",
+    "trocas": [
+      {
+        "troca": "170 g de sardinha em lata, escorrida",
+        "dica": "Sabor mais forte. Bom em tortas e pastas."
+      },
+      {
+        "troca": "170 g de frango cozido e desfiado",
+        "dica": "Sabor suave. Acrescente limão e sal."
+      },
+      {
+        "troca": "170 g de grão-de-bico amassado",
+        "dica": "Vegetariana. Tempere com limão e uma pitada de sal."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 65,
+    "slug": "presunto",
+    "nome": "Presunto",
+    "icone_figma": "Troca/Presunto",
+    "categoria": "Proteínas",
+    "referencia": "para cada 100 g",
+    "trocas": [
+      {
+        "troca": "100 g de peito de peru fatiado",
+        "dica": "Mais magro e suave."
+      },
+      {
+        "troca": "100 g de queijo minas fatiado",
+        "dica": "Sem carne. Derrete menos que a muçarela."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 66,
+    "slug": "cebola",
+    "nome": "Cebola",
+    "icone_figma": "Troca/Cebola",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 unidade média (≈ 110 g)",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de cebola em pó",
+        "dica": "Misture no líquido da receita. Sabor menos fresco."
+      },
+      {
+        "troca": "1 alho-poró, só a parte branca",
+        "dica": "Mais suave e adocicado. Refogue do mesmo jeito."
+      },
+      {
+        "troca": "3 echalotas",
+        "dica": "Mais delicadas. Boas em molhos e saladas."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 67,
+    "slug": "alho",
+    "nome": "Alho",
+    "icone_figma": "Troca/Alho",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 dente",
+    "trocas": [
+      {
+        "troca": "¼ de col. (chá) de alho em pó",
+        "dica": "Misture ao tempero seco ou ao líquido. Não frite, porque queima rápido."
+      },
+      {
+        "troca": "½ col. (chá) de alho picado de pote",
+        "dica": "Confira o sal do pote e reduza o da receita."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 68,
+    "slug": "tomate",
+    "nome": "Tomate",
+    "icone_figma": "Troca/Tomate",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 unidade média (≈ 150 g)",
+    "trocas": [
+      {
+        "troca": "½ xícara de tomate pelado em lata, picado",
+        "dica": "Bom em molhos e refogados."
+      },
+      {
+        "troca": "2 col. (sopa) de extrato de tomate + 3 col. (sopa) de água",
+        "dica": "Mais concentrado. Só para molhos e cozidos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 69,
+    "slug": "molho-de-tomate",
+    "nome": "Molho de tomate",
+    "icone_figma": "Troca/Molho de tomate",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 xícara (≈ 240 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara de tomate pelado amassado",
+        "dica": "Acrescente alho, sal e um fio de azeite."
+      },
+      {
+        "troca": "¼ de xícara de extrato de tomate + ¾ de xícara de água",
+        "dica": "Cozinhe por 10 min para tirar o gosto cru. Ajuste o sal."
+      },
+      {
+        "troca": "1 xícara de tomate fresco batido e cozido",
+        "dica": "Tire a pele antes e cozinhe até reduzir."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 70,
+    "slug": "paprica",
+    "nome": "Páprica",
+    "icone_figma": "Troca/Páprica",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (chá)",
+    "trocas": [
+      {
+        "troca": "1 col. (chá) de colorau",
+        "dica": "Cor parecida, sabor mais suave."
+      },
+      {
+        "troca": "1 col. (chá) de colorau + 1 pitada de pimenta calabresa",
+        "dica": "Se a receita pedir páprica picante."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 71,
+    "slug": "salsinha",
+    "nome": "Salsinha",
+    "icone_figma": "Troca/Salsinha",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (sopa), fresca",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de coentro fresco",
+        "dica": "Sabor mais forte. Use na hora de servir."
+      },
+      {
+        "troca": "1 col. (sopa) de cebolinha picada",
+        "dica": "Fica mais cebolada."
+      },
+      {
+        "troca": "1 col. (chá) de salsinha seca",
+        "dica": "Use bem menos: a seca tem sabor concentrado."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 72,
+    "slug": "manjericao",
+    "nome": "Manjericão",
+    "icone_figma": "Troca/Manjericão",
+    "categoria": "Temperos e outros",
+    "referencia": "para cada 1 colher (sopa), fresco",
+    "trocas": [
+      {
+        "troca": "1 col. (sopa) de orégano fresco",
+        "dica": "Mais forte. Use um pouco menos."
+      },
+      {
+        "troca": "1 col. (chá) de manjericão seco",
+        "dica": "Junte no começo do cozimento para soltar o sabor."
+      },
+      {
+        "troca": "1 col. (sopa) de salsinha + 1 pitada de orégano",
+        "dica": "Aproxima o sabor em molhos."
+      }
+    ],
+    "origem": "revisar"
+  },
+  {
+    "id": 73,
+    "slug": "leite-em-po",
+    "nome": "Leite em pó",
+    "icone_figma": "Troca/Leite em pó",
+    "categoria": "Laticínios",
+    "referencia": "para cada 4 col. (sopa) (≈ 30 g)",
+    "trocas": [
+      {
+        "troca": "1 xícara (240 ml) de leite integral",
+        "dica": "Tire 1 xícara (240 ml) da água ou do líquido da receita para compensar. Bolos, pães e doces."
+      },
+      {
+        "troca": "1 xícara (240 ml) de bebida vegetal sem açúcar",
+        "dica": "Mesma compensação de líquido. Fica mais leve e menos cremoso."
+      }
+    ],
+    "origem": "revisar"
   }
 ]

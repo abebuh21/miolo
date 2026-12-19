@@ -137,6 +137,21 @@ describe('receita', () => {
     await assertFails(gravar(comoDono(), RECEITA, semCampo(receita(), campo)));
   });
 
+  it.each([
+    'paes',
+    'tortas',
+    'bolos',
+    'doces',
+    'fit',
+    'primeiros-passos',
+    'massas',
+    'salgados',
+    'sopas',
+    'outros',
+  ])('a categoria %s é aceita', async (categoria) => {
+    await assertSucceeds(gravar(comoDono(), RECEITA, receita({ categoria })));
+  });
+
   it('o título pode ter exatamente o limite, e não um caractere a mais (7)', async () => {
     const titulo = (tamanho: number) => receita({ titulo: 'a'.repeat(tamanho) });
 
@@ -171,7 +186,7 @@ describe('receita', () => {
   });
 
   it.each([
-    ['categoria fora da lista', { categoria: 'sopas' }],
+    ['categoria fora da lista', { categoria: 'churrasco' }],
     ['rendimento zero', { rendimentoQtd: 0 }],
     ['nível inventado', { nivel: 'impossivel' }],
     ['servidorAtualizadoEm como texto (11)', { servidorAtualizadoEm: '2026-01-01' }],
