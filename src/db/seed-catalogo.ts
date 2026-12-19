@@ -7,7 +7,7 @@ import { validarReceita } from '@/features/recipes/validation';
 import { inserirReceita, substituirNativa } from './recipes-repository';
 
 /** Suba este número a cada mudança em `src/data/catalogo.json`. */
-export const CATALOGO_VERSAO = 2;
+export const CATALOGO_VERSAO = 3;
 
 const CHAVE_DA_VERSAO = 'catalogo_versao';
 

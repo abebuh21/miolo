@@ -9,19 +9,24 @@ const porSlug = CATALOGO.map((item) => [item.slug, item] as const);
 const umAte = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 describe('catálogo', () => {
-  it('tem 32 receitas', () => {
-    expect(CATALOGO).toHaveLength(32);
+  it('tem 132 receitas', () => {
+    expect(CATALOGO).toHaveLength(132);
   });
 
   it('tem a quantidade esperada em cada categoria', () => {
     const total = (categoria: string) => CATALOGO.filter((i) => i.categoria === categoria).length;
 
     expect(CATEGORIAS.map((c) => [c, total(c)])).toEqual([
-      ['paes', 10],
-      ['tortas', 4],
-      ['bolos', 8],
-      ['doces', 9],
-      ['outros', 1],
+      ['paes', 17],
+      ['tortas', 10],
+      ['bolos', 16],
+      ['doces', 21],
+      ['fit', 14],
+      ['primeiros-passos', 14],
+      ['massas', 12],
+      ['salgados', 13],
+      ['sopas', 10],
+      ['outros', 5],
     ]);
   });
 
