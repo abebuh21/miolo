@@ -87,11 +87,11 @@ describe('IngredientCard: escolher da lista', () => {
     const tela = await desenhar();
     await act(async () => botao(tela).props.onClick({}));
 
-    const linha = tela.queryAll((no) => no.props.accessibilityLabel === 'Azeite' && no.props.onClick)[0];
+    const linha = tela.queryAll((no) => no.props.accessibilityLabel === 'Açúcar mascavo' && no.props.onClick)[0];
     await act(async () => linha.props.onClick({}));
     await act(async () => jest.advanceTimersByTimeAsync(400));
 
-    expect(aoMudar).toHaveBeenCalledWith({ nome: 'Azeite', unidade: 'ml' });
+    expect(aoMudar).toHaveBeenCalledWith({ nome: 'Açúcar mascavo', unidade: 'g' });
     expect(dialogo(tela)).toHaveLength(0);
   });
 });
