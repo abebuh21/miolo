@@ -11,6 +11,10 @@ import { FieldError, FieldLabel, TextField } from './field';
 import { useFormContext } from './form-context';
 
 const ICON_SIZE = 50;
+const POR_FILEIRA = 5;
+const FILEIRAS = Array.from({ length: Math.ceil(CATEGORIAS.length / POR_FILEIRA) }, (_, i) =>
+  CATEGORIAS.slice(i * POR_FILEIRA, (i + 1) * POR_FILEIRA),
+);
 /** Cantos do ícone mais redondos, para a borda de seleção ficar rente a ele, sem vão nas laterais. */
 const ICON_RADIUS = 0.24;
 const RING_PADDING = 2;
@@ -33,28 +37,41 @@ export function GeneralSection({ form, onMudar }: GeneralSectionProps) {
       <View ref={(bloco) => registrarBloco('categoria', bloco)} style={styles.group}>
         <FieldLabel texto="Ícone e categoria (obrigatório)" />
         <View style={styles.icons} role="radiogroup" aria-label="Ícone e categoria, obrigatório">
-          {CATEGORIAS.map((categoria, i) => {
-            const checked = form.icone === categoria;
-            return (
-              <Pressable
-                key={categoria}
-                ref={i === 0 ? (alvo) => registrarFoco('categoria', alvo) : undefined}
-                role="radio"
-                accessibilityLabel={rotuloCategoria(categoria)}
-                accessibilityHint={erros.categoria}
-                accessibilityState={{ checked }}
-                aria-checked={checked}
-                onPress={() => onMudar({ icone: categoria })}
-                style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
-                <View style={[styles.ring, checked && styles.checkedRing]} aria-hidden>
-                  <RecipeIcon icone={categoria} categoria={categoria} tamanho={ICON_SIZE} raio={ICON_RADIUS} />
-                </View>
-                <Text style={[styles.optionText, checked && styles.checkedText]}>
-                  {rotuloCategoria(categoria)}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {FILEIRAS.map((fileira, indiceDaFileira) => (
+            <View key={fileira[0]} style={styles.row}>
+              {fileira.map((categoria, i) => {
+                const checked = form.icone === categoria;
+                return (
+                  <Pressable
+                    key={categoria}
+                    ref={
+                      indiceDaFileira === 0 && i === 0
+                        ? (alvo) => registrarFoco('categoria', alvo)
+                        : undefined
+                    }
+                    role="radio"
+                    accessibilityLabel={rotuloCategoria(categoria)}
+                    accessibilityHint={erros.categoria}
+                    accessibilityState={{ checked }}
+                    aria-checked={checked}
+                    onPress={() => onMudar({ icone: categoria })}
+                    style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
+                    <View style={[styles.ring, checked && styles.checkedRing]} aria-hidden>
+                      <RecipeIcon
+                        icone={categoria}
+                        categoria={categoria}
+                        tamanho={ICON_SIZE}
+                        raio={ICON_RADIUS}
+                      />
+                    </View>
+                    <Text style={[styles.optionText, checked && styles.checkedText]}>
+                      {rotuloCategoria(categoria)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
         </View>
         <FieldError mensagem={erros.categoria} />
       </View>
@@ -101,6 +118,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   icons: {
+    gap: spacing.md,
+  },
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
