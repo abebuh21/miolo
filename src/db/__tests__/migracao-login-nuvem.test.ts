@@ -66,7 +66,7 @@ describe('migração da conta na nuvem (V5)', () => {
 
     await migrarBanco(db);
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 6 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
     // A V6 só acrescenta `enviada_em`, vazia.
     expect(await db.getAllAsync('SELECT * FROM recipes')).toEqual(
       antes.map((linha) => ({ ...(linha as object), enviada_em: null })),
