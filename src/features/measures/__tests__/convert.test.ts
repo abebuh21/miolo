@@ -22,7 +22,7 @@ describe('converter: entrada em volume', () => {
   });
 
   it('sem densidade devolve só o volume, com o peso indisponível', () => {
-    const r = ok(converter({ valor: 2, unidade: 'colher de sopa', ingrediente: 'requeijão' }));
+    const r = ok(converter({ valor: 2, unidade: 'colher de sopa', ingrediente: 'peito de frango' }));
     expect(r.quarta).toBeNull();
     expect(r.usouDensidade).toBe(false);
     expect(r.xicara).toBeCloseTo(0.125, 10);
@@ -45,7 +45,7 @@ describe('converter: entrada em peso', () => {
   });
 
   it('sem densidade não dá para converter', () => {
-    expect(converter({ valor: 50, unidade: 'g', ingrediente: 'requeijão cremoso' })).toEqual({
+    expect(converter({ valor: 50, unidade: 'g', ingrediente: 'peito de frango' })).toEqual({
       tipo: 'sem-densidade',
     });
   });

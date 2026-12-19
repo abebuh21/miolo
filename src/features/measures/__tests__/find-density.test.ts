@@ -26,6 +26,24 @@ describe('tabela de densidades', () => {
   });
 });
 
+describe('ingredientes do catálogo', () => {
+  it.each([
+    ['Água para cozinhar a massa', 'água'],
+    ['Óleo para fritar', 'óleo vegetal'],
+    ['Iogurte natural', 'iogurte'],
+    ['Farinha de trigo para a massa', 'farinha de trigo'],
+    ['Açúcar para a calda', 'açúcar refinado'],
+    ['Aveia em flocos finos', 'aveia'],
+    ['Queijo muçarela ralado', 'queijo ralado'],
+    ['Coco ralado (para enrolar)', 'coco ralado'],
+    ['Amendoim torrado sem pele', 'amendoim'],
+    ['Leite de coco', 'leite de coco'],
+    ['Molho de tomate', 'molho de tomate'],
+  ])('%s usa a densidade de %s', (nome, referencia) => {
+    expect(buscarDensidade(nome)?.nome).toBe(referencia);
+  });
+});
+
 describe('buscarDensidade', () => {
   it('ignora acento, caixa e espaços sobrando', () => {
     expect(buscarDensidade('  ACUCAR   Refinado ')?.nome).toBe('açúcar refinado');
@@ -69,7 +87,7 @@ describe('buscarDensidade', () => {
   });
 
   it('devolve null quando não conhece', () => {
-    expect(buscarDensidade('requeijão cremoso')).toBeNull();
+    expect(buscarDensidade('peito de frango')).toBeNull();
     expect(buscarDensidade('')).toBeNull();
   });
 });

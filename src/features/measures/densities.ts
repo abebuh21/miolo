@@ -36,11 +36,11 @@ export type EntradaDeDensidade = {
 
 export const DENSIDADES: readonly EntradaDeDensidade[] = [
   // Protótipo
-  { nome: 'farinha de trigo', apelidos: ['farinha'], densidade: 0.5, fonte: 'prototipo', conferido: false },
-  { nome: 'açúcar refinado', apelidos: ['açúcar', 'açúcar cristal'], densidade: 0.75, fonte: 'prototipo', conferido: false },
-  { nome: 'manteiga', apelidos: [], densidade: 0.833, fonte: 'prototipo', conferido: false },
-  { nome: 'leite', apelidos: ['leite integral'], densidade: 1, fonte: 'prototipo', conferido: false },
-  { nome: 'óleo vegetal', apelidos: ['óleo'], densidade: 0.91, fonte: 'prototipo', conferido: false },
+  { nome: 'farinha de trigo', apelidos: ['farinha', 'farinha de trigo para a massa'], densidade: 0.5, fonte: 'prototipo', conferido: false },
+  { nome: 'açúcar refinado', apelidos: ['açúcar', 'açúcar cristal', 'açúcar para a calda'], densidade: 0.75, fonte: 'prototipo', conferido: false },
+  { nome: 'manteiga', apelidos: ['manteiga para a calda'], densidade: 0.833, fonte: 'prototipo', conferido: false },
+  { nome: 'leite', apelidos: ['leite integral', 'leite para umedecer', 'leite ou bebida vegetal'], densidade: 1, fonte: 'prototipo', conferido: false },
+  { nome: 'óleo vegetal', apelidos: ['óleo', 'óleo para fritar'], densidade: 0.91, fonte: 'prototipo', conferido: false },
   { nome: 'fermento biológico seco', apelidos: ['fermento biológico'], densidade: 0.667, fonte: 'prototipo', conferido: false },
   // King Arthur
   { nome: 'sal', apelidos: ['sal refinado', 'sal de cozinha'], densidade: 1.217, fonte: 'king-arthur', conferido: false },
@@ -52,9 +52,9 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   { nome: 'açúcar de confeiteiro', apelidos: ['açúcar impalpável'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'açúcar mascavo', apelidos: [], densidade: 0.9, fonte: 'king-arthur', conferido: false },
   { nome: 'mel', apelidos: [], densidade: 1.42, fonte: 'king-arthur', conferido: false },
-  { nome: 'iogurte', apelidos: [], densidade: 0.959, fonte: 'king-arthur', conferido: false },
+  { nome: 'iogurte', apelidos: ['iogurte natural'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
   { nome: 'cream cheese', apelidos: [], densidade: 0.959, fonte: 'king-arthur', conferido: false },
-  { nome: 'aveia', apelidos: ['aveia em flocos'], densidade: 0.376, fonte: 'king-arthur', conferido: false },
+  { nome: 'aveia', apelidos: ['aveia em flocos', 'aveia em flocos finos'], densidade: 0.376, fonte: 'king-arthur', conferido: false },
   { nome: 'farinha integral', apelidos: ['farinha de trigo integral'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'gotas de chocolate', apelidos: [], densidade: 0.719, fonte: 'king-arthur', conferido: false },
   { nome: 'queijo parmesão ralado', apelidos: ['parmesão ralado', 'parmesão'], densidade: 0.423, fonte: 'king-arthur', conferido: false },
@@ -69,11 +69,33 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   // queijo ralado = "Cheese (grated cheddar, jack, mozzarella, or Swiss)".
   { nome: 'fubá', apelidos: ['fubá de milho', 'fubá mimoso'], densidade: 0.583, fonte: 'king-arthur', conferido: false },
   { nome: 'leite condensado', apelidos: [], densidade: 1.319, fonte: 'king-arthur', conferido: false },
-  { nome: 'creme de leite', apelidos: ['creme de leite fresco'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
+  { nome: 'creme de leite', apelidos: ['creme de leite fresco', 'creme de leite para a cobertura'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
   { nome: 'chocolate meio amargo', apelidos: ['chocolate picado'], densidade: 0.719, fonte: 'king-arthur', conferido: false },
   { nome: 'batata cozida e amassada', apelidos: ['purê de batata'], densidade: 0.9, fonte: 'king-arthur', conferido: false },
-  { nome: 'queijo ralado', apelidos: ['queijo gruyère ou muçarela ralado', 'muçarela ralada'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
+  { nome: 'queijo ralado', apelidos: ['queijo gruyère ou muçarela ralado', 'muçarela ralada', 'queijo muçarela ralado', 'queijo minas meia cura ralado'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'cenoura ralada', apelidos: [], densidade: 0.418, fonte: 'king-arthur', conferido: false },
+  // King Arthur, para o que a medida caseira ainda não convertia. Linhas usadas: coconut (unsweetened,
+  // desiccated) 1 xícara = 85 g; peanuts (whole, shelled) 142 g; peanut butter ½ xícara = 135 g;
+  // cashews/walnuts (chopped) 113 g; breadcrumbs (dried) ¼ xícara = 28 g; cookie crumbs 85 g; tapioca
+  // starch 113 g; cream cheese 227 g (para o requeijão); corn 38 g por ¼ xícara; bulgur 152 g; coconut
+  // milk (canned) 241 g; molasses ¼ xícara = 85 g; pizza sauce ¼ xícara = 57 g (para o molho de tomate);
+  // lemon juice 1 col. sopa = 14 g; mashed sweet potatoes 240 g; strawberries (sliced) 167 g.
+  { nome: 'coco ralado', apelidos: ['coco ralado fresco', 'coco ralado fresco ou seco', 'coco ralado seco'], densidade: 0.359, fonte: 'king-arthur', conferido: false },
+  { nome: 'amendoim', apelidos: ['amendoim torrado sem pele', 'amendoim torrado'], densidade: 0.6, fonte: 'king-arthur', conferido: false },
+  { nome: 'pasta de amendoim', apelidos: [], densidade: 1.141, fonte: 'king-arthur', conferido: false },
+  { nome: 'castanhas picadas', apelidos: ['castanha-de-caju ou nozes', 'castanha-de-caju', 'nozes picadas'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
+  { nome: 'farinha de rosca', apelidos: [], densidade: 0.473, fonte: 'king-arthur', conferido: false },
+  { nome: 'biscoito maisena triturado', apelidos: ['bolacha maisena triturada'], densidade: 0.359, fonte: 'king-arthur', conferido: false },
+  { nome: 'polvilho azedo', apelidos: ['polvilho doce', 'polvilho'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
+  { nome: 'requeijão cremoso', apelidos: ['requeijão'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
+  { nome: 'milho verde', apelidos: [], densidade: 0.642, fonte: 'king-arthur', conferido: false },
+  { nome: 'trigo para quibe', apelidos: [], densidade: 0.642, fonte: 'king-arthur', conferido: false },
+  { nome: 'leite de coco', apelidos: [], densidade: 1.019, fonte: 'king-arthur', conferido: false },
+  { nome: 'melado', apelidos: [], densidade: 1.437, fonte: 'king-arthur', conferido: false },
+  { nome: 'molho de tomate', apelidos: [], densidade: 0.964, fonte: 'king-arthur', conferido: false },
+  { nome: 'suco de limão', apelidos: [], densidade: 0.947, fonte: 'king-arthur', conferido: false },
+  { nome: 'batata-doce cozida e amassada', apelidos: ['batata-doce amassada'], densidade: 1.014, fonte: 'king-arthur', conferido: false },
+  { nome: 'morango', apelidos: ['morangos'], densidade: 0.706, fonte: 'king-arthur', conferido: false },
   // Definição do litro: 1 ml de água pesa 1 g.
-  { nome: 'água', apelidos: [], densidade: 1, fonte: 'definicao', conferido: false },
+  { nome: 'água', apelidos: ['água para cozinhar', 'água para cozinhar a massa', 'água gelada com gelo'], densidade: 1, fonte: 'definicao', conferido: false },
 ];
