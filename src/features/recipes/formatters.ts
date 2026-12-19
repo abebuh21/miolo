@@ -7,6 +7,11 @@ const CATEGORIAS: Record<Categoria, string> = {
   tortas: 'Tortas',
   bolos: 'Bolos',
   doces: 'Doces',
+  fit: 'Fit',
+  'primeiros-passos': 'Primeiros passos',
+  massas: 'Massas',
+  salgados: 'Salgados',
+  sopas: 'Sopas e caldos',
   outros: 'Outros',
 };
 

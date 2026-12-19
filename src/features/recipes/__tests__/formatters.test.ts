@@ -40,6 +40,11 @@ describe('rótulos', () => {
     expect(rotuloCategoria('tortas')).toBe('Tortas');
     expect(rotuloCategoria('bolos')).toBe('Bolos');
     expect(rotuloCategoria('doces')).toBe('Doces');
+    expect(rotuloCategoria('fit')).toBe('Fit');
+    expect(rotuloCategoria('primeiros-passos')).toBe('Primeiros passos');
+    expect(rotuloCategoria('massas')).toBe('Massas');
+    expect(rotuloCategoria('salgados')).toBe('Salgados');
+    expect(rotuloCategoria('sopas')).toBe('Sopas e caldos');
     expect(rotuloCategoria('outros')).toBe('Outros');
   });
 
