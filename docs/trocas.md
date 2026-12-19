@@ -1,6 +1,6 @@
 # Guia de trocas (RF10)
 
-A aba Trocas lista 48 ingredientes e o que usar no lugar de cada um. Funciona sem internet: os dados e os ícones vão dentro do app.
+A aba Trocas lista 73 ingredientes e o que usar no lugar de cada um. Funciona sem internet: os dados e os ícones vão dentro do app.
 
 ## Onde está cada coisa
 
@@ -18,7 +18,7 @@ A aba Trocas lista 48 ingredientes e o que usar no lugar de cada um. Funciona se
 
 A busca ignora acentos, maiúsculas e espaços sobrando, e procura no nome do ingrediente e no que dá para usar no lugar (não na dica). Ela se combina com a categoria escolhida. A lista fica em ordem alfabética.
 
-Os filtros são "Todas" mais as categorias que existem no JSON, na ordem em que aparecem pela primeira vez: hoje Ovos, Laticínios, Gorduras, Farinhas, Fermentos, Açúcares, Chocolates, Frutas e Temperos e outros. Uma categoria nova no JSON ganha o filtro sozinha.
+Os filtros são "Todas" mais as categorias que existem no JSON, na ordem em que aparecem pela primeira vez: hoje Ovos, Laticínios, Gorduras, Farinhas, Fermentos, Açúcares, Chocolates, Frutas, Temperos e outros, Grãos e massas e Proteínas. Uma categoria nova no JSON ganha o filtro sozinha.
 
 ## Adicionar uma troca
 

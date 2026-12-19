@@ -41,8 +41,8 @@
 
 | Tema | Mudança |
 | :---- | :---- |
-| Foto de capa | Removida do MVP. No lugar dela, cada receita tem um **ícone ilustrado**: o usuário escolhe 1 de 5 ícones de categoria (Pães, Tortas, Bolos, Doces, Outros) e as receitas nativas usam ícones específicos (biblioteca de 32). |
-| Guia de Trocas | Cada ingrediente do guia tem um ícone próprio (biblioteca de 48). Filtros por categoria e busca. |
+| Foto de capa | Removida do MVP. No lugar dela, cada receita tem um **ícone ilustrado**: o usuário escolhe 1 de 10 ícones de categoria (Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos, Outros) e as receitas nativas usam ícones específicos (biblioteca de 132). |
+| Guia de Trocas | Cada ingrediente do guia tem um ícone próprio (biblioteca de 73). Filtros por categoria e busca. |
 | Edição e exclusão | Nova tela "Editar receita" e novo componente de **modal de confirmação** para excluir. |
 | Minhas Receitas | Abas Catálogo / Minhas Receitas com contador, selos "Do catálogo" e "Criada por você", aviso de proteção e estado vazio. |
 | Cálculo reverso | Detalhado como fluxo próprio (tenho na despensa → fator de escala → novo rendimento → resto da receita). |
@@ -79,10 +79,10 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 
 * **RF01 — Listar Receitas (Estante):** O sistema deve exibir na tela inicial duas abas, "Catálogo" (receitas nativas) e "Minhas Receitas" (receitas cadastradas pelo usuário e receitas nativas salvas por ele), esta última com contador de itens. As receitas devem ser apresentadas em cards contendo **ícone ilustrado**, título, categoria, nível da receita (Fácil, Médio ou Difícil) e rendimento base. Em "Minhas Receitas", cada card traz um selo de origem: "Do catálogo" ou "Criada por você". A tela exibe ainda o título "Receitas para assar hoje" e o aviso: "Receitas do catálogo não mudam! Você pode tirá-las daqui, mas só as suas podem ser editadas ou excluídas."  
 * **RF01.1 — Estado vazio:** Quando "Minhas Receitas" não tiver itens, exibir a mensagem "Seu caderno está vazio" com texto de apoio e dois botões: "Explorar o catálogo" e "Criar minha receita".  
-* **RF01.2 — Ícones das receitas:** Receitas nativas usam um ícone específico do tema da receita (biblioteca de 32 ícones, ex.: pão de leite, bolo de cenoura, torta de limão, brigadeiro). Receitas criadas pelo usuário usam o ícone da categoria escolhida no cadastro (RF03).  
-* **RF02 — Filtrar e Buscar Receitas:** O usuário deve poder filtrar receitas por categoria (Todas, Pães, Tortas, Bolos, Doces, Outros) por meio de chips e buscar pelo nome da receita ("Buscar receitas" no catálogo e "Buscar nas minhas receitas" na outra aba).  
+* **RF01.2 — Ícones das receitas:** Receitas nativas usam um ícone específico do tema da receita (biblioteca de 132 ícones, ex.: pão de leite, bolo de cenoura, torta de limão, brigadeiro). Receitas criadas pelo usuário usam o ícone da categoria escolhida no cadastro (RF03).  
+* **RF02 — Filtrar e Buscar Receitas:** O usuário deve poder filtrar receitas por categoria (Todas, Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos, Outros) por meio de chips e buscar pelo nome da receita ("Buscar receitas" no catálogo e "Buscar nas minhas receitas" na outra aba).  
 * **RF03 — Cadastrar Nova Receita:** O sistema deve fornecer um formulário estruturado, dividido em três etapas (1 · Dados, 2 · Ingredientes, 3 · Passos), contendo:  
-  * Dados gerais: Título (obrigatório), **Ícone e categoria (obrigatório)** e Link do vídeo de referência (opcional). O ícone é escolhido entre 5 opções padrão, correspondentes às categorias Pães, Tortas, Bolos, Doces e Outros. Não há envio de foto no MVP.  
+  * Dados gerais: Título (obrigatório), **Ícone e categoria (obrigatório)** e Link do vídeo de referência (opcional). O ícone é escolhido entre 10 opções padrão, correspondentes às categorias Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos e Outros, em duas fileiras de cinco. Não há envio de foto no MVP.  
   * Rendimento Base (obrigatório): Quantidade numérica (ex.: 8\) e Unidade de rendimento (ex.: "pães", "fatias", "forma média"), com texto de ajuda: "É a partir dele que o app escala e recalcula tudo."  
   * Lista de Ingredientes: Nome (obrigatório), quantidade base, unidade de medida (g, ml, un, colher de sopa, colher de chá, xícara, pitada), indicador "Escala com o rendimento" e campo opcional "Substituto testado". Cada ingrediente tem um cabeçalho ("Ingrediente 1", "Ingrediente 2"…) com ícone de lixeira para removê-lo. A receita exige no mínimo 1 ingrediente (RN07).  
   * Lista de Passos (reordenável por arrastar): Título curto, instrução detalhada e duração opcional em minutos/segundos ("Sem timer" quando vazia). Cada passo também tem ícone de lixeira para removê-lo, com no mínimo 1 passo (RN07). Com um único ingrediente ou passo, o botão de remover fica desabilitado e a legenda "Mínimo de 1 ingrediente" / "Mínimo de 1 passo" explica o motivo.  
@@ -136,7 +136,7 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 ## **2.3 Preparação na Bancada (Mise en Place) e Substituições**
 
 * **RF09 — Checklist Interativo de Ingredientes:** Sob o título "Separe na bancada" e com contador de progresso (ex.: 2 de 7), o usuário marca cada ingrediente conforme o separa, acionando uma animação de risco à mão e feedback tátil leve. O botão "Mão na massa" inicia o preparo.  
-* **RF10 — Guia de Substituições Culinárias:** O aplicativo disponibiliza uma aba dedicada ("Trocas", na barra de navegação) com o título "Faltou ingrediente? Dá para trocar.", busca ("Buscar por ingredientes") e filtros por categoria (Todas, Ovos, Gorduras, Laticínios, Fermentos). Cada item é um card com **ícone do ingrediente**, a referência ("para cada 1 unidade", "para cada 100 g"), a troca sugerida com proporção e uma dica de uso (ex.: "Bolos e pães macios. Não serve para folhados."). A base local deve cobrir cerca de 48 ingredientes, cada um com seu ícone.
+* **RF10 — Guia de Substituições Culinárias:** O aplicativo disponibiliza uma aba dedicada ("Trocas", na barra de navegação) com o título "Faltou ingrediente? Dá para trocar.", busca ("Buscar por ingredientes") e filtros por categoria (Todas, Ovos, Gorduras, Laticínios, Fermentos). Cada item é um card com **ícone do ingrediente**, a referência ("para cada 1 unidade", "para cada 100 g"), a troca sugerida com proporção e uma dica de uso (ex.: "Bolos e pães macios. Não serve para folhados."). A base local deve cobrir cerca de 73 ingredientes, cada um com seu ícone.
 
 ## **2.4 Modo "Mão na Massa" (Execução Guiada)**
 
@@ -226,9 +226,9 @@ Abas Catálogo e Minhas Receitas, Navbar, Card catálogo, Card Receitas, Ingredi
 
 Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azulejo pastel de cantos arredondados.
 
-* **48 ícones de trocas** (um por ingrediente do Guia de Trocas), nomeados `Troca/...` no Figma.  
-* **32 ícones de receitas** (catálogo), nomeados `Receita/...`.  
-* **5 ícones de categoria** no cadastro: Pães, Tortas, Bolos, Doces e Outros.
+* **73 ícones de trocas** (um por ingrediente do Guia de Trocas), nomeados `Troca/...` no Figma.  
+* **132 ícones de receitas** (catálogo), nomeados `Receita/...`.  
+* **10 ícones de categoria** no cadastro: Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos e Outros.
 
 ## **7.5 Logo**
 

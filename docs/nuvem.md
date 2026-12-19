@@ -48,7 +48,7 @@ usuarios/{uid}/receitas/{uuid}      uma receita criada pela pessoa, ou a marca d
 | :-- | :-- | :-- |
 | `uuid` | texto, igual ao id do documento | `recipes.uuid` |
 | `titulo` | texto, 1 a 60 | `titulo` |
-| `categoria` | `paes`, `tortas`, `bolos`, `doces`, `outros` | `categoria` |
+| `categoria` | `paes`, `tortas`, `bolos`, `doces`, `fit`, `primeiros-passos`, `massas`, `salgados`, `sopas`, `outros` | `categoria` |
 | `icone` | texto, até 80 | `icone` |
 | `nivel` | `facil`, `medio`, `dificil` ou `null` | `nivel` |
 | `tempoTotalMin` | inteiro maior que 0 ou `null` | `tempo_total_min` |

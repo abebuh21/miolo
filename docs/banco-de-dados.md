@@ -15,7 +15,7 @@ erDiagram
   recipes {
     INTEGER id PK
     TEXT titulo
-    TEXT categoria "paes, tortas, bolos, doces, outros"
+    TEXT categoria "paes, tortas, bolos, doces, fit, primeiros-passos, massas, salgados, sopas, outros"
     TEXT icone
     TEXT origem "nativa ou usuario"
     TEXT slug UK "só nativas; nulo nas do usuário"
@@ -93,6 +93,10 @@ Excluir a conta apaga as chaves dela.
 
 O `atualizada_em` da última vez que a receita foi confirmada igual à da nuvem. Uma receita do usuário está **suja** (precisa subir) quando `atualizada_em` é diferente de `COALESCE(enviada_em, '')`. A migração deixa o campo vazio: tudo o que já existia sobe na primeira sincronização.
 
+### Categorias novas (V7)
+
+O SQLite não altera um `CHECK`, então a V7 recria `recipes` com as 10 categorias (`paes`, `tortas`, `bolos`, `doces`, `fit`, `primeiros-passos`, `massas`, `salgados`, `sopas`, `outros`). Como apagar a tabela com as chaves estrangeiras ligadas apagaria também `ingredients`, `steps` e `receitas_salvas`, a migração copia as quatro tabelas para temporárias, recria `recipes` e os índices, devolve tudo e apaga as cópias. Nada muda nas receitas que já existiam.
+
 ### `uuid` e exclusões pendentes (V4)
 
 `recipes.uuid` identifica a receita criada pelo usuário em qualquer aparelho. A migração preenche o das receitas que já existiam e `inserirReceita` cria o das novas; as do catálogo ficam sem.
@@ -152,7 +156,7 @@ Usamos `withTransactionAsync`. A alternativa `withExclusiveTransactionAsync` abr
 
 ## Catálogo nativo
 
-As 32 receitas do catálogo vivem em `src/data/catalogo.json` e são copiadas para o banco na abertura do app.
+As 132 receitas do catálogo vivem em `src/data/catalogo.json` e são copiadas para o banco na abertura do app.
 
 ### Política de versão
 
