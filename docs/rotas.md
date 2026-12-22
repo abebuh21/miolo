@@ -13,7 +13,8 @@ Navegação com Expo Router: cada arquivo em `src/app` é uma tela.
 | `/receita/[id]/pronta` | `receita/[id]/pronta.tsx` | Receita pronta |
 | `/login` | `(auth)/login.tsx` | Entrar (só sem sessão) |
 | `/cadastro` | `(auth)/cadastro.tsx` | Criar conta (só sem sessão) |
-| `/calculadora` | `(tabs)/calculadora.tsx` | Calculadora: conversor de medidas (ver "A Calculadora") |
+| `/recuperar-senha` | `(auth)/recuperar-senha.tsx` | Recuperar senha por e-mail (só sem sessão e com a conta na nuvem) |
+| `/calculadora` | `(tabs)/calculadora.tsx` | Calculadora: conversor de medidas (ver "A Calculadora" e `medidas.md`) |
 | `/perfil` | `(tabs)/perfil.tsx` | Perfil, uma aba da barra; sem conta mostra só o convite e a lixeira |
 | `/perfil/editar` | `perfil/editar.tsx` | Nome e foto (só com conta) |
 | `/perfil/senha` | `perfil/senha.tsx` | Alterar senha (só com conta) |
@@ -27,11 +28,11 @@ A barra tem quatro abas e o "+" no centro: Estante, Trocas, (+), Calculadora e P
 
 Com o preparo minimizado, um card flutua logo acima da barra, só na Estante, no Guia de trocas e na Calculadora (ver "O preparo em andamento"). Ele entra na altura que a barra informa, então as listas já reservam o espaço dele no fim da rolagem, qualquer que seja o tamanho da fonte.
 
-Só as quatro rotas de `(tabs)` mostram a barra. Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, a Bancada, o formulário e o preparo são telas de pilha por cima das abas e **não** têm a barra. Isso é provisório: o protótipo ainda não decide (issue #56). O Perfil, por ser uma aba, não tem botão "Voltar"; o avatar saiu do cabeçalho da Estante.
+Só as quatro rotas de `(tabs)` mostram a barra. Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, a Bancada, o formulário e o preparo são telas de pilha por cima das abas e **não** têm a barra. O protótipo decidiu assim (issue #56): as telas de pilha continuam com "Voltar" e sem a barra. O Perfil, por ser uma aba, não tem botão "Voltar"; o avatar saiu do cabeçalho da Estante.
 
 ## A Calculadora
 
-A aba é o conversor de medidas ("Sem medidor? A gente te ajuda!"). O arquivo da rota só renderiza `CalculatorScreen`, de `src/features/converter/`; as regras de conta e de texto vêm de `src/features/measures/`.
+A aba é o conversor de medidas ("Sem medidor? A gente te ajuda!"). O arquivo da rota só renderiza `CalculatorScreen`, de `src/features/converter/`; as regras de conta e de texto vêm de `src/features/measures/` e estão em [`medidas.md`](medidas.md).
 
 - **Estado inicial:** Óleo vegetal, 100, ml. A tela não grava nada e não lembra o último ingrediente nem a última unidade: ao reabrir o app, volta ao padrão. Trocar de aba não zera o que foi digitado enquanto a tela está montada.
 - **Ingrediente:** o cartão abre uma folha de baixo com busca (sem acento, sem diferenciar maiúsculas, também pelos apelidos). A lista é a da tabela de densidades; ingrediente digitado à mão não aparece, porque sem densidade não há peso.
@@ -92,6 +93,8 @@ Sair com alterações não salvas, pelo botão de fechar, pelo gesto ou pelo bot
 
 ## O preparo em andamento
 
+Os estados e as transições completos estão em [`preparo-ativo.md`](preparo-ativo.md). Resumo das rotas:
+
 O preparo existe fora da tela (`src/features/cook-mode/active-prep.ts`), então sair da rota não o descarta. No topo da tela há dois botões:
 
 | Ação | O que faz |
@@ -104,4 +107,4 @@ O preparo existe fora da tela (`src/features/cook-mode/active-prep.ts`), então 
 | "Mão na massa" de outra receita | Não começa: abre o modal "Já tem um preparo em andamento", com "Voltar ao preparo" e "Encerrar e começar este" |
 | Botão da calculadora | Abre a gaveta do conversor, sem sair da rota nem mexer no preparo |
 
-Só existe um preparo por vez. Ele termina com o "X" confirmado, ao concluir o último passo, ao sair da conta ou excluí-la e quando a receita é editada, apagada ou vai para a lixeira. Detalhes e a limitação do app fechado em `docs/timer.md`.
+Só existe um preparo por vez. Ele termina com o "X" confirmado, ao concluir o último passo, ao sair da conta ou excluí-la e quando a receita é editada, apagada ou vai para a lixeira. Os estados, as transições e o que é guardado estão em [`preparo-ativo.md`](preparo-ativo.md); o timer, em [`timer.md`](timer.md).
