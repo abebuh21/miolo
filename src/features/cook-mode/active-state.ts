@@ -19,13 +19,11 @@ export type EntradaDoPreparo = {
 };
 
 export type PreparoAtivo = EntradaDoPreparo & {
-  /** Posição do passo atual, começando em 0. */
   indice: number;
   iniciadoEm: number;
   minimizado: boolean;
   /** `null` quando o passo atual não tem duração. */
   timer: EstadoDoTimer | null;
-  /** Aviso agendado para o fim do passo atual. */
   notificacaoId: string | null;
   /** Passo em que o aviso de notificações desligadas apareceu. `null`: ainda não apareceu neste preparo. */
   avisoSemNotificacaoNoPasso: number | null;
@@ -113,7 +111,6 @@ export function registrarSemNotificacao(preparo: PreparoAtivo): PreparoAtivo {
   return { ...preparo, avisoSemNotificacaoNoPasso: preparo.indice };
 }
 
-/** Segundos desde o início, para o resumo da tela "pronta". */
 export function duracaoDoPreparoSeg(preparo: PreparoAtivo, agora: number): number {
   return Math.max(Math.round((agora - preparo.iniciadoEm) / 1000), 0);
 }

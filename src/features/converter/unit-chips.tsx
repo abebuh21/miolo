@@ -7,9 +7,7 @@ import { colors, layout } from '@/theme';
 
 type Opcao = {
   valor: UnidadeDeMedida;
-  /** Como aparece no chip. */
   rotulo: string;
-  /** Como o leitor de tela lê. */
   falado: string;
 };
 
@@ -27,7 +25,6 @@ type UnitChipsProps = {
   tom?: TomDoChip;
 };
 
-/** Carrossel de unidades, cortado na margem do conteúdo, com um degradê onde ainda há o que rolar. */
 export function UnitChips({ selecionada, onSelecionar, tom }: UnitChipsProps) {
   return (
     <View style={styles.faixa}>

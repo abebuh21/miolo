@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 

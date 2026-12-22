@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { obterDataDasSalvas } from '../data-das-salvas';

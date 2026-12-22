@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { lerDocumento, paraDocumento, type ReceitaSincronizavel } from '../documento';
 
 const ID = '11111111-1111-4111-8111-111111111111';

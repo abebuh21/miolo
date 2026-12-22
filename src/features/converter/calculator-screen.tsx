@@ -9,7 +9,6 @@ import { Conversor } from './converter';
 import { ESPACO_ENTRE_CARDS } from './layout';
 import { QuickReference } from './quick-reference';
 
-/** A aba Calculadora: o conversor de medidas e a referência rápida. Não grava nada. */
 export function CalculatorScreen() {
   const insets = useSafeAreaInsets();
   const alturaDaBarra = useTabBarHeight();
@@ -23,7 +22,6 @@ export function CalculatorScreen() {
           paddingTop: insets.top + spacing.xxl,
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
-          // A barra de abas flutua sobre o fim da tela.
           paddingBottom: alturaDaBarra + spacing.lg,
         },
       ]}

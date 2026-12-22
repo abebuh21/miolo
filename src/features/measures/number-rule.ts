@@ -23,7 +23,6 @@ export const REGRA_DE_NUMEROS = {
   tolerancia: 0.02,
   /** Diferença relativa abaixo da qual o texto conta como exato, sem "≈". */
   folgaDoExato: 1e-6,
-  /** Casas decimais de um valor que não virou fração. */
   casasDecimais: (valor: number): number => (valor < 10 ? 1 : 0),
 } as const;
 
@@ -36,7 +35,6 @@ function diferente(lido: number, real: number): boolean {
   return Math.abs(lido - real) > REGRA_DE_NUMEROS.folgaDoExato * Math.max(1, Math.abs(real));
 }
 
-/** Escolhe como escrever `valor` (maior que zero) segundo `REGRA_DE_NUMEROS`. */
 export function decomporNumero(valor: number): NumeroDecomposto {
   const { fracoes, tolerancia, casasDecimais } = REGRA_DE_NUMEROS;
   const base = Math.floor(valor);

@@ -22,7 +22,6 @@ type ConfirmModalProps = {
   visivel: boolean;
   titulo: string;
   mensagem: string;
-  /** Ação destrutiva. */
   rotuloConfirmar: string;
   rotuloCancelar: string;
   onConfirmar: () => void;

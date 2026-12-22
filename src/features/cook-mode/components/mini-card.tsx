@@ -157,7 +157,6 @@ function Relogio({ timer, fontScale }: { timer: EstadoDoTimer | null; fontScale:
   );
 }
 
-/** Um segmento por passo: os concluídos e o atual preenchidos. */
 function Segmentos({ total, atual, aviso }: { total: number; atual: number; aviso: boolean }) {
   return (
     <View style={styles.segmentos}>

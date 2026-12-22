@@ -19,11 +19,8 @@ export type Caixa = {
 export type VistaDoConversor = {
   /** Sempre as quatro, na ordem da tela. */
   caixas: Caixa[];
-  /** Mensagem do campo de valor. */
   erro: string | null;
-  /** Aviso sobre o ingrediente (sem densidade). */
   aviso: string | null;
-  /** Texto único para o leitor de tela. */
   falado: string;
 };
 

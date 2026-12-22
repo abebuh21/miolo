@@ -34,7 +34,6 @@ export default function TrocasScreen() {
           paddingTop: insets.top + spacing.xxl,
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
-          // A barra de abas flutua sobre o fim da tela.
           paddingBottom: alturaDaBarra + spacing.lg,
         },
       ]}

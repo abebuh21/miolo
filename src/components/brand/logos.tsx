@@ -7,7 +7,6 @@ import Icone from './generated/logo-icone';
 import Vertical from './generated/logo-vertical';
 
 type LogoProps = {
-  /** A altura é calculada pela proporção do desenho. */
   width: number;
   accessibilityLabel?: string;
 };

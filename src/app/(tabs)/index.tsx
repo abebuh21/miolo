@@ -169,7 +169,6 @@ export default function EstanteScreen() {
         {
           paddingLeft: insets.left + spacing.xl,
           paddingRight: insets.right + spacing.xl,
-          // A barra de abas flutua sobre o fim da tela.
           paddingBottom: alturaDaBarra + spacing.lg,
         },
       ]}

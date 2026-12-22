@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { migrarBanco } from '../migrations';
 import {
   SCHEMA_V1,

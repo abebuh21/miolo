@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, typography } from '@/theme';
 
 type ScreenHeadingProps = {
-  /** Rótulo curto acima do título. */
   overline: string;
   title: string;
 };

@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { ErroDeConta } from '../errors';
 import { traduzirErroDoFirebase } from '../traduzir-erro-firebase';
 

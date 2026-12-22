@@ -124,7 +124,6 @@ function largarOPasso() {
   cancelarAviso();
 }
 
-// Leitura
 
 export const lerVisao = () => visao;
 export const lerTimer = () => preparo?.timer ?? null;
@@ -145,7 +144,6 @@ export function assinarRelogio(ouvinte: () => void) {
   };
 }
 
-// Ciclo de vida do preparo
 
 /** `false` quando já existe um preparo: só há um por vez. */
 export function comecarPreparo(entrada: EntradaDoPreparo): boolean {
@@ -215,7 +213,6 @@ export function concluirPreparo(): PreparoConcluido | null {
 /** Para o toque do fim do tempo sem mexer no timer: a pessoa já viu o aviso. */
 export const silenciarAlarme = cancelarAviso;
 
-// Timer do passo atual
 
 async function agendar(fim: number, minhaVersao: number, titulo: string, duracaoSeg: number) {
   const permitida = await pedirPermissao();

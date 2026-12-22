@@ -21,7 +21,6 @@ export type Usuario = {
 export type UsuarioComSenha = Usuario & {
   senhaHash: string;
   sal: string;
-  /** Preenchido nas contas da nuvem. */
   firebaseUid: string | null;
 };
 
@@ -161,7 +160,6 @@ export async function criarUsuarioDaNuvem(
   return semSenha((await obterUsuarioPorId(db, resultado.lastInsertRowId))!);
 }
 
-/** Receitas criadas sem conta, fora da lixeira. */
 export async function contarReceitasDoVisitante(db: SQLiteDatabase): Promise<number> {
   const linha = await db.getFirstAsync<{ total: number }>(
     `SELECT COUNT(*) AS total FROM recipes

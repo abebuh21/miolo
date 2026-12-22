@@ -37,7 +37,6 @@ import { colors, layout, radius, spacing, typography } from '@/theme';
 type ReverseCalculatorSheetProps = {
   receita: Receita;
   ingrediente: Ingrediente;
-  /** Recebe o novo rendimento. */
   onAplicar: (rendimento: number) => void;
   onFechar: () => void;
 };

@@ -70,7 +70,6 @@ type TextFieldProps = Omit<TextInputProps, 'style'> & {
   semMensagem?: boolean;
   style?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
-  /** Um botão dentro do campo, à direita (a folha de escolha da lista, por exemplo). */
   acao?: ReactNode;
 };
 

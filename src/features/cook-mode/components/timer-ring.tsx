@@ -69,7 +69,6 @@ const Partida = memo(function Partida() {
 
 type TimerRingProps = {
   relogio: string;
-  /** Tempo que já passou, de 0 a 1. */
   fracao: number;
   pausado: boolean;
   restanteFalado: string;

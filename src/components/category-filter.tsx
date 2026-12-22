@@ -20,7 +20,6 @@ type CategoryFilterProps<T extends string> = {
   rotuloDeTodas?: string;
 };
 
-/** Filtro de categorias em carrossel, com "Todas" na frente, check no marcado e degradê no fim. */
 export function CategoryFilter<T extends string>({
   opcoes,
   selecionada,

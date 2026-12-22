@@ -1,5 +1,4 @@
 export type EstadoDoPreparo = {
-  /** Posição do passo atual, começando em 0. */
   indice: number;
   total: number;
 };

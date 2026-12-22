@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { migrarBanco } from '@/db/migrations';
 import { lerMeta } from '@/db/sync-meta';
 import { bancoEmMemoria } from '@/db/testing/banco-em-memoria';

@@ -18,12 +18,10 @@ type ChipCarouselProps = Pick<ScrollViewProps, 'role' | 'accessibilityLabel'> & 
   children: ReactNode;
   /** A cor que está atrás dos chips: é para ela que o degradê desmancha. */
   fundo: string;
-  /** Espaço entre os chips. */
   espaco?: number;
   centralizar?: boolean;
 };
 
-/** Linha de chips que rola de lado, com um degradê na borda direita enquanto ainda há o que rolar. */
 export function ChipCarousel({
   children,
   fundo,
