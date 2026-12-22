@@ -4,7 +4,7 @@
 
 ## Convenções
 
-- **Categoria:** `paes`, `tortas`, `bolos`, `doces`, `outros`, `fit`, `primeiros-passos`, `massas`, `salgados`, `sopas` (mesmos valores do banco). Nomes na tela: Pães, Tortas, Bolos, Doces, Outros, Fit, Primeiros passos, Massas, Salgados e Sopas e caldos.
+- **Categoria:** `paes`, `tortas`, `bolos`, `doces`, `fit`, `primeiros-passos`, `massas`, `salgados`, `sopas`, `outros` (mesmos valores do banco, na ordem da tela). Nomes na tela: Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos e Outros.
 - **Nível:** `facil`, `medio`, `dificil`. **Tempo total** em minutos, incluindo descansos e fermentações.
 - **Ícone:** o campo `icone` é o nome do arquivo SVG em `icones/` (sem extensão) e também a chave que o app usa para escolher a ilustração.
 - **Unidades** (as mesmas do PRD): g, ml, un, colher de sopa, colher de chá, xícara, pitada. Quantidade em número decimal.
