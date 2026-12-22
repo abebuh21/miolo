@@ -28,6 +28,8 @@ Copie `.env.example` para `.env` e preencha com a configuração do app Web do c
 
 O app usa o `firebase` 12. O 13 pede Node 24, e o CI usa o 22. O `package.json` fixa o `@grpc/grpc-js` em `~1.14.7` (`overrides`) porque a versão que o 12 puxa tem uma falha conhecida que reprovaria o `npm audit` do CI. Esse pacote só é usado pela versão Node do SDK e não vai no app. Ao atualizar o `firebase`, remova o `overrides`.
 
+O `overrides` também fixa o `plist` em `^6.0.1`: as versões antigas têm uma falha de recursão, e ele só roda nas ferramentas de build do Expo (config plugins), não no app. O `domutils` (via `react-native-svg`) também tem alertas, mas a versão corrigida quebra o `css-select`; por isso o CI roda `scripts/auditoria.mjs`, que tolera só esses alertas, com motivo e data de revisão (28/02/2027). Passada a data, o CI volta a falhar até alguém rever.
+
 ## Modelo de dados no Firestore
 
 ```text

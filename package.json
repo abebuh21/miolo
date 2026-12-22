@@ -59,6 +59,7 @@
     "ios": "expo start --ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
+    "auditoria": "node scripts/auditoria.mjs",
     "test": "jest",
     "test:regras": "firebase emulators:exec --only firestore --project demo-miolo \"jest --config jest.regras.config.js --runInBand\"",
     "icones": "node scripts/gerar-icones.mjs",
@@ -68,7 +69,8 @@
     "gerar:legal": "node scripts/gerar-paginas-legais.mjs"
   },
   "overrides": {
-    "@grpc/grpc-js": "~1.14.7"
+    "@grpc/grpc-js": "~1.14.7",
+    "plist": "^6.0.1"
   },
   "private": true,
   "jest": {
