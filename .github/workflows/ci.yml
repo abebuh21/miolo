@@ -24,8 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Só falha em alerta alto ou crítico nas dependências do app.
-      - run: npm audit --omit=dev --audit-level=high
+      # Só falha em alerta alto ou crítico nas dependências do app. É o `npm audit`, com uma
+      # lista curta de exceções com motivo e data de revisão em scripts/auditoria.mjs.
+      - run: node scripts/auditoria.mjs
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
