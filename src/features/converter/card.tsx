@@ -12,7 +12,6 @@ type CartaoProps = {
   plano?: boolean;
 };
 
-/** O fundo de papel com borda que agrupa cada parte do conversor. */
 export function Cartao({ children, style, plano = false }: CartaoProps) {
   return <View style={[styles.cartao, plano && styles.plano, style]}>{children}</View>;
 }

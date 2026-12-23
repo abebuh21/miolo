@@ -6,9 +6,7 @@ import { colors, layout, radius, typography } from '@/theme';
 export type TomDoChip = 'doce' | 'coral';
 
 type ChipProps = {
-  /** Como aparece no chip. */
   rotulo: string;
-  /** Como o leitor de tela lê. */
   falado?: string;
   marcada: boolean;
   onPress: () => void;

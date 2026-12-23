@@ -51,7 +51,7 @@ Só na memória: continuam ao mudar o rendimento e ao sair da Bancada e voltar, 
 
 ### Medidas caseiras
 
-Abaixo da dica "Toque na quantidade…", o seletor **Original | Medidas caseiras** troca a escrita das quantidades: de "600 g" para "5 xícaras", de "10 g" para "1 col. sopa". A conversão vem depois da escala (×2 etc.) e usa o módulo `src/features/measures/`: `medidaCaseiraDe` escolhe a unidade, `formatarMedida` escreve (sem o "≈", porque a nota de rodapé já avisa) e `descreverMedida` gera a fala do leitor de tela ("um terço de xícara").
+Abaixo da dica "Toque na quantidade…", o seletor **Original | Medidas caseiras** troca a escrita das quantidades: de "600 g" para "5 xícaras", de "10 g" para "1 col. sopa". As regras completas (unidades, números e densidades) estão em [`medidas.md`](medidas.md). A conversão vem depois da escala (×2 etc.) e usa o módulo `src/features/measures/`: `medidaCaseiraDe` escolhe a unidade, `formatarMedida` escreve (sem o "≈", porque a nota de rodapé já avisa) e `descreverMedida` gera a fala do leitor de tela ("um terço de xícara").
 
 A unidade vem do volume do ingrediente, em ml:
 

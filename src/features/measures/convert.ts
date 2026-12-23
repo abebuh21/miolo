@@ -7,7 +7,6 @@ export type EntradaDeConversao = {
   valor: number;
   /** A unidade como a receita guarda: inclui "un" e "pitada", que ficam fora da conversão. */
   unidade: UnidadeIngrediente;
-  /** O nome do ingrediente, como foi escrito. */
   ingrediente: string;
 };
 

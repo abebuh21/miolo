@@ -45,7 +45,6 @@ const BOTAO_VOLTAR = 60;
 
 type CookScreenProps = {
   id: number;
-  /** Quantidade desejada vinda da rota. */
   quantidade?: string;
 };
 

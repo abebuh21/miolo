@@ -2,7 +2,24 @@
 
 **Projeto:** Miolo \- Caderno de Receitas e Modo Mão na Massa (App de Panificação e Culinária Caseira)  
 **Plataforma:** Mobile (Android / iOS via React Native & Expo Go)  
-**Versão:** 1.4 (MVP, alinhada ao design final no Figma)
+**Versão:** 1.5 (MVP, alinhada ao design final no Figma)
+
+## **Registro de alterações (v1.4 → v1.5)**
+
+| Tema | Mudança |
+| :---- | :---- |
+| Navbar | A barra inferior passa a ter **quatro abas**, sem rótulos visíveis: Estante, Trocas, Calculadora e Perfil, com o botão "+" no centro. O avatar sai do cabeçalho: o Perfil abre pela barra (RF01, RF10, RF17). Telas de pilha (Editar perfil, Alterar senha, Lixeira, Termos, Privacidade, Bancada, formulário e preparo) continuam sem a barra e com "Voltar". Ver [`rotas.md`](rotas.md). |
+| Medidas caseiras | Novo seletor "Original / Medidas caseiras" na Bancada (RF25), com regras e tabela de densidades em [`medidas.md`](medidas.md). |
+| Calculadora | Nova **aba Calculadora**, o conversor de medidas, com escolha de ingrediente e valor inválido (RF26). |
+| Atalho no Mão na massa | Botão da calculadora e gaveta do conversor no preparo (RF27). |
+| Preparo em andamento | Sair do Mão na massa **deixa de descartar tudo**: "<" minimiza e "X" encerra. O preparo continua em segundo plano, com mini card e modal "Já tem um preparo em andamento" (RF28; muda RF11 a RF14, RF19 e RN09). Ver [`preparo-ativo.md`](preparo-ativo.md). |
+| Modo de preparo | A Bancada lista os passos, e o botão "Mão na massa" fica fixo no rodapé (RF29). |
+| Vídeo da receita | Card "Assistir ao vídeo" na Bancada, quando a receita tem link (RF30). |
+| Perfil | O texto de RF17 volta ao que o app tem: a tela de edição só tem foto, nome e e-mail. "Sobre você" e "Seu jeito de cozinhar" saíram. |
+| Catálogo e trocas | 10 categorias de receita, 132 receitas e 73 trocas em 11 categorias (RF01 a RF03, RF10). |
+| Tempo da receita pronta | A tela "Receita pronta!" mostra o tempo real do preparo; sem ele, o previsto (RF20). |
+| Fluxos do protótipo | O Figma ganha os fluxos G (Medidas caseiras e calculadora) e H (Preparo em andamento) (seção 6). |
+| RN09 | **Reescrita:** o preparo pode ficar em andamento; "X" descarta; concluir limpa. A regra "sair descarta tudo" da v1.3 está superada. |
 
 ## **Registro de alterações (v1.3 → v1.4)**
 
@@ -54,7 +71,7 @@
 
 ## **1.1 Objetivo**
 
-Desenvolver um aplicativo mobile offline-first voltado para panificação e culinária caseira (pães, tortas, bolos e doces), que transforme receitas extraídas de vídeos ou anotações dispersas em fichas técnicas confiáveis, com cálculo dinâmico de proporções e um modo de execução passo a passo inspirado em aplicativos de treino (timers guiados de foco único).
+Desenvolver um aplicativo mobile offline-first voltado para panificação e culinária caseira (pães, tortas, bolos, doces e pratos do dia a dia), que transforme receitas extraídas de vídeos ou anotações dispersas em fichas técnicas confiáveis, com cálculo dinâmico de proporções e um modo de execução passo a passo inspirado em aplicativos de treino (timers guiados de foco único).
 
 ## **1.2 Problema Resolvido**
 
@@ -71,13 +88,14 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 * **Incluído:** Catálogo local com receitas nativas (curadoria do app) e seção "Minhas Receitas" (receitas criadas pelo usuário ou salvas do catálogo), cadastro e edição com rendimento obrigatório e ícone de categoria, exclusão com lixeira de 30 dias, conta e perfil de usuário, escalonamento direto por rendimento, cálculo reverso por ingrediente disponível, checklist interativo de separação de ingredientes (mise en place), guia de substituições culinárias comuns e modo de execução passo a passo com timers sequenciais.  
 * **Fora do escopo (v1.0 a v1.2):** Execução simultânea de múltiplas receitas distintas, sugestão automática de substituições via IA, registro de histórico pós-fornada (carimbos/avaliações) e **foto de capa enviada pelo usuário** (substituída por ícones no MVP; candidata a versão futura). A foto de **perfil** entra na v1.2.
 * **Entra na v1.2:** conta de usuário (login, cadastro e perfil), lixeira com restauração e tela inicial animada. **Continua fora do escopo:** sincronização em nuvem.
-* **Passa a entrar (v1.4):** conta na nuvem com sincronização das receitas, em etapas (seção 8).
+* **Passa a entrar (v1.4):** conta na nuvem com sincronização das receitas, em etapas (seção 8).  
+* **Entra na v1.5:** medidas caseiras, Calculadora, preparo em andamento (minimizar e retomar), modo de preparo e vídeo na Bancada.
 
 # **2\. Requisitos Funcionais (RF)**
 
 ## **2.1 Catálogo e Gerenciamento de Receitas**
 
-* **RF01 — Listar Receitas (Estante):** O sistema deve exibir na tela inicial duas abas, "Catálogo" (receitas nativas) e "Minhas Receitas" (receitas cadastradas pelo usuário e receitas nativas salvas por ele), esta última com contador de itens. As receitas devem ser apresentadas em cards contendo **ícone ilustrado**, título, categoria, nível da receita (Fácil, Médio ou Difícil) e rendimento base. Em "Minhas Receitas", cada card traz um selo de origem: "Do catálogo" ou "Criada por você". A tela exibe ainda o título "Receitas para assar hoje" e o aviso: "Receitas do catálogo não mudam! Você pode tirá-las daqui, mas só as suas podem ser editadas ou excluídas."  
+* **RF01 — Listar Receitas (Estante):** O sistema deve exibir na tela inicial duas guias, "Catálogo" (receitas nativas) e "Minhas Receitas" (receitas cadastradas pelo usuário e receitas nativas salvas por ele), esta última com contador de itens. As receitas devem ser apresentadas em cards contendo **ícone ilustrado**, título, categoria, nível da receita (Fácil, Médio ou Difícil) e rendimento base. Em "Minhas Receitas", cada card traz um selo de origem: "Do catálogo" ou "Criada por você". A tela exibe ainda o título "Receitas para assar hoje" e o aviso: "Receitas do catálogo não mudam! Você pode tirá-las daqui, mas só as suas podem ser editadas ou excluídas." A navegação inferior (v1.5) tem **quatro abas**, sem rótulos visíveis (o nome fica para o leitor de tela): Estante, Trocas, Calculadora e Perfil, com o botão "+" (nova receita) no centro. A aba ativa tem o ícone em creme e um pontinho embaixo. O cabeçalho não mostra mais o avatar.  
 * **RF01.1 — Estado vazio:** Quando "Minhas Receitas" não tiver itens, exibir a mensagem "Seu caderno está vazio" com texto de apoio e dois botões: "Explorar o catálogo" e "Criar minha receita".  
 * **RF01.2 — Ícones das receitas:** Receitas nativas usam um ícone específico do tema da receita (biblioteca de 132 ícones, ex.: pão de leite, bolo de cenoura, torta de limão, brigadeiro). Receitas criadas pelo usuário usam o ícone da categoria escolhida no cadastro (RF03).  
 * **RF02 — Filtrar e Buscar Receitas:** O usuário deve poder filtrar receitas por categoria (Todas, Pães, Tortas, Bolos, Doces, Fit, Primeiros passos, Massas, Salgados, Sopas e caldos, Outros) por meio de chips e buscar pelo nome da receita ("Buscar receitas" no catálogo e "Buscar nas minhas receitas" na outra aba).  
@@ -101,8 +119,10 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
   * **Login:** título "Login", campos E-mail e Senha (com mostrar/ocultar), link "Esqueci minha senha", botão "Entrar", botão secundário "Continuar sem conta" e link "Criar conta". O mascote aparece com uma expressão diferente em cada tela, sobre fundo verde ou morango com utensílios de cozinha discretos.  
   * **Cadastro:** título "Criar conta", campos Nome, E-mail e Senha (mínimo de 8 caracteres), caixa de aceite de Termos de uso e Política de privacidade (obrigatória para habilitar o botão "Criar conta") e link "Já tem conta? Entrar".  
   * O nome do app aparece como assinatura no rodapé das duas telas. Mensagens de erro seguem o padrão: o que houve, por que e como corrigir.  
-* **RF17 — Meu perfil:** Acessado pelo avatar no cabeçalho da Estante. Exibe avatar com ação "Editar foto", nome, e-mail e dois contadores ("receitas criadas por você" e "salvas do catálogo"). Campos: Nome, E-mail (somente leitura), "Sobre você" (texto curto com contador de caracteres) e "Seu jeito de cozinhar" (tipos de receita preferidos, nível de experiência e restrições alimentares, todos em chips). Ações: "Salvar perfil" e "Sair da conta".  
-  * **Editar foto:** sheet com "Tirar foto", "Escolher da galeria", "Escolher um ícone", "Remover foto" e "Cancelar".  
+* **RF17 — Meu perfil:** Aba **Perfil** da barra de navegação (v1.5), sem botão "Voltar". Com conta, exibe avatar, nome, e-mail, o estado da sincronização e dois contadores ("Criadas por você" e "Salvas do catálogo"), um aviso de e-mail não confirmado quando houver, e as ações "Editar perfil", "Alterar senha", "Lixeira", "Termos de uso", "Política de privacidade", "Sair da conta" e "Excluir conta".  
+  * **Editar perfil:** tela de pilha com "Alterar foto", Nome, E-mail (somente leitura, com a dica de que é o acesso e não muda ali) e "Salvar perfil". O app não tem mais "Sobre você" nem "Seu jeito de cozinhar".  
+  * **Alterar foto:** sheet com "Tirar foto", "Escolher da galeria" e, havendo foto, "Remover foto".  
+  * **Sem conta:** o Perfil mostra "Você está sem conta", o botão "Entrar ou criar conta", a Lixeira e os textos legais (RN08).  
   * **Foto de capa de perfil não será adaptada na v1.2.**  
 * **RF18 — Lixeira:** Receitas movidas para a lixeira ficam guardadas por 30 dias.  
   * A tela "Lixeira" mostra o aviso "As receitas ficam aqui por 30 dias antes de serem apagadas de vez." e, em cada card, o tempo restante e as ações "Restaurar" e "Excluir de vez". Há ainda o botão "Esvaziar lixeira".  
@@ -135,17 +155,29 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 
 ## **2.3 Preparação na Bancada (Mise en Place) e Substituições**
 
-* **RF09 — Checklist Interativo de Ingredientes:** Sob o título "Separe na bancada" e com contador de progresso (ex.: 2 de 7), o usuário marca cada ingrediente conforme o separa, acionando uma animação de risco à mão e feedback tátil leve. O botão "Mão na massa" inicia o preparo.  
-* **RF10 — Guia de Substituições Culinárias:** O aplicativo disponibiliza uma aba dedicada ("Trocas", na barra de navegação) com o título "Faltou ingrediente? Dá para trocar.", busca ("Buscar por ingredientes") e filtros por categoria (Todas, Ovos, Gorduras, Laticínios, Fermentos). Cada item é um card com **ícone do ingrediente**, a referência ("para cada 1 unidade", "para cada 100 g"), a troca sugerida com proporção e uma dica de uso (ex.: "Bolos e pães macios. Não serve para folhados."). A base local deve cobrir cerca de 73 ingredientes, cada um com seu ícone.
+* **RF09 — Checklist Interativo de Ingredientes:** Sob o título "Separe na bancada" e com contador de progresso (ex.: 2 de 7), o usuário marca cada ingrediente conforme o separa, acionando uma animação de risco à mão e feedback tátil leve. O botão "Mão na massa" inicia o preparo; se ainda houver ingredientes sem marcar, o app mostra o que falta e oferece "Separar os itens" ou "Começar assim mesmo" (C7).  
+* **RF10 — Guia de Substituições Culinárias:** O aplicativo disponibiliza uma aba dedicada ("Trocas", na barra de navegação) com o título "Faltou ingrediente? Dá para trocar.", busca ("Buscar por ingredientes") e filtros por categoria (Todas, Ovos, Laticínios, Gorduras, Farinhas, Fermentos, Açúcares, Chocolates, Frutas, Temperos e outros, Grãos e massas e Proteínas). Cada item é um card com **ícone do ingrediente**, a referência ("para cada 1 unidade", "para cada 100 g"), a troca sugerida com proporção e uma dica de uso (ex.: "Bolos e pães macios. Não serve para folhados."). A base local cobre 73 ingredientes, cada um com seu ícone. A aba fica na barra de navegação de quatro abas, sem rótulo visível.
 
 ## **2.4 Modo "Mão na Massa" (Execução Guiada)**
 
-* **RF11 — Exibição em Foco Único:** Ao iniciar o preparo, o aplicativo apresenta um passo por vez em tela escura de alto contraste e tipografia ampliada, exibindo o nome da receita, a escala em uso (ex.: Receita ×2 · 16 pãezinhos) e o progresso (ex.: Passo 2 de 6).  
-* **RF12 — Timer Integrado por Etapa:** Para passos com duração cadastrada, o sistema exibe um cronômetro regressivo gigante (ex.: 10:00 "restantes") com controles Play, Pause e Reiniciar. Ao término, a tela muda para o estado **"Tempo!"**, com a mensagem de orientação da etapa, aviso "Som e vibração acionados" e o botão "Reiniciar timer".  
-* **RF13 — Navegação Sequencial Manual:** O avanço ocorre mediante confirmação explícita do usuário ("Concluí este passo"), permitindo também retornar ao passo anterior.  
-* **RF14 — Manutenção de Tela Ativa:** Durante todo o Modo "Mão na Massa", o dispositivo impede o bloqueio automático da tela. A interface mostra o indicador "Tela sempre ligada".  
-* **RF19 — Confirmação ao Sair do Preparo:** Ao tocar no X do cabeçalho ou no botão voltar do sistema (Android) durante o Modo "Mão na Massa", o app abre um modal sobre o passo atual com o título "Sair do preparo?", o texto "Você está no passo N de M. Se sair agora, o progresso e o timer em andamento serão descartados." e dois botões: **"Continuar preparando"** (ação principal, em verde, fecha o modal e mantém tudo como estava) e **"Sair do preparo"** (ação secundária, leva de volta à Bancada da receita). O modal não fecha ao tocar fora dele. Mandar o app para segundo plano não é sair do preparo.  
-* **RF20 — Conclusão da Receita:** Ao confirmar "Concluí este passo" no último passo, o app mostra a tela **"Receita pronta!"**, com o mascote comemorando em um halo rosado, confete nas cores da paleta e o texto "Seu {nome da receita} saiu do forno. Bom apetite!". Um cartão de resumo mostra o **rendimento** da escala usada, os **passos concluídos** (ex.: 6 de 6) e o **tempo total** previsto da receita (o tempo cadastrado, não o cronometrado). Os botões são **"Voltar para a estante"** (principal) e **"Ver receita"** (secundário, leva à Bancada). Ao abrir a tela, o app dispara um háptico de sucesso e uma animação curta de entrada do mascote e do confete, que respeita a opção "reduzir movimento" do sistema.
+* **RF11 — Exibição em Foco Único:** Ao iniciar o preparo, o aplicativo apresenta um passo por vez em tela escura de alto contraste e tipografia ampliada, exibindo o nome da receita, a escala em uso (ex.: Receita ×2 · 16 pãezinhos) e o progresso (ex.: Passo 2 de 6). No topo, dois botões: "<" (Minimizar preparo) e "X" (Encerrar preparo), ver RF28.  
+* **RF12 — Timer Integrado por Etapa:** Para passos com duração cadastrada, o sistema exibe um cronômetro regressivo gigante (ex.: 10:00 "restantes") com controles Play, Pause e Reiniciar. Ao término, a tela muda para o estado **"Tempo!"**, com a mensagem de orientação da etapa, aviso "Som e vibração acionados" e o botão "Reiniciar timer". O timer pertence ao preparo, não à tela: continua com o preparo minimizado, e o aviso de fim chega por notificação local quando o app está em segundo plano.  
+* **RF13 — Navegação Sequencial Manual:** O avanço ocorre mediante confirmação explícita do usuário ("Concluí este passo"), permitindo também retornar ao passo anterior. Com o preparo minimizado, o ✓ do mini card também conclui o passo.  
+* **RF14 — Manutenção de Tela Ativa:** Durante todo o Modo "Mão na Massa", o dispositivo impede o bloqueio automático da tela. A interface mostra o indicador "Tela sempre ligada". Com o preparo minimizado a tela volta ao comportamento normal do aparelho.  
+* **RF19 — Minimizar e Encerrar o Preparo:** No Modo "Mão na Massa", o "<" do cabeçalho e o botão voltar do sistema (Android) **minimizam** o preparo e levam à Estante, sem confirmação (RF28). O "X" **encerra**: abre um modal sobre o passo atual com o título "Sair do preparo?", o texto "Você está no passo N de M. Se sair agora, o progresso e o timer em andamento serão descartados." e dois botões: **"Continuar preparando"** (ação principal, em verde, fecha o modal e mantém tudo como estava) e **"Sair do preparo"** (ação secundária, encerra o preparo e leva de volta à Bancada da receita, na mesma escala). O modal não fecha ao tocar fora dele, e o voltar do Android equivale a "Continuar preparando". Mandar o app para segundo plano não é sair do preparo.  
+* **RF20 — Conclusão da Receita:** Ao confirmar "Concluí este passo" no último passo, o app mostra a tela **"Receita pronta!"**, com o mascote comemorando em um halo rosado, confete nas cores da paleta e o texto "Seu {nome da receita} saiu do forno. Bom apetite!". Um cartão de resumo mostra o **rendimento** da escala usada, os **passos concluídos** (ex.: 6 de 6) e o **tempo total**: o tempo real do preparo, contado do início (sem esse dado, o previsto da receita). Os botões são **"Voltar para a estante"** (principal) e **"Ver receita"** (secundário, leva à Bancada). Ao abrir a tela, o app dispara um háptico de sucesso e uma animação curta de entrada do mascote e do confete, que respeita a opção "reduzir movimento" do sistema.
+
+## **2.5 Medidas, Calculadora e Preparo em Andamento (v1.5)**
+
+* **RF25 — Medidas Caseiras na Bancada (v1.5):** Abaixo da dica "Toque na quantidade para calcular pelo que você tem", o seletor **"Original | Medidas caseiras"** troca a escrita das quantidades (de "600 g" para "5 xícaras", de "10 g" para "1 col. sopa"). A conversão vem depois da escala (×2 etc.). Ficam como estão: "un", pitada, "a gosto", unidades que já são caseiras e ingredientes em g sem densidade conhecida. A nota "Valores aproximados · 1 xícara = 240 ml" aparece só neste modo. O modo vale só enquanto a Bancada está aberta e começa em "Original". O cálculo reverso (RF07) funciona nos dois modos; "Faltam ingredientes" e o Mão na massa não mudam. As quantidades são lidas por extenso para o leitor de tela ("um terço de xícara"). Regras de unidade, arredondamento e densidade em [`medidas.md`](medidas.md). Figma: G1.  
+* **RF26 — Calculadora (v1.5):** Aba própria, o conversor de medidas ("Sem medidor? A gente te ajuda!"). Um cartão mostra o ingrediente (começa em Óleo vegetal, "toque para trocar o ingrediente"), o campo de valor aceita vírgula ou ponto, e os chips de unidade (g, ml, xícara, col. sopa, col. chá) ficam num carrossel. A seção "Equivale a" tem quatro caixas: colher de sopa, colher de chá, xícara e, como quarta, "Peso" (entrada em volume) ou "Volume" (entrada em peso). A nota diz "Valores aproximados: o peso depende do ingrediente e de como ele é medido." A "Referência rápida" mostra o peso de 1 xícara (240 ml) de quatro ingredientes. Figma: G2.  
+  * **Escolha do ingrediente (G9):** folha de baixo com busca ("Buscar ingrediente") e filtro por categoria, só com ingredientes de densidade conhecida.  
+  * **Valor inválido (G10):** zero, negativo ou texto inválido mostram traços e "Digite um valor maior que zero."; o campo vazio tem o mesmo visual, sem a mensagem.  
+  * Funciona offline, não grava nada e não lembra o último ingrediente nem a última unidade. Os resultados são lidos numa região viva quando o valor assenta.  
+* **RF27 — Atalho da Calculadora no Mão na Massa (v1.5):** O botão da calculadora, entre "Passo anterior" e "Concluí este passo", abre uma gaveta "Conversor" sem sair do preparo. Ela mostra o selo do timer do passo ("mm:ss rodando" ou "pausado"; "Tempo!" quando acaba), os ingredientes da receita com densidade conhecida ("Da receita") na escala do preparo, o campo de valor, as unidades e as quatro caixas de resultado. Abrir e fechar a gaveta não mexe no passo nem no timer. Figma: G4.  
+* **RF28 — Preparo em Andamento (v1.5):** O preparo pode ficar em segundo plano enquanto a pessoa usa o app. O "<" do topo **minimiza** (leva à Estante, sem confirmar) e o "X" **encerra** (com confirmação, RF19). Com o preparo minimizado, um **mini card** flutua acima da barra, na Estante, no Guia de trocas e na Calculadora, com o passo, o nome da receita, o relógio e um ✓ que conclui o passo; ao acabar o tempo, vira o aviso "Tempo! {passo}". Tocar no card, ou em "Mão na massa" da mesma receita, retoma de onde parou. Começar **outra** receita com um preparo ativo abre o modal "Já tem um preparo em andamento", com "Voltar ao preparo" e "Encerrar e começar este". O preparo só existe na memória do app: fechar o app o perde. Estados e transições em [`preparo-ativo.md`](preparo-ativo.md). Figma: G3, G5, G6 e G7 (fluxo H).  
+* **RF29 — Modo de Preparo na Bancada (v1.5):** Depois dos ingredientes, a seção "Modo de preparo" mostra a contagem ("6 passos"), a dica "Dê uma olhada antes de começar. Na hora, o Mão na massa guia você passo a passo." e um cartão por passo, com número, título e instrução. Os textos não escalam com o "×2". O botão "Mão na massa" fica fixo no rodapé e some com o teclado aberto. Sem passos, a seção some e o botão fica desabilitado, com o aviso "Esta receita ainda não tem passos para preparar." Figma: C1 e G1.  
+* **RF30 — Vídeo da Receita (v1.5):** Quando a receita tem "Link do vídeo de referência", a Bancada mostra, abaixo do nível e do tempo, o card "Assistir ao vídeo", com "Abre no YouTube" ou "Abre no navegador". O toque abre o link fora do app (não há player). Só abrem endereços http e https, e o formulário recusa outros esquemas. Se não abrir: "Não deu para abrir o vídeo." Figma: G8.  
 
 # **3\. Requisitos Não Funcionais (RNF)**
 
@@ -160,44 +192,47 @@ Pessoas que cozinham e assam em casa para si ou para a família, consumindo rece
 
 * **RN01 — Obrigatoriedade do Rendimento Base:** Nenhuma receita pode ser salva sem a definição explícita de seu rendimento numérico e unidade correspondente, garantindo a integridade matemática dos cálculos posteriores.  
 * **RN02 — Fórmula de Escalonamento:** O fator de escala (\$F\$) é definido por \$F \= \\text{Quantidade Desejada} / \\text{Quantidade Base}\$. No cálculo reverso a partir de um ingrediente \$i\$, \$F \= \\text{Disponível}\_i / \\text{Base}\_i\$, e o novo rendimento é dado por \$\\text{Rendimento Base} \\times F\$.  
-* **RN03 — Execução Única:** O sistema permite executar apenas uma receita por vez no Modo "Mão na Massa", podendo esta estar multiplicada ou fracionada em múltiplos lotes.  
+* **RN03 — Execução Única:** O sistema permite executar apenas uma receita por vez no Modo "Mão na Massa", podendo esta estar multiplicada ou fracionada em múltiplos lotes. Isso vale também com o preparo minimizado: ele continua sendo o único, e começar outra receita pede para voltar a ele ou encerrá-lo (RF28).  
 * **RN04 — Proteção de Receitas Nativas vs. Receitas do Usuário:** Receitas nativas do app são somente leitura em sua estrutura base (ingredientes originais, passos e rendimento base), mas suportam todas as funcionalidades de recálculo dinâmico e preparo guiado. Apenas receitas criadas pelo usuário possuem permissão de edição e exclusão.  
 * **RN05 — Exclusão em Duas Etapas:** Excluir uma receita a move para a Lixeira, com confirmação em modal. Ela pode ser restaurada por 30 dias; a exclusão definitiva (manual ou automática após 30 dias) é irreversível e também exige confirmação. Remover uma receita nativa de "Minhas Receitas" não a exclui do catálogo.  
 * **RN06 — Ícone Obrigatório por Categoria:** Toda receita criada pelo usuário deve ter um ícone de categoria selecionado; a categoria da receita é definida pelo ícone escolhido.
 
 * **RN07 — Mínimo de Ingredientes e Passos:** Toda receita deve ter pelo menos 1 ingrediente e 1 passo. A remoção do último item de cada lista é bloqueada na interface (botão desabilitado com legenda explicativa).  
-* **RN08 — Uso sem Conta:** O usuário pode entrar com "Continuar sem conta"; nesse caso os dados ficam apenas no aparelho e o perfil não fica disponível até a criação de uma conta.  
-* **RN09 — Sair do Preparo Descarta o Progresso:** Confirmar a saída do Modo "Mão na Massa" descarta o passo atual, os passos concluídos e qualquer timer em andamento; o app não guarda um preparo pela metade. Ao concluir a receita (RF20) o estado do preparo também é limpo, de modo que o próximo preparo sempre começa no passo 1 (reforça a RN03).
+* **RN08 — Uso sem Conta:** O usuário pode entrar com "Continuar sem conta"; nesse caso os dados ficam apenas no aparelho e o Perfil mostra só o convite para criar uma conta, a Lixeira e os textos legais.  
+* **RN09 — Preparo em Andamento (v1.5):** O preparo pode ficar em andamento enquanto o app está aberto: minimizar com o "<" mantém o passo atual, o timer e o aviso agendado. Encerrar com o "X" confirmado descarta o passo atual, os passos concluídos e qualquer timer; ao concluir a receita (RF20) o preparo também é limpo, e o próximo sempre começa no passo 1. O preparo também é encerrado quando a receita é editada, apagada ou vai para a lixeira, e ao sair da conta ou excluí-la. Nada é gravado no aparelho: fechar o app encerra o preparo (a regra "sair do preparo descarta tudo" da v1.3 está superada).
 
 # **5\. Stack Tecnológica Recomendada (Expo Go)**
 
 * **Framework:** React Native \+ TypeScript \+ Expo SDK  
 * **Navegação:** Expo Router (navegação baseada em arquivos)  
 * **Persistência Local:** expo-sqlite ou @react-native-async-storage/async-storage  
-* **Recursos Nativos Expo:** expo-keep-awake (tela ativa), expo-notifications (alertas de timer), expo-haptics (vibração tátil), expo-font (carregar fontes locais)  
+* **Recursos Nativos Expo:** expo-keep-awake (tela ativa), expo-notifications (alertas de timer), expo-audio (toque do fim do timer), expo-haptics (vibração tátil), expo-font (carregar fontes locais)  
 * **Animações e UI:** react-native-reanimated, @expo-google-fonts/caprasimo e @expo-google-fonts/baloo-2, react-native-svg (ícones ilustrados e logo), lucide-react-native (ícones de interface)  
 * **Foto de perfil (v1.2):** expo-image-picker volta ao MVP somente para o avatar. Não há foto de capa de receita nem de perfil de capa.  
+* **Conta na nuvem (v1.4):** Firebase (Authentication e Firestore), carregado só quando configurado. Ver [`nuvem.md`](nuvem.md).  
 * **Sessão e conta:** expo-secure-store para guardar a sessão. O local onde a conta e a senha são armazenadas depende da decisão registrada na seção 8.  
 * **Fonte do nome do app:** a Super Water não está no Google Fonts e **não é carregada pelo app**. O nome "Miolo" só aparece no logo e no cabeçalho e vem exportado como SVG (ver [licenças](licencas.md#super-water)).
 
 # **6\. Fluxo de Telas (Arquitetura de Navegação)**
 
-A navegação inferior tem duas abas: **Estante** e **Trocas**. O cabeçalho exibe o nome "Miolo" e o avatar do usuário. No Figma, o protótipo está organizado em cinco fluxos (A a E), listados abaixo.
+A navegação inferior tem **quatro abas**, sem rótulos visíveis: **Estante**, **Trocas**, **Calculadora** e **Perfil**, com o botão "+" no centro. O cabeçalho exibe o nome "Miolo". No Figma, o protótipo está organizado nos fluxos A a E, G e H, listados abaixo. As rotas estão em [`rotas.md`](rotas.md).
 
 0. **Entrada (fluxo A):** Splash animado → Login → Cadastro (ou "Continuar sem conta" direto para a Estante).  
 1. **Estante de Receitas (Home):** Abas Catálogo / Minhas Receitas, busca e chips de categoria, cards com ícone. Inclui o estado vazio de "Minhas Receitas".  
-2. **Guia de Trocas Rápidas (Aba Secundária):** Busca, filtros e cards de substituição com ícone.  
-3. **Bancada da Receita (Detalhes e Planejamento):** Seletor de rendimento, checklist "Separe na bancada" e botão "Mão na massa".  
+2. **Guia de Trocas Rápidas (aba):** Busca, filtros e cards de substituição com ícone.  
+   * **Calculadora (aba, fluxo G):** conversor de medidas (G2), com escolha de ingrediente (G9) e valor inválido (G10). RF26.  
+3. **Bancada da Receita (Detalhes e Planejamento):** Seletor de rendimento, seletor "Original / Medidas caseiras" (G1), card de vídeo (G8), checklist "Separe na bancada", modo de preparo e botão "Mão na massa" fixo no rodapé. Aviso "Faltam ingredientes" (C7).  
 4. **Cálculo Reverso:** Tela aberta ao tocar na quantidade de um ingrediente.  
-5. **Modo Mão na Massa (Execução):** Card único por etapa, timer gigante e navegação sequencial, com o estado "Tempo!" ao fim do cronômetro.  
-   * **Sair do preparo (modal, C5):** aberto pelo X do cabeçalho ou pelo voltar do Android (RF19).  
+5. **Modo Mão na Massa (Execução):** Card único por etapa, timer gigante e navegação sequencial, com o estado "Tempo!" ao fim do cronômetro, os botões "<" e "X" no topo (G3) e o atalho da calculadora, que abre a gaveta do conversor (G4, RF27).  
+   * **Sair do preparo (modal, C5):** aberto pelo X do cabeçalho (RF19).  
    * **Receita pronta (C6):** tela de comemoração ao concluir o último passo (RF20).  
 6. **Formulário de Receita (Criar):** "Nova receita", em três etapas (Dados, Ingredientes, Passos), com seletor de ícone/categoria.  
 7. **Editar Receita:** Mesmo formulário, preenchido, com "Salvar alterações" e "Excluir receita".  
 8. **Modal "Mover para a lixeira":** Confirmação sobre a lista de "Minhas Receitas".  
-9. **Meu perfil e Editar foto (fluxo E):** Aberto pelo avatar; "Editar foto" é um sheet sobre o perfil.  
+9. **Meu perfil (fluxo E):** Aba Perfil da barra; "Editar perfil" e "Alterar foto" abrem por cima (RF17).  
 10. **Lixeira (fluxo E):** Lista com restaurar/excluir de vez, modal "Excluir de vez?" e estado vazio.  
-11. **Formulário com mínimo de 1 (fluxo D):** Variante com remoção de ingrediente/passo desabilitada.
+11. **Formulário com mínimo de 1 (fluxo D):** Variante com remoção de ingrediente/passo desabilitada.  
+12. **Preparo em andamento (fluxo H):** Mão na massa com os atalhos do topo (G3) e a gaveta da calculadora (G4), Estante com o preparo minimizado (G5), Guia de trocas com o aviso "Tempo!" (G6) e o modal "Já tem um preparo em andamento" (G7). RF28 e [`preparo-ativo.md`](preparo-ativo.md).
 
 # **7\. Design System (Figma como fonte de verdade)**
 
@@ -220,7 +255,7 @@ A navegação inferior tem duas abas: **Estante** e **Trocas**. O cabeçalho exi
 
 ## **7.3 Componentes reutilizáveis**
 
-Abas Catálogo e Minhas Receitas, Navbar, Card catálogo, Card Receitas, Ingredientes Checklist, Barra de busca, Card de Passo, Card Ingrediente e **Modal de confirmação** (título, texto, ação destrutiva e ação de cancelar), usado em "Mover para a lixeira" e "Excluir de vez". Na v1.2 entram também o cabeçalho de card com ícone de lixeira (Card Ingrediente e Card de Passo), o sheet de foto, o logo em 3 versões e o ilustrado de mascote com utensílios nas telas de entrada. Na v1.3 entra o **mascote comemorando** (`Mascote/Comemorando`). O modal "Sair do preparo?" parte do Modal de confirmação, com o ícone trocado e a ação principal em verde em vez de destrutiva.
+Abas Catálogo e Minhas Receitas, Navbar, Card catálogo, Card Receitas, Ingredientes Checklist, Barra de busca, Card de Passo, Card Ingrediente e **Modal de confirmação** (título, texto, ação destrutiva e ação de cancelar), usado em "Mover para a lixeira" e "Excluir de vez". Na v1.2 entram também o cabeçalho de card com ícone de lixeira (Card Ingrediente e Card de Passo), o sheet de foto, o logo em 3 versões e o ilustrado de mascote com utensílios nas telas de entrada. Na v1.3 entra o **mascote comemorando** (`Mascote/Comemorando`). Na v1.5 a **Navbar** passa a ter quatro abas e quatro estados (uma aba ativa por vez, com o ícone em creme e um pontinho), entra o **mini card** do preparo minimizado (selo "2/6", receita, passo, relógio, barra de segmentos e ✓; vira aviso coral "Tempo!"; o estado "Sem timer" está **pendente de desenho**), e os chips ganham o carrossel de unidades da Calculadora e o chip de escolha de ingrediente. O modal "Sair do preparo?" parte do Modal de confirmação, com o ícone trocado e a ação principal em verde em vez de destrutiva.
 
 ## **7.4 Biblioteca de ícones**
 
@@ -241,12 +276,16 @@ Estilo ilustrado, formas chapadas sem contorno, 3 a 4 tons da paleta, sobre azul
 # **8\. Pendências e Pontos de Atenção**
 
 * **Decisão registrada, fonte Super Water:** não é embarcada no app; o nome "Miolo" vem do SVG. Continua em aberto confirmar a licença para o desenho do nome, porque as fontes consultadas divergem (ver [licenças](licencas.md#super-water)).  
-* Definir se os ícones de receitas nativas serão ligados à receita por um campo `icone` no banco local (recomendado) ou por categoria.  
+* **Decisão registrada, ícone da receita:** cada receita guarda o ícone num campo `icone` do banco local; receitas do usuário usam o ícone da categoria.  
 * **Decisão registrada, conta de usuário (v1.4):** conta na nuvem com Firebase, em etapas (issue #31): base, login, sincronização e fechamento. O SQLite continua sendo a base local, e o app segue funcionando offline e sem conta. O login na nuvem (RF21), a sincronização (RF22) e a exclusão dos dados (RF23) estão feitos; a conta local, sem recuperação de senha, vale quando o serviço não está configurado. Ver [`nuvem.md`](nuvem.md).  
 * Foto de capa enviada pelo usuário não entra na v1.2 e segue como candidata a uma versão futura.  
-* **Decisão registrada, sair do preparo (v1.3):** sair descarta o progresso (RN09). Se, ao testar o app na cozinha, isso se mostrar frustrante (por exemplo, após o timer de uma massa que já está descansando), avaliar "pausar e retomar depois", que exigiria guardar o preparo no banco local.  
-* **Tempo total na tela "Receita pronta!":** mostra o tempo previsto da receita, não o tempo real gasto. Medir o tempo real do preparo fica como melhoria futura.  
+* **Decisão superada, sair do preparo (v1.3):** "sair descarta o progresso" deixou de valer na v1.5. **Nova decisão (v1.5):** o preparo pode ficar em andamento, minimizado, enquanto o app está aberto (RN09, RF28). Continua em aberto guardar o preparo no aparelho para sobreviver ao app fechado (hoje ele se perde); se isso incomodar na cozinha, guardar só no aparelho, sem nuvem.  
+* **Tempo total na tela "Receita pronta!":** mostra o tempo real do preparo, contado do início (inclui o tempo minimizado); sem esse dado, o previsto da receita.  
 * **Ligação do prompt/protótipo:** no Figma, a tela C6 não tem link vindo do C3 (que mostra o passo 2 de 6); ela é alcançada ao concluir o último passo. A implementação deve fazer essa ligação.  
 * Revisar com quem entende de direito digital os Termos de uso e a Política de privacidade (RF24) antes de publicar nas lojas.  
 * Acessibilidade: confirmar contraste do texto creme sobre o fundo Morango no splash e oferecer a versão sem animação (RF15).  
-* Criar variante "desabilitado" nos componentes Card Ingrediente e Card de Passo.
+* Criar variante "desabilitado" nos componentes Card Ingrediente e Card de Passo.  
+* **Densidades numa balança (#45):** os valores da tabela de [`medidas.md`](medidas.md) vêm do protótipo e de uma tabela estrangeira e não foram pesados. Conferir numa balança e decidir a fonte definitiva e a licença.  
+* **Textos dos passos 1 e 3 a 6 do exemplo (#49):** no protótipo só o texto do passo 2 do "Pão de leite macio" veio do app; os outros cinco foram escritos à mão. Rever.  
+* **"Sem timer" no mini card (#52, #56):** o app mostra "Sem timer", mas o estado ainda não foi desenhado no protótipo.  
+* **Rodar o protótipo (#56):** os fluxos G e H foram conferidos pelos nomes e posições, mas ainda não rodaram como protótipo.

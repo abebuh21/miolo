@@ -7,7 +7,6 @@ type ProgressBarProps = {
   total: number;
 };
 
-/** Um segmento por passo: concluídos, atual e restantes. */
 export function ProgressBar({ atual, total }: ProgressBarProps) {
   return (
     <View

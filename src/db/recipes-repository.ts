@@ -381,7 +381,6 @@ export async function contarMinhasReceitas(db: SQLiteDatabase, usuarioId: number
 
 export type ContagemDoUsuario = { criadas: number; salvas: number; naLixeira: number };
 
-/** Números do perfil: criadas por você, salvas do catálogo e itens na lixeira. */
 export async function contarDoUsuario(
   db: SQLiteDatabase,
   usuarioId: number,

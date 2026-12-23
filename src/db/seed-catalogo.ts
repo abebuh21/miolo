@@ -11,7 +11,6 @@ export const CATALOGO_VERSAO = 3;
 
 const CHAVE_DA_VERSAO = 'catalogo_versao';
 
-/** Uma receita como está escrita em `catalogo.json`. */
 export type ItemCatalogo = {
   id_catalogo: number;
   slug: string;

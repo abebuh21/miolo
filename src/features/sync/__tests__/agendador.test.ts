@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { criarAgendador, ESTADO_INICIAL, type EstadoDaSincronizacao } from '../agendador';
 import { textoDaSituacao, textoForaDoLimite, tomDaSituacao } from '../textos';
 

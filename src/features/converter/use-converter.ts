@@ -18,7 +18,6 @@ type Opcoes = {
   unidadeInicial?: UnidadeDeMedida;
 };
 
-/** O estado do conversor: ingrediente, valor digitado, unidade e o que a tela mostra. */
 export function useConversor({
   ingredienteInicial = PADRAO_DO_CONVERSOR.ingrediente,
   valorInicial = PADRAO_DO_CONVERSOR.valor,
@@ -33,7 +32,6 @@ export function useConversor({
     [texto, unidade, ingrediente],
   );
 
-  /** Troca o ingrediente e põe a unidade em que ele costuma ser medido: ml para líquido, g para o resto. */
   const escolherIngrediente = (nome: string) => {
     setIngrediente(nome);
     setUnidade(unidadeUsualDoIngrediente(nome));

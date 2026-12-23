@@ -18,15 +18,11 @@ type QuantityCardProps = {
   onChangeText: (texto: string) => void;
   unidade: UnidadeDeMedida;
   onSelecionarUnidade: (unidade: UnidadeDeMedida) => void;
-  /** Mensagem curta abaixo do campo. */
   erro?: string | null;
-  /** Sem o cartão em volta. */
   plano?: boolean;
-  /** A cor da unidade escolhida. */
   tomDosChips?: TomDoChip;
 };
 
-/** O valor a converter e as unidades. */
 export function QuantityCard({
   texto,
   onChangeText,

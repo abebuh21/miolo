@@ -30,7 +30,6 @@ const AREA_DO_MASCOTE = 240;
 type DoneScreenProps = {
   id: number;
   quantidade?: string;
-  /** Segundos que o preparo levou, vindos da rota. */
   duracaoSeg?: string;
 };
 

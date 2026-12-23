@@ -47,7 +47,6 @@ export function CookButton({
     abrirPreparo(String(quantidade));
   };
 
-  /** Antes de abrir o preparo, avisa dos itens por separar, se houver. */
   const comecarOuAvisar = () => {
     const faltantes = resumirFaltantes(ingredientes, marcados);
     if (faltantes) setAviso(faltantes);

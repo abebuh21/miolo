@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 /// <reference types="node" />
 import type { SQLiteDatabase } from 'expo-sqlite';
 

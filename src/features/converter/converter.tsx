@@ -14,7 +14,6 @@ import { ResultCard } from './result-card';
 import { useConversor } from './use-converter';
 
 type ConversorProps = {
-  /** O ingrediente em que o conversor começa. */
   ingredienteInicial?: string;
   valorInicial?: string;
   unidadeInicial?: UnidadeDeMedida;
@@ -22,7 +21,6 @@ type ConversorProps = {
   ingredientes?: readonly OpcaoDeIngrediente[];
 };
 
-/** O conversor inteiro: ingrediente, valor com unidades, as quatro caixas e a nota. */
 export function Conversor({
   ingredientes = INGREDIENTES_DO_CONVERSOR,
   ...inicial

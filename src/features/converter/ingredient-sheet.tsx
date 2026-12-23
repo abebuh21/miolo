@@ -41,17 +41,14 @@ const LINHAS_INICIAIS = 8;
 type IngredientSheetProps = {
   visivel: boolean;
   ingredientes: readonly OpcaoDeIngrediente[];
-  /** O ingrediente em uso, marcado na lista. */
   selecionado: string;
   onEscolher: (nome: string) => void;
   onFechar: () => void;
   /** As categorias do filtro, sem a "Todas". Sem elas, as do conversor. */
   categorias?: readonly string[];
-  /** Uma dica que fica logo abaixo da lista, sempre à vista. */
   aviso?: string;
 };
 
-/** Folha de baixo com busca e a lista de ingredientes. Fecha arrastando a alça para baixo. */
 export function IngredientSheet({ visivel, onFechar, ...resto }: IngredientSheetProps) {
   return (
     <Modal

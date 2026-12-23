@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 
-/** `true` enquanto o teclado está aberto. */
 export function useKeyboardVisible() {
   const [visivel, setVisivel] = useState(false);
 

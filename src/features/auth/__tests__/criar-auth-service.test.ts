@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import type { DependenciasDoAuth } from '../auth-service';
 import { criarAuthService } from '../criar-auth-service';
 

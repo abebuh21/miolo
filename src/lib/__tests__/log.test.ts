@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { registrarAviso, registrarDebug, registrarErro } from '../log';
 
 const ambiente = globalThis as unknown as { __DEV__: boolean };

@@ -44,7 +44,6 @@ export function iconeDoIngrediente(nome: string): IconeTroca | null {
   return ICONE_POR_INGREDIENTE[referencia];
 }
 
-/** O rosa de fundo dos ícones de ingrediente. */
 const FUNDO_DOS_ICONES = '#F7D6CE';
 
 /** Refaz o desenho do ícone com outra cor de fundo; as demais cores ficam como estão. */

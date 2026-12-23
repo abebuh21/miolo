@@ -16,7 +16,6 @@ type IngredientCardProps = {
   onPress: () => void;
 };
 
-/** O ingrediente escolhido. Tocar abre a escolha de outro. */
 export const IngredientCard = forwardRef<ComponentRef<typeof Pressable>, IngredientCardProps>(function IngredientCard(
   { nome, onPress },
   ref,

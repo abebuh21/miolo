@@ -37,6 +37,8 @@ Tudo fica em `src/features/cook-mode/`.
 
 ## Preparo em andamento
 
+Os estados, as transições e o que é guardado estão em [`preparo-ativo.md`](preparo-ativo.md). Aqui ficam os detalhes que tocam o timer.
+
 O Mão na massa deixou de ser uma tela que se descarta ao sair: o estado do preparo (receita, escala, passos, passo atual, timer) fica em `active-prep.ts`, fora da árvore de componentes, e existe um preparo por vez.
 
 - **"<" minimiza.** Leva à Estante e mantém tudo: passo, timer, notificação agendada e alarme. O mini card aparece acima da barra de abas, só na Estante, no Guia de trocas e na Calculadora.

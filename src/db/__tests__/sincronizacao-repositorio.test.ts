@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { paraDocumento, type ReceitaSincronizavel } from '@/features/sync/documento';

@@ -10,7 +10,6 @@ type TimerControlsProps = {
   onIniciar: () => void;
   onPausar: () => void;
   onReiniciar: () => void;
-  /** Aviso discreto, quando as notificações estão desligadas. */
   aviso?: string | null;
 };
 

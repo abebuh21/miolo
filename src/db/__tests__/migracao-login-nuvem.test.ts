@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { conferirSenha, SENHA_NA_NUVEM } from '@/features/auth/password-hash';
 
 import { migrarBanco } from '../migrations';

@@ -40,9 +40,11 @@ Tocar numa receita abre a Bancada. Em "Quanto você quer fazer?", os botões −
 
 Também dá para fazer a conta ao contrário: toque na quantidade de um ingrediente, informe quanto você tem, e o app diz quanto da receita dá para fazer (cálculo reverso).
 
+O seletor "Original | Medidas caseiras" troca gramas por xícaras e colheres, e a aba Calculadora converte medidas à parte. As regras, os números e a fonte das densidades estão em `docs/medidas.md`. A Bancada também lista o modo de preparo e mostra o card "Assistir ao vídeo" quando a receita tem link.
+
 ## Mão na massa
 
-O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na escala escolhida. Se ainda houver ingredientes sem marcar, um aviso mostra o que falta (até 3 nomes e "e mais N") e deixa escolher entre "Separar os itens" e "Começar assim mesmo"; com tudo marcado, vai direto. A tela fica ligada, nada avança sozinho e o progresso só existe em memória: abrir de novo recomeça no passo 1. Sair pelo X ou pelo botão voltar do Android pede confirmação. Ao concluir o último passo, a tela "Receita pronta!" mostra o resumo. Passos com duração têm um timer com Play, Pause e Reiniciar, que avisa o fim com tela "Tempo!", vibração e uma notificação local (detalhes e como testar no Expo Go em `docs/timer.md`). A lógica pura está em `src/features/cook-mode`.
+O botão "Mão na massa", no fim da Bancada, abre o preparo passo a passo na escala escolhida. Se ainda houver ingredientes sem marcar, um aviso mostra o que falta (até 3 nomes e "e mais N") e deixa escolher entre "Separar os itens" e "Começar assim mesmo"; com tudo marcado, vai direto. A tela fica ligada e nada avança sozinho. O "<" (ou o voltar do Android) minimiza o preparo e leva à Estante: ele continua em andamento, com um mini card acima da barra de abas, e dá para retomar de onde parou. O "X" encerra, depois de confirmar. Só há um preparo por vez, e ele só existe em memória: fechar o app o perde. Ao concluir o último passo, a tela "Receita pronta!" mostra o resumo. Estados e regras em `docs/preparo-ativo.md`. Passos com duração têm um timer com Play, Pause e Reiniciar, que avisa o fim com tela "Tempo!", vibração e uma notificação local (detalhes e como testar no Expo Go em `docs/timer.md`). A lógica pura está em `src/features/cook-mode`.
 
 ## Splash
 
@@ -68,7 +70,7 @@ O marcador no card do catálogo salva a receita em Minhas Receitas, com o selo "
 
 ## Catálogo e ilustrações
 
-O app vem com 32 receitas, em `src/data/catalogo.json` (versão legível em `docs/catalogo.md`). Para alterar uma delas, ver "Como alterar uma receita" em `docs/banco-de-dados.md`.
+O app vem com 132 receitas, em 10 categorias, em `src/data/catalogo.json` (versão legível em `docs/catalogo.md`). Para alterar uma delas, ver "Como alterar uma receita" em `docs/banco-de-dados.md`.
 
 Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os componentes em `src/features/recipes/icons` são gerados a partir desses arquivos: não os edite à mão. Depois de mudar um SVG, rode `npm run icones` (usa o SVGR via `npx`, então precisa de internet na primeira vez).
 
@@ -88,8 +90,9 @@ Cada receita tem uma ilustração em `assets/icons/receitas/<slug>.svg`. Os comp
 - `src/lib`: utilitários do app, como o registrador de erros (em produção, só o contexto e o nome do erro)
 - `scripts`: utilitários, como o gerador das ilustrações
 - `src/theme`: cores, tipografia, espaçamentos, raios e sombras do design system. As telas importam tudo de `@/theme`
-- `docs/PRD.md`: requisitos (v1.4)
-- `docs/design`: links e notas do design
+- `docs/PRD.md`: requisitos (v1.5)
+- `docs/medidas.md`, `docs/preparo-ativo.md`: regras das medidas caseiras e do preparo em andamento
+- `docs/design`: a estrutura do protótipo no Figma
 
 ## Fluxo de trabalho
 

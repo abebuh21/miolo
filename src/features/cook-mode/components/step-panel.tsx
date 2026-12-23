@@ -18,7 +18,6 @@ type StepPanelProps = {
   passo: Passo;
   numero: number;
   tituloRef: Ref<ComponentRef<typeof Text>>;
-  /** Mostra o aviso de notificações desligadas abaixo dos controles. */
   avisarSemNotificacao: boolean;
 };
 

@@ -9,11 +9,9 @@ import { MiniCard } from './mini-card';
 const ABAS_COM_CARD: readonly string[] = ['index', 'trocas', 'calculadora'];
 
 type MiniCardDasAbasProps = {
-  /** Nome da rota da aba em foco. */
   rota: string;
 };
 
-/** O mini card acima da barra de abas: só com o preparo minimizado, e só na Estante, nas Trocas e na Calculadora. */
 export function MiniCardDasAbas({ rota }: MiniCardDasAbasProps) {
   const minimizado = usePreparoMinimizado();
 

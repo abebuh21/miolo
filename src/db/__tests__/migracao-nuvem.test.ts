@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { randomUUID } from 'expo-crypto';
 
 import { migrarBanco } from '../migrations';

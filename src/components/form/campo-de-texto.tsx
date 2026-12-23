@@ -20,7 +20,6 @@ type CampoDeTextoProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   rotulo: string;
   erro?: string;
   dica?: string;
-  /** Campo de senha: ganha o botão de mostrar e ocultar. */
   senha?: boolean;
   somenteLeitura?: boolean;
   style?: StyleProp<ViewStyle>;

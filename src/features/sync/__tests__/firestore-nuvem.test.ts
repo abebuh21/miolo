@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { criarNuvemDoFirestore } from '../firestore-nuvem';
 
 /** Só o que é lógica nossa sobre o SDK: a ordem e as páginas da exclusão, e a conferência da conta. */

@@ -43,9 +43,7 @@ const CATEGORIA_POR_NOME: Readonly<Record<string, CategoriaDeIngrediente>> = {
 
 export type OpcaoDeIngrediente = {
   nome: string;
-  /** Outros nomes que a busca também encontra. */
   apelidos: readonly string[];
-  /** Para o filtro da folha de escolha. */
   categoria?: string;
   /** O ícone das trocas, quando a lista vem delas; sem ele, o ícone é achado pelo nome. */
   slug?: string;

@@ -8,7 +8,6 @@ import { usePreparoAtivo } from '../use-active-prep';
 
 type OutroPreparoModalProps = {
   visivel: boolean;
-  /** Receita que a pessoa tentou começar. */
   receitaId: number;
   tituloDaReceita: string;
   onVoltarAoPreparo: () => void;

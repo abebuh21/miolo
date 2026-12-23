@@ -27,7 +27,6 @@ export function atualizar(timer: EstadoDoTimer, agora: number): EstadoDoTimer {
   return { ...timer, restanteMs };
 }
 
-/** Começa do parado ou retoma do pausado. */
 export function iniciar(timer: EstadoDoTimer, agora: number): EstadoDoTimer {
   if (timer.status !== 'parado' && timer.status !== 'pausado') return timer;
   return { ...timer, status: 'rodando', fimEm: agora + timer.restanteMs };
@@ -45,7 +44,6 @@ export function reiniciar(timer: EstadoDoTimer): EstadoDoTimer {
   return { ...timer, status: 'parado', restanteMs: timer.duracaoMs, fimEm: null };
 }
 
-/** De 0 a 1. */
 export function fracaoRestante(timer: EstadoDoTimer): number {
   if (timer.duracaoMs <= 0) return 0;
   return Math.min(Math.max(timer.restanteMs / timer.duracaoMs, 0), 1);
