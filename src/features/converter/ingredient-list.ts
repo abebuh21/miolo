@@ -9,6 +9,9 @@ export const CATEGORIAS_DE_INGREDIENTE = [
   'Farinhas',
   'Fermentos',
   'Açúcares',
+  'Chocolates',
+  'Grãos e massas',
+  'Frutas',
 ] as const;
 export type CategoriaDeIngrediente = (typeof CATEGORIAS_DE_INGREDIENTE)[number];
 
@@ -18,6 +21,9 @@ const CATEGORIA_POR_NOME: Readonly<Record<string, CategoriaDeIngrediente>> = {
   leite: 'Laticínios',
   'leite em pó': 'Laticínios',
   'leite condensado': 'Laticínios',
+  'leite de coco': 'Laticínios',
+  leitelho: 'Laticínios',
+  'requeijão cremoso': 'Laticínios',
   'creme de leite': 'Laticínios',
   iogurte: 'Laticínios',
   'cream cheese': 'Laticínios',
@@ -25,11 +31,16 @@ const CATEGORIA_POR_NOME: Readonly<Record<string, CategoriaDeIngrediente>> = {
   'queijo ralado': 'Laticínios',
   manteiga: 'Gorduras',
   'óleo vegetal': 'Gorduras',
+  'óleo de coco': 'Gorduras',
+  'pasta de amendoim': 'Gorduras',
   azeite: 'Gorduras',
   banha: 'Gorduras',
   'gordura vegetal': 'Gorduras',
   'farinha de trigo': 'Farinhas',
   'farinha integral': 'Farinhas',
+  'farinha com fermento': 'Farinhas',
+  'farinha de rosca': 'Farinhas',
+  'polvilho azedo': 'Farinhas',
   'amido de milho': 'Farinhas',
   'fubá': 'Farinhas',
   'fermento biológico seco': 'Fermentos',
@@ -39,6 +50,13 @@ const CATEGORIA_POR_NOME: Readonly<Record<string, CategoriaDeIngrediente>> = {
   'açúcar mascavo': 'Açúcares',
   'açúcar de confeiteiro': 'Açúcares',
   mel: 'Açúcares',
+  melado: 'Açúcares',
+  'chocolate meio amargo': 'Chocolates',
+  'gotas de chocolate': 'Chocolates',
+  'arroz branco': 'Grãos e massas',
+  quinoa: 'Grãos e massas',
+  'coco ralado': 'Frutas',
+  'castanhas picadas': 'Frutas',
 };
 
 export type OpcaoDeIngrediente = {

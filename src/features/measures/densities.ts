@@ -70,7 +70,7 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   { nome: 'fubá', apelidos: ['fubá de milho', 'fubá mimoso'], densidade: 0.583, fonte: 'king-arthur', conferido: false },
   { nome: 'leite condensado', apelidos: [], densidade: 1.319, fonte: 'king-arthur', conferido: false },
   { nome: 'creme de leite', apelidos: ['creme de leite fresco', 'creme de leite para a cobertura'], densidade: 0.959, fonte: 'king-arthur', conferido: false },
-  { nome: 'chocolate meio amargo', apelidos: ['chocolate picado'], densidade: 0.719, fonte: 'king-arthur', conferido: false },
+  { nome: 'chocolate meio amargo', apelidos: ['chocolate picado', 'chocolate'], densidade: 0.719, fonte: 'king-arthur', conferido: false },
   { nome: 'batata cozida e amassada', apelidos: ['purê de batata'], densidade: 0.9, fonte: 'king-arthur', conferido: false },
   { nome: 'queijo ralado', apelidos: ['queijo gruyère ou muçarela ralado', 'muçarela ralada', 'queijo muçarela ralado', 'queijo minas meia cura ralado'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'cenoura ralada', apelidos: [], densidade: 0.418, fonte: 'king-arthur', conferido: false },
@@ -80,10 +80,10 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   // starch 113 g; cream cheese 227 g (para o requeijão); corn 38 g por ¼ xícara; bulgur 152 g; coconut
   // milk (canned) 241 g; molasses ¼ xícara = 85 g; pizza sauce ¼ xícara = 57 g (para o molho de tomate);
   // lemon juice 1 col. sopa = 14 g; mashed sweet potatoes 240 g; strawberries (sliced) 167 g.
-  { nome: 'coco ralado', apelidos: ['coco ralado fresco', 'coco ralado fresco ou seco', 'coco ralado seco'], densidade: 0.359, fonte: 'king-arthur', conferido: false },
+  { nome: 'coco ralado', apelidos: ['coco ralado fresco', 'coco ralado fresco ou seco', 'coco ralado seco', 'coco'], densidade: 0.359, fonte: 'king-arthur', conferido: false },
   { nome: 'amendoim', apelidos: ['amendoim torrado sem pele', 'amendoim torrado'], densidade: 0.6, fonte: 'king-arthur', conferido: false },
   { nome: 'pasta de amendoim', apelidos: [], densidade: 1.141, fonte: 'king-arthur', conferido: false },
-  { nome: 'castanhas picadas', apelidos: ['castanha-de-caju ou nozes', 'castanha-de-caju', 'nozes picadas'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
+  { nome: 'castanhas picadas', apelidos: ['castanha-de-caju ou nozes', 'castanha-de-caju', 'nozes picadas', 'castanhas e nozes'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
   { nome: 'farinha de rosca', apelidos: [], densidade: 0.473, fonte: 'king-arthur', conferido: false },
   { nome: 'biscoito maisena triturado', apelidos: ['bolacha maisena triturada'], densidade: 0.359, fonte: 'king-arthur', conferido: false },
   { nome: 'polvilho azedo', apelidos: ['polvilho doce', 'polvilho'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
@@ -96,6 +96,16 @@ export const DENSIDADES: readonly EntradaDeDensidade[] = [
   { nome: 'suco de limão', apelidos: [], densidade: 0.947, fonte: 'king-arthur', conferido: false },
   { nome: 'batata-doce cozida e amassada', apelidos: ['batata-doce amassada'], densidade: 1.014, fonte: 'king-arthur', conferido: false },
   { nome: 'morango', apelidos: ['morangos'], densidade: 0.706, fonte: 'king-arthur', conferido: false },
+  // King Arthur, para os ingredientes do guia de trocas que a Calculadora ainda não tinha: Buttermilk
+  // (1 xícara = 227 g), Self-Rising Flour (113 g), Vanilla Extract (1 col. sopa = 14 g), Coconut oil
+  // (½ xícara = 113 g), Rice (long grain, dry) (½ xícara = 99 g) e Quinoa (whole) (177 g). O guia de
+  // trocas fala em 190 g de arroz e 170 g de quinoa por xícara; aqui vale a tabela da fonte.
+  { nome: 'leitelho', apelidos: [], densidade: 0.959, fonte: 'king-arthur', conferido: false },
+  { nome: 'farinha com fermento', apelidos: ['farinha de trigo com fermento'], densidade: 0.478, fonte: 'king-arthur', conferido: false },
+  { nome: 'essência de baunilha', apelidos: ['baunilha', 'extrato de baunilha'], densidade: 0.947, fonte: 'king-arthur', conferido: false },
+  { nome: 'óleo de coco', apelidos: [], densidade: 0.955, fonte: 'king-arthur', conferido: false },
+  { nome: 'arroz branco', apelidos: [], densidade: 0.837, fonte: 'king-arthur', conferido: false },
+  { nome: 'quinoa', apelidos: [], densidade: 0.748, fonte: 'king-arthur', conferido: false },
   // Definição do litro: 1 ml de água pesa 1 g.
   { nome: 'água', apelidos: ['água para cozinhar', 'água para cozinhar a massa', 'água gelada com gelo'], densidade: 1, fonte: 'definicao', conferido: false },
 ];

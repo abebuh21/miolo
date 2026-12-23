@@ -21,7 +21,7 @@
     {
       "titulo": "3. O que fica no seu aparelho",
       "paragrafos": [
-        "Sem conta, todos os seus dados ficam só no aparelho. Com conta, continuam só no aparelho a foto de perfil e o controle de tentativas de login. A foto de perfil nunca é enviada."
+        "Sem conta, todos os seus dados ficam só no aparelho. Com conta, continuam só no aparelho a foto de perfil e o controle de tentativas de login. A foto de perfil nunca é enviada. O preparo em andamento (passo, cronômetro e ingredientes marcados) e as escolhas de medidas e de quantidade na Bancada e na Calculadora também ficam só no aparelho, na memória do app, e nunca são enviados."
       ]
     },
     {
@@ -36,7 +36,7 @@
     {
       "titulo": "5. Para que usamos",
       "paragrafos": [
-        "Para criar e proteger a sua conta, manter você conectada, sincronizar as receitas entre os seus aparelhos, enviar o e-mail de confirmação e o de redefinição de senha e mostrar o seu nome no app. Não usamos os dados para outra finalidade."
+        "Para criar e proteger a sua conta, manter você conectada, sincronizar as receitas entre os seus aparelhos, enviar o e-mail de confirmação e o de redefinição de senha, mostrar o seu nome no app e avisar quando o tempo de um passo do Mão na massa acabar. Não usamos os dados para outra finalidade."
       ]
     },
     {
@@ -48,7 +48,7 @@
     {
       "titulo": "7. Com quem compartilhamos",
       "paragrafos": [
-        "Só com o Google (Firebase), que trata os dados em nosso nome para o app funcionar. Não vendemos dados nem os damos a anunciantes. O Google pode tratar dados fora do Brasil, conforme os termos do Firebase. Podemos divulgar dados se uma lei ou uma ordem judicial exigir."
+        "Só com o Google (Firebase), que trata os dados em nosso nome para o app funcionar. Não vendemos dados nem os damos a anunciantes. O Google pode tratar dados fora do Brasil, conforme os termos do Firebase. Podemos divulgar dados se uma lei ou uma ordem judicial exigir. Se você tocar no link de vídeo de uma receita, o app abre esse endereço no navegador ou em outro app, e o site de destino passa a tratar os seus dados pela política dele; o Miolo não envia nada a esse site."
       ]
     },
     {
@@ -56,7 +56,8 @@
       "paragrafos": [
         "No aparelho, até você apagar os dados ou desinstalar o app. No iPhone, o controle de tentativas de login (com o e-mail usado) e a identificação da sessão ficam no cofre do sistema, que pode mantê-los mesmo depois da desinstalação.",
         "Na nuvem, enquanto a conta existir. Excluir a conta apaga o seu usuário e a cópia das receitas na nuvem. Cópias de segurança do provedor podem permanecer por um período limitado, fora do nosso controle.",
-        "Receitas na lixeira ficam 30 dias; passado o prazo, são apagadas de vez automaticamente na próxima abertura do app ou da Lixeira. O registro mínimo da exclusão fica na nuvem até a conta ser excluída."
+        "O preparo em andamento some quando o app é fechado ou o sistema o encerra. A notificação de fim de passo é agendada no próprio sistema do aparelho, com o título do passo e o tempo, e sai quando o tempo acaba ou o preparo é encerrado; ela pode aparecer na tela bloqueada, conforme os seus ajustes. O app só pede permissão para notificar quando você aciona um cronômetro, e recusar não impede o uso: o aviso passa a aparecer só dentro do app.",
+    "Receitas na lixeira ficam 30 dias; passado o prazo, são apagadas de vez automaticamente na próxima abertura do app ou da Lixeira. O registro mínimo da exclusão fica na nuvem até a conta ser excluída."
       ]
     },
     {

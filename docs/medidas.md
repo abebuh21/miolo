@@ -63,9 +63,9 @@ A tabela fica em `densities.ts`. Cada linha tem o nome, apelidos, a densidade em
 | `king-arthur` | A tabela "Ingredient Weight Chart", da King Arthur Baking. A densidade é gramas ÷ ml, com 1 xícara americana = 236,588 ml. É uma fonte estrangeira de um fabricante, não a tabela brasileira |
 | `definicao` | Água: 1 ml pesa 1 g |
 
-A linha da fonte nem sempre é o produto brasileiro. O fubá, por exemplo, usa "Cornmeal (whole)", o requeijão usa a linha do cream cheese e o molho de tomate usa a do pizza sauce. Os comentários de `densities.ts` dizem qual linha foi usada em cada caso.
+A linha da fonte nem sempre é o produto brasileiro. O fubá, por exemplo, usa "Cornmeal (whole)", o requeijão usa a linha do cream cheese e o molho de tomate usa a do pizza sauce. Onde o guia de trocas e a King Arthur divergem, vale a fonte: arroz branco 198 g por xícara (o guia diz 190 g) e quinoa 177 g (o guia diz 170 g). Os comentários de `densities.ts` dizem qual linha foi usada em cada caso.
 
-**Ingrediente sem densidade fica sem densidade de propósito**, em vez de receber um valor sem fonte. Carnes, legumes em pedaços, massas secas e folhas também não entram: ninguém mede esses ingredientes em xícara.
+**Ingrediente sem densidade fica sem densidade de propósito**, em vez de receber um valor sem fonte. Do guia de trocas, ficaram sem linha na King Arthur (e por isso fora da Calculadora): margarina, fermento fresco, canela, vinagre, gelatina, páprica, feijão, lentilha, grão-de-bico, farinha de mandioca, goma de tapioca, caldo de carne, ervas frescas e doces como doce de leite e goiabada. Carnes, legumes em pedaços, massas secas e folhas também não entram: ninguém mede esses ingredientes em xícara.
 
 **Como o nome de uma receita acha a linha** (`find-density.ts`): ignora caixa, acento, espaços sobrando e o que vem entre parênteses ("Açúcar (calda)"), e tira palavras de estado no fim ("manteiga gelada", "leite morno") e "em temperatura ambiente". Só vale o nome inteiro ou um apelido: "leite condensado" não vira "leite".
 
@@ -95,8 +95,8 @@ Resumo (as telas e o comportamento estão em [`rotas.md`](rotas.md#a-calculadora
 
 - Começa em Óleo vegetal, 100, ml, e não lembra nada ao reabrir o app.
 - Valor com vírgula ou ponto, até 8 caracteres. Vazio mostra traços; zero, negativo ou texto inválido mostram traços e a mensagem de valor inválido.
-- A escolha de ingrediente lista os da tabela de densidades que têm ícone (sem densidade não há peso), em ordem alfabética, com busca por nome e apelidos e filtro por categoria. Ingrediente digitado à mão não aparece.
-- A unidade que a escolha pré-seleciona é ml para líquidos (leite, óleo vegetal, azeite, água e mel) e g para o resto (`default-unit.ts`).
+- A escolha de ingrediente lista os da tabela de densidades que têm ícone (sem densidade não há peso), em ordem alfabética, com busca por nome e apelidos e filtro por categoria (Laticínios, Gorduras, Farinhas, Fermentos, Açúcares, Chocolates, Grãos e massas e Frutas). Os ingredientes do guia de trocas que se medem por volume estão todos na lista. Ingrediente digitado à mão não aparece.
+- A unidade que a escolha pré-seleciona é ml para líquidos (leite, leitelho, leite de coco, óleo vegetal, azeite, água, mel, melado, molho de tomate e essência de baunilha) e g para o resto (`default-unit.ts`).
 - A "Referência rápida" lê da mesma tabela o peso de 1 xícara de farinha de trigo, açúcar refinado, manteiga e leite.
 
 ## Na gaveta do Mão na massa
