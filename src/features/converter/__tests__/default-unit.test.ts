@@ -2,11 +2,21 @@ import { INGREDIENTES_DO_CONVERSOR } from '../ingredient-list';
 import { unidadeUsualDoIngrediente } from '../default-unit';
 
 describe('unidadeUsualDoIngrediente', () => {
-  it.each(['Leite', 'Óleo vegetal', 'Azeite', 'Mel', 'água'])('%s é medido em ml', (nome) => {
+  it.each([
+    'Leite',
+    'Óleo vegetal',
+    'Azeite',
+    'Mel',
+    'água',
+    'Leitelho',
+    'Leite de coco',
+    'Baunilha',
+    'Melado',
+  ])('%s é medido em ml', (nome) => {
     expect(unidadeUsualDoIngrediente(nome)).toBe('ml');
   });
 
-  it.each(['Farinha de trigo', 'Manteiga', 'Sal', 'Açúcar refinado', 'Cacau em pó', 'Banha'])(
+  it.each(['Farinha de trigo', 'Manteiga', 'Sal', 'Açúcar refinado', 'Cacau em pó', 'Banha', 'Quinoa', 'Arroz branco', 'Óleo de coco'])(
     '%s é medido em g',
     (nome) => {
       expect(unidadeUsualDoIngrediente(nome)).toBe('g');

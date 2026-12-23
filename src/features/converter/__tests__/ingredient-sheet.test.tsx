@@ -37,7 +37,17 @@ async function desenhar(visivel = true, selecionado = 'Óleo vegetal') {
 
 const textos = (no: TestInstance) =>
   no.queryAll((n) => n.type === 'Text').map((n) => n.children.join(''));
-const ROTULOS_DOS_FILTROS = ['Todos', 'Laticínios', 'Gorduras', 'Farinhas', 'Fermentos', 'Açúcares'];
+const ROTULOS_DOS_FILTROS = [
+  'Todos',
+  'Laticínios',
+  'Gorduras',
+  'Farinhas',
+  'Fermentos',
+  'Açúcares',
+  'Chocolates',
+  'Grãos e massas',
+  'Frutas',
+];
 const linhas = (tela: TestInstance) =>
   tela.queryAll(
     (no) =>

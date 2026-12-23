@@ -1,4 +1,5 @@
 import { DENSIDADES } from '@/features/measures/densities';
+import { buscarDensidade } from '@/features/measures/find-density';
 import { ICONES_TROCA } from '@/features/swaps/icons';
 
 import { iconeDoIngrediente, NOMES_COM_ICONE } from '../ingredient-icon';
@@ -38,6 +39,35 @@ describe('INGREDIENTES_DO_CONVERSOR', () => {
     const antes = DENSIDADES.map((d) => d.nome);
     expect(DENSIDADES.map((d) => d.nome)).toEqual(antes);
   });
+});
+
+describe('ingredientes do guia de trocas na lista', () => {
+  it.each([
+    ['Leitelho', 'leitelho'],
+    ['Farinha com fermento', 'farinha-com-fermento'],
+    ['Baunilha', 'baunilha'],
+    ['Óleo de coco', 'oleo-de-coco'],
+    ['Arroz branco', 'arroz-branco'],
+    ['Quinoa', 'quinoa'],
+    ['Leite de coco', 'leite-de-coco'],
+    ['Pasta de amendoim', 'pasta-de-amendoim'],
+    ['Leite em pó', 'leite-em-po'],
+    ['Molho de tomate', 'molho-de-tomate'],
+    ['Chocolate', 'chocolate'],
+    ['Coco', 'coco'],
+    ['Castanhas e nozes', 'castanhas-e-nozes'],
+  ])('%s aparece com o ícone %s', (nome, slug) => {
+    expect(iconeDoIngrediente(nome)).toBe(slug);
+    const referencia = buscarDensidade(nome)!.nome;
+    expect(INGREDIENTES_DO_CONVERSOR.map((i) => i.nome)).toContain(referencia);
+  });
+
+  it.each(['Feijão', 'Lentilha', 'Grão-de-bico', 'Margarina', 'Vinagre', 'Canela', 'Gelatina', 'Páprica', 'Queijo muçarela'])(
+    '%s fica de fora: a fonte das densidades não tem a linha',
+    (nome) => {
+      expect(buscarDensidade(nome)).toBeNull();
+    },
+  );
 });
 
 describe('filtrarIngredientes', () => {
