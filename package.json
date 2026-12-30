@@ -47,7 +47,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
-    "firebase-tools": "~15.40.0",
+    "firebase-tools": "~16.0.1",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.18",
     "typescript": "~6.0.3"
